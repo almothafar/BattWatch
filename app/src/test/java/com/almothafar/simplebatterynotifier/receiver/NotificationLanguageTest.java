@@ -151,14 +151,14 @@ public class NotificationLanguageTest {
 	// --- Helpers ----------------------------------------------------------------------------------
 
 	/**
-	 * Choose Arabic in Settings → App language, stored where AppCompat keeps it below Android 13 ({@code autoStoreLocales} in the manifest). As {@code ar-EG},
+	 * Choose Arabic in Settings → App language, stored where AppCompat keeps it below Android 13 ({@code autoStoreLocales} in the manifest). As {@code ar-JO},
 	 * though the picker stores a bare {@code ar}: under a region tag CLDR picks Eastern digits, so a number formatted by the default locale would show in what
 	 * these tests read, where a bare {@code ar} would hide it (#241).
 	 */
 	// Core's writer, the one AppCompat stores the choice with, so the choice is in exactly the form the app reads back.
 	@SuppressLint("RestrictedApi")
 	private void chooseArabic() {
-		AppLocalesStorageHelper.persistLocales(context, "ar-EG");
+		AppLocalesStorageHelper.persistLocales(context, "ar-JO");
 	}
 
 	/**
@@ -166,7 +166,7 @@ public class NotificationLanguageTest {
 	 * the formatters' doing rather than the locale's.
 	 */
 	private static void assertTheDefaultPicksEasternDigits() {
-		assertEquals("ar-EG should select Eastern Arabic digits", "٤٠", String.format(Locale.getDefault(), "%d", 40));
+		assertEquals("ar-JO should select Eastern Arabic digits", "٤٠", String.format(Locale.getDefault(), "%d", 40));
 	}
 
 	/** A battery-changed broadcast, published sticky too, since the service and the power receiver read the battery from the sticky copy. */

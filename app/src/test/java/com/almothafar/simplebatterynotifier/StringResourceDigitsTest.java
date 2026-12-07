@@ -87,7 +87,7 @@ public class StringResourceDigitsTest {
 				final Element element = (Element) nodes.item(i);
 				// No exemption for formatted="false", which is the same trap as translatable="false" one attribute over: it silences aapt2 at build time and
 				// changes nothing at runtime, so getString(id, args) still hands the body to String.format under the configuration locale and a %1$d in one
-				// still renders ٩٠ on ar-EG. Four strings here carry the attribute; excusing them would leave the catalogue's longest prose unguarded.
+				// still renders ٩٠ on ar-JO. Four strings here carry the attribute; excusing them would leave the catalogue's longest prose unguarded.
 				// getTextContent, not the raw source: comments and entities are already resolved away, so a %1$d written in an explanatory comment (this fix
 				// left several) can't be mistaken for one in a string. Escaped percents go first, so %%d reads as a literal '%' followed by 'd'.
 				final String body = element.getTextContent().replace("%%", "");

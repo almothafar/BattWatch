@@ -224,10 +224,10 @@ public class OngoingStatusContentTest {
 	}
 
 	@Test
-	@Config(qualifiers = "ar-rEG")
+	@Config(qualifiers = "ar-rJO")
 	public void arabic_keepsWesternDigits_inEveryFamily() {
 		// Premise: a region-bearing Arabic locale really localises digits. Bare "ar" picks Western ones and would pass against the defect (#241).
-		assertEquals("ar-rEG should select Eastern Arabic digits", "٤٠", String.format(Locale.getDefault(), "%d", 40));
+		assertEquals("ar-rJO should select Eastern Arabic digits", "٤٠", String.format(Locale.getDefault(), "%d", 40));
 
 		select(DetailFamily.SPEED, DetailFamily.CURRENT, DetailFamily.TIME);
 		final String dischargingLine = OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338));

@@ -41,13 +41,13 @@ public class CapacityRangeMessageTest {
 	}
 
 	@RunWith(RobolectricTestRunner.class)
-	@Config(sdk = 34, qualifiers = "ar-rEG")
+	@Config(sdk = 34, qualifiers = "ar-rJO")
 	public static class UnderAnRtlLocale {
 
 		@Test
 		public void keepsTheUnitOnBothBounds() {
 			// Premise: values-ar is loaded and its digits would localise, so what follows is about the Arabic message.
-			assertEquals("ar-rEG should select Eastern Arabic digits", "٥٠٠", String.format(Locale.getDefault(), "%d", 500));
+			assertEquals("ar-rJO should select Eastern Arabic digits", "٥٠٠", String.format(Locale.getDefault(), "%d", 500));
 
 			final Context context = ApplicationProvider.getApplicationContext();
 			final String message = BatteryInsightsActivity.capacityRangeMessage(context);

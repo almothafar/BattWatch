@@ -84,10 +84,10 @@ public class HorseshoeProgressBarTest {
 	 * would pass against the defect as readily as against the fix. The premise is asserted first so the test can visibly still fail.
 	 */
 	@Test
-	@Config(sdk = 34, qualifiers = "ar-rEG")
+	@Config(sdk = 34, qualifiers = "ar-rJO")
 	public void contentDescription_keepsWesternDigitsUnderARegionBearingArabicLocale() {
 		// Premise: this locale really does localise digits, so the assertions below are not vacuous.
-		assertEquals("ar-rEG should select Eastern Arabic digits", "٤٠", String.format(Locale.getDefault(), "%d", 40));
+		assertEquals("ar-rJO should select Eastern Arabic digits", "٤٠", String.format(Locale.getDefault(), "%d", 40));
 
 		final String description = String.valueOf(styledGaugeAt(40).getContentDescription());
 
@@ -115,10 +115,10 @@ public class HorseshoeProgressBarTest {
 	 * {@code announceLevel} ever narrows to {@code %s}, this fails inside {@code gaugeWithTemplate} rather than passing on a property of the JDK.
 	 */
 	@Test
-	@Config(sdk = 34, qualifiers = "ar-rEG")
+	@Config(sdk = 34, qualifiers = "ar-rJO")
 	public void contentDescription_acceptsACallersPercentDTemplate() {
 		// Premise: this locale really does localise digits, so the assertion below is not vacuous.
-		assertEquals("ar-rEG should select Eastern Arabic digits", "٧٢", String.format(Locale.getDefault(), "%d", 72));
+		assertEquals("ar-rJO should select Eastern Arabic digits", "٧٢", String.format(Locale.getDefault(), "%d", 72));
 
 		assertEquals("Level at 72 percent", String.valueOf(gaugeWithTemplate("Level at %1$d percent", 72).getContentDescription()));
 	}

@@ -49,7 +49,7 @@ import static org.robolectric.Shadows.shadowOf;
  * property of where they sit in their sentence, not an oversight. The alert copy below is where layout actually goes wrong.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, qualifiers = "ar-rEG")
+@Config(sdk = 34, qualifiers = "ar-rJO")
 public class ArabicAlertRenderingTest {
 
 	private Context context;
@@ -63,7 +63,7 @@ public class ArabicAlertRenderingTest {
 
 		// Premise: a region-bearing Arabic locale really is loaded. Under a bare "ar" CLDR picks Western digits anyway and half of what follows would pass
 		// whether the code were right or wrong — the same trap #241 fell into.
-		assertEquals("ar-rEG should select Eastern Arabic digits", "٢٠", String.format(Locale.getDefault(), "%d", 20));
+		assertEquals("ar-rJO should select Eastern Arabic digits", "٢٠", String.format(Locale.getDefault(), "%d", 20));
 	}
 
 	/**

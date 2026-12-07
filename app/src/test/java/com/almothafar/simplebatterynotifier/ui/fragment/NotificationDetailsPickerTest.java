@@ -365,10 +365,10 @@ public class NotificationDetailsPickerTest {
 	}
 
 	@Test
-	@Config(qualifiers = "+ar-rEG")
+	@Config(qualifiers = "+ar-rJO")
 	public void aChosenRowsPlace_keepsWesternDigits_inArabic() {
 		// Premise: a region-bearing Arabic locale really localises digits. Bare "ar" picks Western ones and would pass against the defect (#241).
-		assertEquals("ar-rEG should select Eastern Arabic digits", "٢", String.format(Locale.getDefault(), "%d", 2));
+		assertEquals("ar-rJO should select Eastern Arabic digits", "٢", String.format(Locale.getDefault(), "%d", 2));
 		openPicker();
 		final String place = stateOf(DetailFamily.CURRENT);
 		assertFalse(place, place.matches(".*[٠-٩].*"));
@@ -627,7 +627,7 @@ public class NotificationDetailsPickerTest {
 	}
 
 	@Test
-	@Config(qualifiers = "+ar-rEG")
+	@Config(qualifiers = "+ar-rJO")
 	public void eachFamily_goesByTheNameTheDetailsTableUses() {
 		// One name per thing across the app: a family ticked here as "الحرارة" has to read "الحرارة" in the pull-down and the details table too.
 		openPicker();
@@ -699,10 +699,10 @@ public class NotificationDetailsPickerTest {
 	}
 
 	@Test
-	@Config(qualifiers = "+ar-rEG")
+	@Config(qualifiers = "+ar-rJO")
 	public void header_keepsWesternDigits_inArabic() {
 		// Premise: a region-bearing Arabic locale really localises digits. Bare "ar" picks Western ones and would pass against the defect (#241).
-		assertEquals("ar-rEG should select Eastern Arabic digits", "٣", String.format(Locale.getDefault(), "%d", 3));
+		assertEquals("ar-rJO should select Eastern Arabic digits", "٣", String.format(Locale.getDefault(), "%d", 3));
 		openPicker();
 		final String text = header().getText().toString();
 		assertTrue(text, text.contains("اختر"));
@@ -800,7 +800,7 @@ public class NotificationDetailsPickerTest {
 		// language: right after the switch, and on every Back to a screen below.
 		final String english = context.getString(R.string.pref_header_general);
 		openGeneralFromTheRoot();
-		RuntimeEnvironment.setQualifiers("+ar-rEG");
+		RuntimeEnvironment.setQualifiers("+ar-rJO");
 		controller.recreate();
 		shadowOf(Looper.getMainLooper()).idle();
 		final String arabicGeneral = controller.get().getString(R.string.pref_header_general);

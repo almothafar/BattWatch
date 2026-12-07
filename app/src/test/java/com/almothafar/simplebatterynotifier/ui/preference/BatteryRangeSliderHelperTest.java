@@ -98,18 +98,18 @@ public class BatteryRangeSliderHelperTest {
 	 * <p>
 	 * Two properties, and neither is visible from the resource: the caption strings read {@code "Critical %1$s"}, so the {@code '%'} the user sees comes from
 	 * {@code BatteryPercentFormatter} and vanishes silently if a caller ever passes the raw int — which {@code %1$s} accepts without complaint — and the digits
-	 * are Western only because the formatter uses {@code Locale.ROOT}, since {@code getString} would otherwise render {@code ٢٠} here under {@code ar-EG}.
+	 * are Western only because the formatter uses {@code Locale.ROOT}, since {@code getString} would otherwise render {@code ٢٠} here under {@code ar-JO}.
 	 * <p>
 	 * The whole reason this method exists is that the two surfaces used to hold a copy each; a test on one copy is how #241 survived the #154 fix.
 	 */
 	@RunWith(RobolectricTestRunner.class)
-	@Config(sdk = 34, qualifiers = "ar-rEG")
+	@Config(sdk = 34, qualifiers = "ar-rJO")
 	public static class Captions {
 
 		@Test
 		public void labelsEachThresholdWithItsOwnWesternPercentage() {
 			// Premise: this locale really does localise digits, so the assertions below are not vacuous.
-			assertEquals("ar-rEG should select Eastern Arabic digits", "٢٠", String.format(Locale.getDefault(), "%d", 20));
+			assertEquals("ar-rJO should select Eastern Arabic digits", "٢٠", String.format(Locale.getDefault(), "%d", 20));
 
 			final Context context = ApplicationProvider.getApplicationContext();
 			final TextView critical = new TextView(context);

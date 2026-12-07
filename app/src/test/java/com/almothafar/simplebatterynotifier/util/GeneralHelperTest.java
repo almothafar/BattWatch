@@ -78,7 +78,7 @@ public class GeneralHelperTest {
 		 * Western {@code '0'}, so a test written against {@code Locale.forLanguageTag("ar")} passes
 		 * even with the defect present — which is how issue #241 survived the #154 fix.
 		 */
-		private static final Locale ARABIC_EASTERN_DIGITS = Locale.forLanguageTag("ar-EG");
+		private static final Locale ARABIC_EASTERN_DIGITS = Locale.forLanguageTag("ar-JO");
 
 		@Test
 		public void writesZeroPaddedHhMm() {

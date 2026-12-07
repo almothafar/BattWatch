@@ -54,18 +54,18 @@ public class BidiTextTest {
 	}
 
 	/**
-	 * Under a region-bearing Arabic locale — {@code ar-rEG}, what Android's language picker actually produces, and the locale whose Western digits (#273) are
+	 * Under a region-bearing Arabic locale — {@code ar-rJO}, what Android's language picker actually produces, and the locale whose Western digits (#273) are
 	 * what put this copy in the bidi algorithm's path in the first place.
 	 */
 	@RunWith(RobolectricTestRunner.class)
-	@Config(sdk = 34, qualifiers = "ar-rEG")
+	@Config(sdk = 34, qualifiers = "ar-rJO")
 	public static class UnderAnRtlLocale {
 
 		@Before
 		public void assertTheQualifierApplied() {
 			// Premise, in @Before rather than a @Test of its own: JUnit gives no ordering between test methods, so as a sibling test this could only report the
 			// bad locale after the others had already failed on it with a confusing bidi message. Every test below is meaningless if the qualifier slipped.
-			assertEquals("ar-rEG should be the default locale", "ar", Locale.getDefault().getLanguage());
+			assertEquals("ar-rJO should be the default locale", "ar", Locale.getDefault().getLanguage());
 		}
 
 		@Test

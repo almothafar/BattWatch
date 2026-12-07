@@ -298,7 +298,7 @@ public class ScreenDrainTrackerTest {
 	}
 
 	@Test
-	@Config(qualifiers = "ar-rEG")
+	@Config(qualifiers = "ar-rJO")
 	public void theValue_keepsWesternDigits_onAnArabicPhone() {
 		// Premise: this locale really does pick Eastern Arabic digits for a plain %d, so a locale-following format would fail here (#96, #273).
 		assertEquals("٤٠", String.format(Locale.getDefault(), "%d", 40));
