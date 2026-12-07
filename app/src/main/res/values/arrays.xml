@@ -44,4 +44,20 @@
         <item>none</item>
     </string-array>
 
+    <!-- Personality messages (#360), in the order the collapsed line cycles through them. The array lists references, so every language holds the same
+         messages at the same places and the clock picks the same one in each; the copy lives in the referenced strings, which are translated. -->
+    <string-array name="personality_messages" tools:ignore="MissingTranslation">
+        <item>@string/personality_message_01</item>
+        <item>@string/personality_message_02</item>
+        <item>@string/personality_message_03</item>
+        <item>@string/personality_message_04</item>
+        <item>@string/personality_message_05</item>
+        <item>@string/personality_message_06</item>
+        <item>@string/personality_message_07</item>
+        <item>@string/personality_message_08</item>
+        <item>@string/personality_message_09</item>
+        <item>@string/personality_message_10</item>
+        <item>@string/personality_message_11</item>
+    </string-array>
+
 </resources>

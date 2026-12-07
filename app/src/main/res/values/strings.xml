@@ -258,6 +258,20 @@
     <string name="notification_status_calculating">Calculating…</string>
     <!-- #359: the collapsed line when none of the chosen details has a value and none is coming, such as Current on a phone that never reports one -->
     <string name="notification_status_unavailable">Not available</string>
+    <!-- #360: personality messages, the collapsed line when no notification details are chosen; one holds the line for five minutes, then the next takes
+         over (arrays.xml lists them). Each fits the 40 characters a full line of details takes, and none is bathroom humour, which would cost the app its
+         Everyone rating. -->
+    <string name="personality_message_01">Reading this line uses battery. Sorry.</string>
+    <string name="personality_message_02">No ads. No trackers. Just your battery.</string>
+    <string name="personality_message_03">Built late at night on a Mate 10 Pro</string>
+    <string name="personality_message_04">Keep it cool. Heat ages batteries.</string>
+    <string name="personality_message_05" formatted="false">Between 20% and 80% is the happy zone</string>
+    <string name="personality_message_06">Small top-ups beat deep drains</string>
+    <string name="personality_message_07">Charging warm? Take the case off.</string>
+    <string name="personality_message_08">Dimmer screen, longer day</string>
+    <string name="personality_message_09">I\'ll watch the battery. You go live.</string>
+    <string name="personality_message_10">Free and open source, always</string>
+    <string name="personality_message_11">Your battery says hi</string>
     <!-- #194: expanded (pull-down) breakdown — one "label: value" line each. Labels for Time remaining /
          Time to full / Temperature / Drain rate are reused from the details table. -->
     <string name="notification_detail_line">%1$s: %2$s</string>
@@ -266,7 +280,7 @@
     <!-- #357: the notification-details picker, for what the collapsed line shows. Settings → Status Notification opens it (#384). -->
     <!-- %1$s is the cap, %2$s how many are chosen — both Western-digit numbers (String.valueOf), 0-9 in every locale (#96) -->
     <string name="notification_details_header">Choose up to %1$s · %2$s selected</string>
-    <string name="notification_details_header_empty">Nothing selected — the notification shows only the title</string>
+    <string name="notification_details_header_empty">Nothing selected — the notification shows a short message instead</string>
     <!-- Family names. Current, Temperature and Power source go by the details table's labels (battery_current, temperature, power_source), so a family
          reads the same in the picker, the table and the pull-down. -->
     <string name="detail_family_speed">Speed</string>

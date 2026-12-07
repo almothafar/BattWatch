@@ -187,11 +187,22 @@
     <string name="notification_status_source_other">Güce bağlı</string>
     <string name="notification_status_calculating">Hesaplanıyor…</string>
     <string name="notification_status_unavailable">Mevcut değil</string>
+    <string name="personality_message_01">Bu satırı okumak pil harcar. Pardon.</string>
+    <string name="personality_message_02">Reklam yok. Takip yok. Sadece piliniz.</string>
+    <string name="personality_message_03">Gece yarısı bir Mate 10 Pro\'da yapıldı</string>
+    <string name="personality_message_04">Serin tutun. Sıcaklık pili yaşlandırır.</string>
+    <string name="personality_message_05" formatted="false">20% ile 80% arası pilin mutlu bölgesi</string>
+    <string name="personality_message_06">Kısa şarjlar, tam boşalmadan iyidir</string>
+    <string name="personality_message_07">Şarjda ısınıyor mu? Kılıfı çıkarın.</string>
+    <string name="personality_message_08">Daha loş ekran, daha uzun gün</string>
+    <string name="personality_message_09">Pili ben izlerim. Siz keyfinize bakın.</string>
+    <string name="personality_message_10">Her zaman ücretsiz ve açık kaynak</string>
+    <string name="personality_message_11">Piliniz size merhaba diyor</string>
     <string name="notification_detail_line">%1$s: %2$s</string>
     <string name="notification_label_now">Canlı</string>
     <string name="notification_label_average">Ortalama</string>
     <string name="notification_details_header">En fazla %1$s seçin · %2$s seçili</string>
-    <string name="notification_details_header_empty">Hiçbir şey seçilmedi — bildirim yalnızca başlığı gösterir</string>
+    <string name="notification_details_header_empty">Hiçbir şey seçilmedi — bildirim bunun yerine kısa bir mesaj gösterir</string>
     <string name="detail_family_speed">Hız</string>
     <string name="detail_family_time">Süre</string>
     <string name="notification_details_move_up">Yukarı taşı</string>

@@ -2,6 +2,7 @@ package com.almothafar.simplebatterynotifier.service;
 
 import android.app.Notification;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.os.BatteryManager;
 
 import androidx.preference.PreferenceManager;
@@ -21,9 +22,11 @@ import org.robolectric.annotation.Config;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -301,8 +304,8 @@ public class OngoingStatusContentTest {
 		// No family today can be on its way while another has none coming: both hang on the rate. A family added later can (#193, #354), and then one value
 		// still coming keeps the line at "Calculating…".
 		final List<DetailFamily> choice = List.of(DetailFamily.CURRENT, DetailFamily.TIME);
-		assertEquals("Calculating…", OngoingStatusContent.detailLine(context, choice, family -> null, family -> family == DetailFamily.CURRENT));
-		assertEquals("Not available", OngoingStatusContent.detailLine(context, choice, family -> null, family -> true));
+		assertEquals("Calculating…", OngoingStatusContent.detailLine(context, choice, family -> null, family -> family == DetailFamily.CURRENT, 0L));
+		assertEquals("Not available", OngoingStatusContent.detailLine(context, choice, family -> null, family -> true, 0L));
 	}
 
 	@Test
@@ -315,9 +318,60 @@ public class OngoingStatusContentTest {
 	}
 
 	@Test
-	public void anEmptyChoice_rendersAnEmptyLine() {
+	public void anEmptyChoice_carriesAPersonalityMessage() {
 		select();
-		assertEquals("", OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338)));
+		// Which one depends on the wall clock, which Robolectric leaves real; the tests below pin the rotation through detailLine's own clock.
+		final String line = OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338));
+		assertTrue(line, personalityMessages(context).contains(line));
+	}
+
+	@Test
+	public void aPersonalityMessage_holdsTheLineForFiveMinutes_thenTheNextTakesOver_andTheLastWrapsToTheFirst() {
+		final List<String> messages = personalityMessages(context);
+		final long hold = OngoingStatusContent.PERSONALITY_ROTATION_MS;
+		assertEquals(TimeUnit.MINUTES.toMillis(5), hold);
+		assertEquals(messages.get(0), emptyLineAt(0));
+		assertEquals(messages.get(0), emptyLineAt(hold - 1));
+		assertEquals(messages.get(1), emptyLineAt(hold));
+		assertEquals(messages.get(messages.size() - 1), emptyLineAt(hold * messages.size() - 1));
+		assertEquals(messages.get(0), emptyLineAt(hold * messages.size()));
+	}
+
+	@Test
+	public void thePersonalityIndex_staysInRange_atBothEndsOfTheClock() {
+		// A phone with a bad clock can report a time before 1970; the last test pins a negative time's place in the cycle, which plain % would make negative.
+		final int count = personalityMessages(context).size();
+		for (final long now : new long[] { Long.MIN_VALUE, -1L, 0L, Long.MAX_VALUE }) {
+			final int index = OngoingStatusContent.personalityIndex(now, count);
+			assertTrue("index " + index + " at " + now, index >= 0 && index < count);
+		}
+		assertEquals(count - 1, OngoingStatusContent.personalityIndex(-1L, count));
+	}
+
+	@Test
+	public void everyPersonalityMessage_fitsTheLine_inEveryLanguage() {
+		// A full line of the default details is 39 characters ("9%/h · Using 250 mA · ~9h 27m remaining"), so a message of 40 or fewer fits where it does.
+		final List<String> english = personalityMessages(context);
+		for (final String tag : new String[] { "en", "ar-EG", "tr-TR" }) {
+			final Configuration configuration = new Configuration(context.getResources().getConfiguration());
+			configuration.setLocale(Locale.forLanguageTag(tag));
+			final List<String> messages = personalityMessages(context.createConfigurationContext(configuration));
+			if (!"en".equals(tag)) {
+				// Premise: the context really reads that language, or the loop would measure the English set three times.
+				assertNotEquals(tag, english.get(0), messages.get(0));
+			}
+			for (final String message : messages) {
+				assertTrue(tag + " \"" + message + "\" is " + message.length(), !message.isBlank() && message.length() <= 40);
+			}
+		}
+	}
+
+	private static List<String> personalityMessages(Context context) {
+		return List.of(context.getResources().getStringArray(R.array.personality_messages));
+	}
+
+	private String emptyLineAt(long now) {
+		return OngoingStatusContent.detailLine(context, List.of(), family -> null, family -> false, now);
 	}
 
 	@Test
