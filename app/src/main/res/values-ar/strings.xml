@@ -236,7 +236,7 @@
     <string name="personality_message_02">بلا إعلانات ولا تتبّع. بطاريتك فقط.</string>
     <string name="personality_message_03">صُنع في سهر الليالي على Mate 10 Pro</string>
     <string name="personality_message_04">أبقِه باردًا، فالحرارة تُهرم البطارية</string>
-    <string name="personality_message_05" formatted="false">بين 20% و80%: منطقة راحة البطارية</string>
+    <string name="personality_message_05" formatted="false">بين \u206620%\u2069 و\u206680%\u2069: منطقة راحة البطارية</string>
     <string name="personality_message_06">شحنات قصيرة خير من تفريغ كامل</string>
     <string name="personality_message_07">يسخن أثناء الشحن؟ انزع الغطاء.</string>
     <string name="personality_message_08">شاشة أخفت، يوم أطول</string>
