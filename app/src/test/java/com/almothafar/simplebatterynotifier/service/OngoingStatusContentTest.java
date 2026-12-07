@@ -352,7 +352,7 @@ public class OngoingStatusContentTest {
 	public void everyPersonalityMessage_fitsTheLine_inEveryLanguage() {
 		// A full line of the default details is 39 characters ("9%/h · Using 250 mA · ~9h 27m remaining"), so a message of 40 or fewer fits where it does.
 		final List<String> english = personalityMessages(context);
-		for (final String tag : new String[] { "en", "ar-EG", "tr-TR" }) {
+		for (final String tag : new String[] { "en", "ar-JO", "tr-TR" }) {
 			final Configuration configuration = new Configuration(context.getResources().getConfiguration());
 			configuration.setLocale(Locale.forLanguageTag(tag));
 			final List<String> messages = personalityMessages(context.createConfigurationContext(configuration));
