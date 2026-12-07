@@ -299,7 +299,7 @@ public class NotificationDetailsFragment extends Fragment {
 		if (place < 0) {
 			return null;
 		}
-		// Formatted rather than passed as ints, as the header is: getString formats with the configuration locale, which prints ٢ on ar-EG (#96).
+		// Formatted rather than passed as ints, as the header is: getString formats with the configuration locale, which prints ٢ on ar-JO (#96).
 		return getString(R.string.notification_details_place, isolate(String.valueOf(place + 1)), isolate(String.valueOf(chosen.size())));
 	}
 
@@ -677,7 +677,7 @@ public class NotificationDetailsFragment extends Fragment {
 			if (count == 0) {
 				return getString(R.string.notification_details_header_empty);
 			}
-			// Formatted rather than passed as ints: getString formats with the configuration locale, which prints ٣ on ar-EG (#96).
+			// Formatted rather than passed as ints: getString formats with the configuration locale, which prints ٣ on ar-JO (#96).
 			return getString(R.string.notification_details_header, isolate(String.valueOf(DetailFamily.MAX_SELECTED)), isolate(String.valueOf(count)));
 		}
 	}

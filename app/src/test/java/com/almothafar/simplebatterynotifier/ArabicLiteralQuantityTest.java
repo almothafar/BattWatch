@@ -34,7 +34,7 @@ import static org.junit.Assert.assertEquals;
  * here, which is the only place it can be caught before a user sees it.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, qualifiers = "ar-rEG")
+@Config(sdk = 34, qualifiers = "ar-rJO")
 public class ArabicLiteralQuantityTest {
 
 	/**
@@ -54,7 +54,7 @@ public class ArabicLiteralQuantityTest {
 		context = ApplicationProvider.getApplicationContext();
 
 		// Premise: values-ar is really what is loaded. Under the default locale every assertion below passes trivially — nothing reorders in English.
-		assertEquals("ar-rEG should be the default locale", "ar", Locale.getDefault().getLanguage());
+		assertEquals("ar-rJO should be the default locale", "ar", Locale.getDefault().getLanguage());
 	}
 
 	@Test

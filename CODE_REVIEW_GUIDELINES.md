@@ -525,7 +525,7 @@ That means `Locale.ROOT` for **all** numeric formatting — persisted *and* user
 // ❌ BAD - no locale: under a region-bearing Arabic locale this yields "٠٨:٣٠"
 String.format("%02d:%02d", hour, minute);
 
-// ❌ BAD - getDefault() localizes the digits: "٤٠%" on an ar-EG device
+// ❌ BAD - getDefault() localizes the digits: "٤٠%" on an ar-JO device
 String.format(Locale.getDefault(), levelDescriptionFormat, level);
 
 // ✅ GOOD - Western digits regardless of language
@@ -554,7 +554,7 @@ context.getString(R.string.notification_almost_full_content, BatteryPercentForma
 
 **No string resource may contain `%d` at all.** Since every number is formatted in code, a numeric placeholder in a resource has no legitimate use, and `StringResourceDigitsTest` fails the build on one in any `values*` file — with no exemption for either attribute above, since neither changes what the string does. That is a static property of the catalogue, so it is checked as one rather than string by string.
 
-**Locale tests must use a region tag.** Bare `"ar"` formats Western digits, so a test written against it passes even when the defect is present — that is exactly how #241 survived the #154 fix. Use `ar-rEG` (the Robolectric/resource-qualifier spelling of `ar-EG`) and assert the digits a real user would see. Assert the premise (`String.format(Locale.getDefault(), "%d", 40)` really does yield `٤٠`) first, so the test visibly can still fail.
+**Locale tests must use a region tag.** Bare `"ar"` formats Western digits, so a test written against it passes even when the defect is present — that is exactly how #241 survived the #154 fix. Use `ar-rJO` (the Robolectric/resource-qualifier spelling of `ar-EG`) and assert the digits a real user would see. Assert the premise (`String.format(Locale.getDefault(), "%d", 40)` really does yield `٤٠`) first, so the test visibly can still fail.
 
 **Why?** CLDR selects the Eastern Arabic numbering system for region-bearing Arabic locales (`ar-SA`, `ar-EG`, `ar-JO`), so `%d` prints `٨` rather than `8`, a persisted value stops parsing, and a displayed one stops matching the rest of the app. This has shipped three times — issues #154, #241 and #273.
 
@@ -777,7 +777,7 @@ When reviewing code, check:
 - [ ] No silent/broad `catch`; expected failures validated, not caught
 - [ ] No hardcoded user-facing strings; `values-ar/` and `values-tr/` kept in parity
 - [ ] Every number a user sees is Western digits — `Locale.ROOT` everywhere, `%1$s` not `%1$d` in resources, `translatable="false"` included
-- [ ] Locale tests use a region tag (`ar-rEG`), never bare `ar`
+- [ ] Locale tests use a region tag (`ar-rJO`), never bare `ar`
 - [ ] Log messages use `+` concatenation, not `String.format`
 - [ ] Permissions checked (Android 13+)
 - [ ] Modern APIs used (no deprecated)

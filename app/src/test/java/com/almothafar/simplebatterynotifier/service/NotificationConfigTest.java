@@ -133,7 +133,7 @@ public class NotificationConfigTest {
 	}
 
 	@Test
-	@Config(sdk = 34, qualifiers = "ar-rEG")
+	@Config(sdk = 34, qualifiers = "ar-rJO")
 	public void almostFullCopy_formatsInArabic() {
 		// The Arabic strings carry both a positional argument and literal percent signs, which have to be escaped independently of the English ones; getString
 		// would throw on a mismatch.
@@ -155,15 +155,15 @@ public class NotificationConfigTest {
 	 * The digits a real Arabic user sees stay Western (#96).
 	 * <p>
 	 * The region tag is the whole point of this test. Under a bare {@code "ar"} qualifier CLDR picks the Western numbering system anyway, so an assertion on
-	 * {@code "85"} passes whether the code is right or wrong — that is precisely how #241 survived the #154 fix. {@code ar-rEG} is what Android's language
+	 * {@code "85"} passes whether the code is right or wrong — that is precisely how #241 survived the #154 fix. {@code ar-rJO} is what Android's language
 	 * picker actually produces, and there {@code getString} with a {@code %1$d} placeholder would render {@code ٨٥}. This asserts the premise first, so a
 	 * future reader can see the test can still fail.
 	 */
 	@Test
-	@Config(sdk = 34, qualifiers = "ar-rEG")
+	@Config(sdk = 34, qualifiers = "ar-rJO")
 	public void almostFullCopy_keepsWesternDigitsUnderARegionBearingArabicLocale() {
 		// Premise: this locale really does localise digits, so the assertions below are not vacuous.
-		assertEquals("ar-rEG should select Eastern Arabic digits", "٨٥", String.format(Locale.getDefault(), "%d", 85));
+		assertEquals("ar-rJO should select Eastern Arabic digits", "٨٥", String.format(Locale.getDefault(), "%d", 85));
 
 		setChargeTarget(85);
 
@@ -183,10 +183,10 @@ public class NotificationConfigTest {
 	 * the entire content of the defect. Same region-bearing locale and same premise assertion as the almost-full test above, for the same reason.
 	 */
 	@Test
-	@Config(sdk = 34, qualifiers = "ar-rEG")
+	@Config(sdk = 34, qualifiers = "ar-rJO")
 	public void levelAlertCopy_keepsWesternDigitsUnderARegionBearingArabicLocale() {
 		// Premise: this locale really does localise digits, so the assertions below are not vacuous.
-		assertEquals("ar-rEG should select Eastern Arabic digits", "١٥", String.format(Locale.getDefault(), "%d", 15));
+		assertEquals("ar-rJO should select Eastern Arabic digits", "١٥", String.format(Locale.getDefault(), "%d", 15));
 		// Deliberately not 20/40: those are AppPrefs' own fallbacks, so the copy would read the same whether the levels were loaded or silently defaulted.
 		setLevels(15, 35);
 
@@ -209,7 +209,7 @@ public class NotificationConfigTest {
 	}
 
 	@Test
-	@Config(sdk = 34, qualifiers = "ar-rEG")
+	@Config(sdk = 34, qualifiers = "ar-rJO")
 	public void chargeCompleteCopy_formatsInArabic() {
 		setChargeTarget(AppPrefs.MAX_CHARGE_TARGET);
 

@@ -24,13 +24,13 @@ import static org.junit.Assert.assertTrue;
  * (#275). Nothing else in the suite covers this call site.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, qualifiers = "ar-rEG")
+@Config(sdk = 34, qualifiers = "ar-rJO")
 public class ChargeTargetSummaryTest {
 
 	@Test
 	public void keepsThePercentSignOnTheTarget() {
 		// Premise: this locale really does localise digits, so the assertions below are not vacuous.
-		assertEquals("ar-rEG should select Eastern Arabic digits", "٩٠", String.format(Locale.getDefault(), "%d", 90));
+		assertEquals("ar-rJO should select Eastern Arabic digits", "٩٠", String.format(Locale.getDefault(), "%d", 90));
 
 		final Context context = ApplicationProvider.getApplicationContext();
 		final String summary = GenericPreferenceFragment.chargeTargetSummary(context, 90);

@@ -206,13 +206,13 @@ public class NotificationServiceTest {
 	 * "~١٨ واط" on any Arabic device whose language carries a region, which is all of them, without a {@code String.format} call anywhere in our code.
 	 */
 	@RunWith(RobolectricTestRunner.class)
-	@Config(sdk = 34, qualifiers = "ar-rEG")
+	@Config(sdk = 34, qualifiers = "ar-rJO")
 	public static class ChargeConnectedDigits {
 
 		@Test
 		public void chargeConnectedMessage_keepsWesternDigitsUnderARegionBearingArabicLocale() {
 			// Premise: this locale really does localise digits, so the assertions below are not vacuous.
-			assertEquals("ar-rEG should select Eastern Arabic digits", "١٨", String.format(Locale.getDefault(), "%d", 18));
+			assertEquals("ar-rJO should select Eastern Arabic digits", "١٨", String.format(Locale.getDefault(), "%d", 18));
 
 			final Context context = chargeNotificationContext();
 
