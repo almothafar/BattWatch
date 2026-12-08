@@ -50,6 +50,10 @@ _Avoid_: nag, snooze, recurring alert, repeat notification.
 What the status notification's collapsed line shows: up to three families the user picks from Speed, Current, Time, Temperature and Power source, in the order the user puts them.
 _Avoid_: notification metrics, detail fields.
 
+**Personality message**:
+What the status notification's collapsed line shows when the user picks no notification details: one of a fixed set of short lines, each warm, personal, or a battery tip, the next taking over at the first update after each five-minute mark.
+_Avoid_: tagline, tip of the day, empty-state message.
+
 **Speed**:
 The notification-details family for how fast the level is moving: the drain rate while discharging; while charging, the charge power, or the charge rate when the power cannot be estimated. A family name only, never a synonym for drain rate.
 

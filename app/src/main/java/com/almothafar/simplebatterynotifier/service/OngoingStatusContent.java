@@ -14,6 +14,7 @@ import com.almothafar.simplebatterynotifier.util.TemperatureUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -35,6 +36,13 @@ public final class OngoingStatusContent {
 
 	/** Joins the ongoing notification's detail segments (rate/power · current · time), and the family names that summarise a choice of them. */
 	public static final String DETAIL_SEPARATOR = " · ";
+
+	/**
+	 * How long a personality message holds the line (#360). The slots follow the wall clock, and no timer runs: a message changes at the first rebuild after
+	 * a slot ends, which on a quiet phone can come minutes late, and the first message after the choice is emptied may hold for less than a slot. Changing it
+	 * with every rebuild was rejected, since the battery broadcast that rebuilds the notification can come seconds apart and change it while it is read.
+	 */
+	static final long PERSONALITY_ROTATION_MS = TimeUnit.MINUTES.toMillis(5);
 
 	/**
 	 * One rung of a level→icon ladder: the lowest battery level that {@code iconRes} covers. The two
@@ -122,7 +130,8 @@ public final class OngoingStatusContent {
 				context,
 				AppPrefs.notificationDetails(context),
 				family -> detailSegment(context, family, batteryDO, rateOrEmpty),
-				family -> isUnavailable(family, batteryDO, rateOrEmpty));
+				family -> isUnavailable(family, batteryDO, rateOrEmpty),
+				System.currentTimeMillis());
 	}
 
 	/**
@@ -130,29 +139,61 @@ public final class OngoingStatusContent {
 	 * <p>
 	 * A family with nothing to show yet drops out silently. When a non-empty choice shows nothing at all, the line says why rather than go blank: "Not
 	 * available" when none of it is coming, otherwise "Calculating…", as the details table does (#216). No family stands in, since any of them is one the user
-	 * can choose, and showing it unbidden would override a choice that left it out (#359). An empty choice renders an empty line: the user asked for the title
-	 * alone.
+	 * can choose, and showing it unbidden would override a choice that left it out (#359). An empty choice carries a {@link #personalityMessage} instead of
+	 * sitting blank (#360).
 	 *
 	 * @param context     the context to word the line in
 	 * @param selection   the chosen families, in the order the line shows them
 	 * @param segmentOf   each family's segment, or null when it has nothing to show yet
 	 * @param unavailable whether a family with no segment has none coming ({@link #isUnavailable})
+	 * @param now         the wall-clock time in milliseconds, which picks the personality message an empty choice shows
 	 * @return the line
 	 */
 	public static String detailLine(
 			Context context,
 			List<DetailFamily> selection,
 			Function<DetailFamily, String> segmentOf,
-			Predicate<DetailFamily> unavailable) {
+			Predicate<DetailFamily> unavailable,
+			long now) {
+		if (selection.isEmpty()) {
+			return personalityMessage(context, now);
+		}
 		final List<String> parts = new ArrayList<>(selection.size());
 		for (final DetailFamily family : selection) {
 			addIfPresent(parts, segmentOf.apply(family));
 		}
-		if (parts.isEmpty() && !selection.isEmpty()) {
+		if (parts.isEmpty()) {
 			final boolean noneComing = selection.stream().allMatch(unavailable);
 			return context.getString(noneComing ? R.string.notification_status_unavailable : R.string.notification_status_calculating);
 		}
 		return String.join(DETAIL_SEPARATOR, parts);
+	}
+
+	/**
+	 * The personality message on the line at {@code now}: warm, personal, or a battery tip (#360). Each message holds a slot of
+	 * {@link #PERSONALITY_ROTATION_MS}, and the next takes over at the first rebuild after the slot ends. The time alone picks it, so nothing is stored, and the notification and the picker's
+	 * preview show the same message.
+	 *
+	 * @param context the context to word the message in
+	 * @param now     the wall-clock time in milliseconds
+	 * @return the message
+	 */
+	static String personalityMessage(Context context, long now) {
+		final String[] messages = context.getResources().getStringArray(R.array.personality_messages);
+		return messages[personalityIndex(now, messages.length)];
+	}
+
+	/**
+	 * Which of {@code count} messages is up at {@code now}, wrapping round to the first after the last. Floor-modulo keeps the index in range for every
+	 * {@code now}, even one before 1970, which a phone with a bad clock can report.
+	 *
+	 * @param now   the wall-clock time in milliseconds
+	 * @param count how many messages there are; positive
+	 * @return an index from 0 to {@code count - 1}
+	 */
+	static int personalityIndex(long now, int count) {
+		// The (long, int) overloads are API 31 on Android; the (long, long) pair runs on the whole of minSdk 26.
+		return (int) Math.floorMod(Math.floorDiv(now, PERSONALITY_ROTATION_MS), (long) count);
 	}
 
 	/**

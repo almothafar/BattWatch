@@ -480,13 +480,16 @@ public class NotificationDetailsPickerTest {
 	}
 
 	@Test
-	public void anEmptyChoice_previewsTheTitleAlone() {
+	public void anEmptyChoice_previewsAPersonalityMessage() {
 		openPicker();
 		tap(DetailFamily.SPEED);
 		tap(DetailFamily.CURRENT);
 		tap(DetailFamily.TIME);
 		assertEquals(View.VISIBLE, previewTitle().getVisibility());
-		assertEquals(View.GONE, previewLine().getVisibility());
+		assertEquals(View.VISIBLE, previewLine().getVisibility());
+		// Which message depends on the wall clock, which Robolectric leaves real; OngoingStatusContentTest pins the rotation itself.
+		final List<String> messages = List.of(context.getResources().getStringArray(R.array.personality_messages));
+		assertTrue(messages.contains(previewLine().getText().toString()));
 	}
 
 	@Test

@@ -632,7 +632,7 @@ public class NotificationDetailsFragment extends Fragment {
 			});
 		}
 
-		/** The title, and the line under it unless the choice is empty. */
+		/** The title, and the line under it: the chosen details, or the personality message an empty choice shows (#360). */
 		@Override
 		void show() {
 			if (isNull(liveStatus)) {
@@ -642,13 +642,12 @@ public class NotificationDetailsFragment extends Fragment {
 			}
 			card.setVisibility(View.VISIBLE);
 			title.setText(liveStatus.title());
-			final String text = OngoingStatusContent.detailLine(
+			line.setText(OngoingStatusContent.detailLine(
 					requireContext(),
 					rows.chosen(),
 					NotificationDetailsFragment.this::segmentOf,
-					liveStatus.unavailable()::contains);
-			line.setText(text);
-			line.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+					liveStatus.unavailable()::contains,
+					System.currentTimeMillis()));
 		}
 	}
 

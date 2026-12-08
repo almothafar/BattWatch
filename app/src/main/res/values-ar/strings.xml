@@ -232,13 +232,24 @@
     <!-- #359: السطر المطوي ما دامت التفاصيل المختارة كلها بلا قيمة بعد، وقيمة صف في المنتقي ما زالت في الطريق. «جارٍ الحساب» من جدول التفاصيل (#216). -->
     <string name="notification_status_calculating">جارٍ الحساب…</string>
     <string name="notification_status_unavailable">غير متوفر</string>
+    <string name="personality_message_01">قراءة هذا السطر تستهلك البطارية. آسف.</string>
+    <string name="personality_message_02">بلا إعلانات ولا تتبّع. بطاريتك فقط.</string>
+    <string name="personality_message_03">صُنع في سهر الليالي على Mate 10 Pro</string>
+    <string name="personality_message_04">أبقِه باردًا، فالحرارة تُهرم البطارية</string>
+    <string name="personality_message_05" formatted="false">بين \u206620%\u2069 و\u206680%\u2069: منطقة راحة البطارية</string>
+    <string name="personality_message_06">شحنات قصيرة خير من تفريغ كامل</string>
+    <string name="personality_message_07">يسخن أثناء الشحن؟ انزع الغطاء.</string>
+    <string name="personality_message_08">شاشة أخفت، يوم أطول</string>
+    <string name="personality_message_09">سأراقب البطارية، وأنت عِش يومك</string>
+    <string name="personality_message_10">مجاني ومفتوح المصدر، دائمًا</string>
+    <string name="personality_message_11">بطاريتك تُلقي عليك التحية</string>
     <!-- #194: التفصيل الموسّع (عند السحب للأسفل) — سطر "التسمية: القيمة". تسميات الوقت المتبقي/الوقت
          حتى الاكتمال/الحرارة/معدل الاستهلاك مُعاد استخدامها من جدول التفاصيل. -->
     <string name="notification_detail_line">%1$s: %2$s</string>
     <string name="notification_label_now">مباشر</string>
     <string name="notification_label_average">المتوسط</string>
     <string name="notification_details_header">اختر حتى %1$s · تم اختيار %2$s</string>
-    <string name="notification_details_header_empty">لم يُختر شيء — يعرض الإشعار العنوان فقط</string>
+    <string name="notification_details_header_empty">لم يُختر شيء — يعرض الإشعار رسالة قصيرة بدلًا من التفاصيل</string>
     <string name="detail_family_speed">السرعة</string>
     <string name="detail_family_time">الوقت</string>
     <string name="notification_details_move_up">نقل لأعلى</string>
