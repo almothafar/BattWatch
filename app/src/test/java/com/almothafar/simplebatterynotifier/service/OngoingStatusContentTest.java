@@ -304,8 +304,18 @@ public class OngoingStatusContentTest {
 		// No family today can be on its way while another has none coming: both hang on the rate. A family added later can (#193, #354), and then one value
 		// still coming keeps the line at "Calculating…".
 		final List<DetailFamily> choice = List.of(DetailFamily.CURRENT, DetailFamily.TIME);
-		assertEquals("Calculating…", OngoingStatusContent.detailLine(context, choice, family -> null, family -> family == DetailFamily.CURRENT, 0L));
-		assertEquals("Not available", OngoingStatusContent.detailLine(context, choice, family -> null, family -> true, 0L));
+		assertEquals("Calculating…", OngoingStatusContent.detailLine(
+				context,
+				choice,
+				family -> null,
+				family -> family == DetailFamily.CURRENT,
+				0L));
+		assertEquals("Not available", OngoingStatusContent.detailLine(
+				context,
+				choice,
+				family -> null,
+				family -> true,
+				0L));
 	}
 
 	@Test
@@ -350,7 +360,8 @@ public class OngoingStatusContentTest {
 
 	@Test
 	public void everyPersonalityMessage_fitsTheLine_inEveryLanguage() {
-		// A full line of the default details is 39 characters ("9%/h · Using 250 mA · ~9h 27m remaining"), so a message of 40 or fewer fits where it does.
+		// The budget is 40 visible characters: a full line of the default details is 39 ("9%/h · Using 250 mA · ~9h 27m remaining"), and a message may run
+		// one past it. A character count is only a stand-in for width on screen, since glyphs differ in width, but it is the measure translators can check.
 		final List<String> english = personalityMessages(context);
 		for (final String tag : new String[] { "en", "ar-JO", "tr-TR" }) {
 			final Configuration configuration = new Configuration(context.getResources().getConfiguration());
@@ -361,9 +372,18 @@ public class OngoingStatusContentTest {
 				assertNotEquals(tag, english.get(0), messages.get(0));
 			}
 			for (final String message : messages) {
-				assertTrue(tag + " \"" + message + "\" is " + message.length(), !message.isBlank() && message.length() <= 40);
+				final long visible = visibleLength(message);
+				assertTrue(tag + " \"" + message + "\" is " + visible, !message.isBlank() && visible <= 40);
 			}
 		}
+	}
+
+	/** Characters that take space on screen: the direction isolates (U+2066–U+2069) and Arabic vowel marks, which sit on a letter, don't count. */
+	private static long visibleLength(String message) {
+		return message.codePoints()
+		              .filter(cp -> cp < 0x2066 || cp > 0x2069)
+		              .filter(cp -> Character.getType(cp) != Character.NON_SPACING_MARK)
+		              .count();
 	}
 
 	private static List<String> personalityMessages(Context context) {
@@ -371,7 +391,12 @@ public class OngoingStatusContentTest {
 	}
 
 	private String emptyLineAt(long now) {
-		return OngoingStatusContent.detailLine(context, List.of(), family -> null, family -> false, now);
+		return OngoingStatusContent.detailLine(
+				context,
+				List.of(),
+				family -> null,
+				family -> false,
+				now);
 	}
 
 	@Test

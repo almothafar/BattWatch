@@ -38,8 +38,9 @@ public final class OngoingStatusContent {
 	public static final String DETAIL_SEPARATOR = " · ";
 
 	/**
-	 * How long a personality message holds the line (#360). Changing it with every rebuild was rejected: the battery broadcast that rebuilds the notification
-	 * arrives every few seconds, so the message would change while it was being read.
+	 * How long a personality message holds the line (#360). The slots follow the wall clock, and no timer runs: a message changes at the first rebuild after
+	 * a slot ends, which on a quiet phone can come minutes late, and the first message after the choice is emptied may hold for less than a slot. Changing it
+	 * with every rebuild was rejected, since the battery broadcast that rebuilds the notification can come seconds apart and change it while it is read.
 	 */
 	static final long PERSONALITY_ROTATION_MS = TimeUnit.MINUTES.toMillis(5);
 
@@ -169,8 +170,8 @@ public final class OngoingStatusContent {
 	}
 
 	/**
-	 * The personality message on the line at {@code now}: warm, personal, or a battery tip (#360). Each message holds the line for
-	 * {@link #PERSONALITY_ROTATION_MS}, then the next takes over. The time alone picks it, so nothing is stored, and the notification and the picker's
+	 * The personality message on the line at {@code now}: warm, personal, or a battery tip (#360). Each message holds a slot of
+	 * {@link #PERSONALITY_ROTATION_MS}, and the next takes over at the first rebuild after the slot ends. The time alone picks it, so nothing is stored, and the notification and the picker's
 	 * preview show the same message.
 	 *
 	 * @param context the context to word the message in

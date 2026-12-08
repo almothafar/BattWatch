@@ -249,7 +249,7 @@
     <string name="notification_label_now">مباشر</string>
     <string name="notification_label_average">المتوسط</string>
     <string name="notification_details_header">اختر حتى %1$s · تم اختيار %2$s</string>
-    <string name="notification_details_header_empty">لم يُختر شيء — يعرض الإشعار رسالة قصيرة بدلًا منها</string>
+    <string name="notification_details_header_empty">لم يُختر شيء — يعرض الإشعار رسالة قصيرة بدلًا من التفاصيل</string>
     <string name="detail_family_speed">السرعة</string>
     <string name="detail_family_time">الوقت</string>
     <string name="notification_details_move_up">نقل لأعلى</string>
