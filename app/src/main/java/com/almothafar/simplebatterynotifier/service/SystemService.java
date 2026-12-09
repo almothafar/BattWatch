@@ -5,6 +5,8 @@ import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
@@ -625,10 +627,9 @@ public final class SystemService {
 	/**
 	 * Whether the user has exempted the app from battery optimization.
 	 * <p>
-	 * Read by the "monitoring stopped" hint (#302) so it never repeats advice the user has already followed: with the exemption in place the kill came from
-	 * somewhere the standard settings screen cannot reach — an OEM's own protected-app list, most often — and pointing at that screen would only mislead.
-	 * Needs no permission (unlike asking for the exemption directly). A missing PowerManager reads as "not exempt", so the hint still shows rather than being
-	 * silently dropped.
+	 * Read by the "monitoring was off" popup (#410) so it never repeats advice the user has already followed: with the exemption in place, its Battery settings
+	 * button would open a list with nothing left to change. Needs no permission (unlike asking for the exemption directly). A missing PowerManager reads as
+	 * "not exempt", so the button is still offered rather than silently dropped.
 	 *
 	 * @param context The application context
 	 *
@@ -637,6 +638,41 @@ public final class SystemService {
 	public static boolean isIgnoringBatteryOptimizations(Context context) {
 		final PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
 		return nonNull(powerManager) && powerManager.isIgnoringBatteryOptimizations(context.getPackageName());
+	}
+
+	/**
+	 * Whether this install has never been updated: its first install and its last update are the same moment (#410).
+	 *
+	 * @param context any context of this app
+	 *
+	 * @return true for an install that no update has replaced yet
+	 */
+	public static boolean isFreshInstall(Context context) {
+		try {
+			final PackageInfo info = ownPackageInfo(context);
+			return info.firstInstallTime == info.lastUpdateTime;
+		} catch (PackageManager.NameNotFoundException e) {
+			// The app can always resolve its own package. Were it ever to fail, a fresh install is the safe answer: no outage reported rather than a false one.
+			Log.w(TAG, "Unable to read this app's install times", e);
+			return true;
+		}
+	}
+
+	/**
+	 * This app's own package info, through the overload each API level accepts.
+	 *
+	 * @param context any context of this app
+	 *
+	 * @return the package info, with no optional fields requested
+	 *
+	 * @throws PackageManager.NameNotFoundException never in practice, since an app can always resolve its own package
+	 */
+	public static PackageInfo ownPackageInfo(Context context) throws PackageManager.NameNotFoundException {
+		final PackageManager packageManager = context.getPackageManager();
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			return packageManager.getPackageInfo(context.getPackageName(), PackageManager.PackageInfoFlags.of(0));
+		}
+		return legacyPackageInfo(packageManager, context.getPackageName());
 	}
 
 	/**
@@ -717,6 +753,21 @@ public final class SystemService {
 				mediaPlayer.release();
 			}
 		}
+	}
+
+	/**
+	 * The int-flags {@code getPackageInfo}, deprecated from API 33 and the only overload below it.
+	 *
+	 * @param packageManager the package manager to ask
+	 * @param packageName    the package to look up
+	 *
+	 * @return the package info, with no optional fields requested
+	 *
+	 * @throws PackageManager.NameNotFoundException when no such package is installed
+	 */
+	@SuppressWarnings("deprecation")
+	private static PackageInfo legacyPackageInfo(PackageManager packageManager, String packageName) throws PackageManager.NameNotFoundException {
+		return packageManager.getPackageInfo(packageName, 0);
 	}
 
 	/**

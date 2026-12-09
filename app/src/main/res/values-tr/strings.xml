@@ -305,7 +305,13 @@
     <string name="notifications_permission_rationale">Bu uygulamanın düzgün çalışması için bildirimler önemlidir</string>
     <string name="open_settings">Ayarları aç</string>
 
-    <string name="monitoring_stopped_rationale">Sistem arka plandaki izlemeyi durdurdu. Pil optimizasyonunu kapatmak genellikle bunu önler.</string>
+    <string name="monitoring_off_title">İzleme kapalıydı</string>
+    <string name="monitoring_off_message">BattWatch siz açana kadar çalışmıyordu, bu yüzden bazı uyarıları kaçırmış olabilirsiniz.</string>
+    <string name="keep_monitoring_message">Bazı telefonlar, pil optimizasyonu kapalı olsa bile uygulamaları arka planda durdurur. Telefonunuzda BattWatch\'ı çalışır tutmak için ayrı bir ayar olabilir: %1$s sitesi çoğu üretici için adımları anlatır; ya da telefon modelinizi aratın veya bir yapay zekâ asistanına sorun.</string>
+    <string name="keep_monitoring_search">Çözümü ara</string>
+    <string name="keep_monitoring_battery_settings">Pil ayarları</string>
+    <string name="keep_monitoring_search_query">%1$s uygulamayı arka planda çalışır tutma</string>
+    <string name="no_search_app">Arama uygulaması bulunamadı</string>
     <string name="no_battery_settings">Bu cihazda pil optimizasyonu ayarları yok</string>
 
     <string name="action_send_feedback">Geri bildirim gönder</string>

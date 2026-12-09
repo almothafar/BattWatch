@@ -29,7 +29,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 /**
  * Unit tests for the pure capacity-estimation helpers in {@link SystemService}, the snapshot's cycle-count extraction (#161), and the battery-optimization
- * exemption the "monitoring stopped" hint reads (#302).
+ * exemption the "monitoring was off" popup reads (#410).
  */
 @RunWith(Enclosed.class)
 public class SystemServiceTest {
@@ -221,7 +221,7 @@ public class SystemServiceTest {
 	}
 
 	/**
-	 * The battery-optimization exemption read, which decides whether the "monitoring stopped" hint has anything worth suggesting (#302).
+	 * The battery-optimization exemption read, which decides whether the "monitoring was off" popup offers its Battery settings button (#410).
 	 */
 	@RunWith(RobolectricTestRunner.class)
 	@Config(sdk = 34)

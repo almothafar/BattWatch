@@ -12,6 +12,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.almothafar.simplebatterynotifier.R;
+import com.almothafar.simplebatterynotifier.service.SystemService;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /**
@@ -53,10 +54,12 @@ public final class AboutDialog {
 	 * The app's version name (e.g. "2.0.71"), or an empty string if it can't be read.
 	 *
 	 * @param context Any context of this app
+	 *
+	 * @return the version name, or an empty string
 	 */
-	public static String appVersionName(final Context context) {
+	public static String appVersionName(Context context) {
 		try {
-			return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+			return SystemService.ownPackageInfo(context).versionName;
 		} catch (PackageManager.NameNotFoundException e) {
 			// The app can always resolve its own package, so this is effectively unreachable;
 			// log it rather than swallow silently, and degrade to an empty version string.

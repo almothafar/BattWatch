@@ -5,12 +5,17 @@
   battery_transient prefs file — is excluded from BOTH cloud backup and device transfer, since restoring
   another device's window/streaks is meaningless (it self-heals within a tick). Health/cycle history and
   user settings in the default prefs are still carried over.
+
+  The install_state prefs file is excluded from both too (#410): it records that the app was opened on this install, and restored onto a new phone or a
+  reinstall it would make the first launch report a monitoring outage that never happened.
 -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="battery_transient.xml"/>
+        <exclude domain="sharedpref" path="install_state.xml"/>
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="battery_transient.xml"/>
+        <exclude domain="sharedpref" path="install_state.xml"/>
     </device-transfer>
 </data-extraction-rules>

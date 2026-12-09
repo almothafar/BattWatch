@@ -428,8 +428,17 @@
     <string name="notifications_permission_rationale">Notifications are important for this app to work properly</string>
     <string name="open_settings">Open Settings</string>
 
-    <!-- #302: shown once, at the first launch after the system stopped background monitoring -->
-    <string name="monitoring_stopped_rationale">The system stopped background monitoring. Turning off battery optimization usually prevents it.</string>
+    <!-- #410: the popup shown when the app opens and finds monitoring was off. keep_monitoring_message names no phone maker on purpose; its %1$s is the
+         site name, linked in code. -->
+    <string name="monitoring_off_title">Monitoring was off</string>
+    <string name="monitoring_off_message">BattWatch wasn\'t running until you opened it, so alerts may have been missed.</string>
+    <string name="keep_monitoring_message">Some phones stop apps in the background, even with battery optimization off. Your phone may have its own setting to keep BattWatch running: %1$s has steps for most phone makers, or search for your phone\'s model, or ask an AI assistant.</string>
+    <string name="keep_monitoring_search">Search how</string>
+    <string name="keep_monitoring_battery_settings">Battery settings</string>
+    <!-- A web search query; %1$s is the phone's maker and model, e.g. "HUAWEI BLA-L29" -->
+    <string name="keep_monitoring_search_query">%1$s keep app running in background</string>
+    <string name="no_search_app">No search app available</string>
+    <string name="dontkillmyapp_site" translatable="false">dontkillmyapp.com</string>
     <string name="no_battery_settings">Battery optimization settings are not available on this device</string>
 
     <!-- Feedback / report an issue -->
@@ -536,8 +545,8 @@
     <string name="_pref_key_theme" translatable="false">key_theme</string>
     <!-- Must equal AppPrefs.THEME_SYSTEM; the picker's XML default is the one value AppPrefs cannot own. AppPrefsTest asserts they stay equal. -->
     <string name="_pref_value_theme_system" translatable="false">system</string>
-    <!-- #302: set when Android refused the foreground promotion; cleared once the hint has been shown -->
-    <string name="_pref_key_monitoring_stopped" translatable="false">key_monitoring_stopped</string>
+    <!-- #410: set on every launch, in the install_state file no backup carries; a later launch that finds monitoring off reports the outage -->
+    <string name="_pref_key_app_opened" translatable="false">key_app_opened</string>
     <!-- #333: set when the gauge toggle took the user off "System default"; cleared once the snackbar offering it back has been shown -->
     <string name="_pref_key_theme_left_system" translatable="false">key_theme_left_system</string>
 
