@@ -75,7 +75,7 @@ public class KeepMonitoringDialog extends DialogFragment {
 			final PackageInfo info = ownPackageInfo(context);
 			return info.firstInstallTime == info.lastUpdateTime;
 		} catch (PackageManager.NameNotFoundException e) {
-			// The app can always resolve its own package. Were it ever to fail, a fresh install is the safe answer: it reports no outage rather than a false one.
+			// The app can always resolve its own package. Were it ever to fail, a fresh install is the safe answer: no outage reported rather than a false one.
 			Log.w(TAG, "Unable to read this app's install times", e);
 			return true;
 		}
@@ -135,7 +135,8 @@ public class KeepMonitoringDialog extends DialogFragment {
 	 */
 	private static void searchHow(Activity activity) {
 		final String phone = (Build.MANUFACTURER + " " + Build.MODEL).trim();
-		final Intent search = new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, activity.getString(R.string.keep_monitoring_search_query, phone));
+		final String query = activity.getString(R.string.keep_monitoring_search_query, phone);
+		final Intent search = new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, query);
 		try {
 			activity.startActivity(search);
 		} catch (ActivityNotFoundException e) {

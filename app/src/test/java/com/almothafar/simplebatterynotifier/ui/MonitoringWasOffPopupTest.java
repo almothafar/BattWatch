@@ -84,6 +84,19 @@ public class MonitoringWasOffPopupTest {
 	}
 
 	@Test
+	public void theFirstLaunch_isRecorded_soTheNextOneReportsAnOutage() {
+		installedAt(INSTALLED_AT, INSTALLED_AT);
+
+		try (ActivityController<MainActivity> first = Robolectric.buildActivity(MainActivity.class)) {
+			assertNull(popupOf(first.setup().get()));
+		}
+		// Nothing is monitoring as the app opens again, as after a kill: Robolectric only records the first launch's start of the service.
+		try (ActivityController<MainActivity> second = Robolectric.buildActivity(MainActivity.class)) {
+			assertNotNull("the second launch has to know the first one happened", popupOf(second.setup().get()));
+		}
+	}
+
+	@Test
 	public void aLaterLaunch_withMonitoringOff_showsThePopup_withTheSiteAsALink() {
 		installedAt(INSTALLED_AT, INSTALLED_AT);
 		AppPrefs.setAppOpened(application);
