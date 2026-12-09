@@ -3,7 +3,6 @@ package com.almothafar.simplebatterynotifier.ui;
 import android.Manifest;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.BatteryManager;
@@ -71,8 +70,8 @@ public class MainActivity extends BaseActivity {
 	 */
 	private static final int THEME_HINT_DURATION_MS = 7_000;
 
-	private static final String STATE_TIP_OWED = "firstLaunchTipOwed";
 	private static final String STATE_PERMISSION_PENDING = "notificationPermissionPending";
+	private static final String STATE_BAR_OWED_ON_RETURN = "permissionBarOwedOnReturn";
 
 	// Use Handler(Looper) constructor - Handler() deprecated to prevent null Looper
 	private final Handler handler = new Handler(Looper.getMainLooper());
@@ -92,8 +91,8 @@ public class MainActivity extends BaseActivity {
 	private ActivityResultLauncher<String> notificationPermissionLauncher;
 	// Whether the notification-permission question is on screen, its answer still to come. Kept across a recreate, since the answer goes to the new instance.
 	private boolean notificationPermissionPending;
-	// Whether the first-launch tip is still to be shown (#411). Decided before this launch is recorded, and kept across a recreate, which happens after.
-	private boolean firstLaunchTipOwed;
+	// Whether the denial bar waits for the user to come back from the search the tip's Search how opened (#411). Kept across a recreate while they are away.
+	private boolean permissionBarOwedOnReturn;
 
 	// UI elements, looked up once in onCreate — the refresh loop runs every second, so per-tick
 	// findViewById/findFragmentById traversals are pointless work (#161).
@@ -188,12 +187,13 @@ public class MainActivity extends BaseActivity {
 
 		// Register notification permission launcher for Android 13+ (API 33+)
 		notificationPermissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestPermission(), this::onNotificationPermissionAnswered);
-		getSupportFragmentManager().setFragmentResultListener(KeepMonitoringDialog.TIP_CLOSED, this, (key, result) -> showPermissionDeniedSnackbarIfDenied());
+		getSupportFragmentManager().setFragmentResultListener(KeepMonitoringDialog.TIP_CLOSED, this, (key, result) -> onFirstLaunchTipClosed(result));
 
 		// Asked on a fresh start only, not on a recreate (a rotation, the theme toggle). Asking there would put the question over a popup the recreate just
 		// restored. And a question still on screen from before the recreate answers to this instance anyway: asking twice makes Android cancel the second
 		// request at once, which arrives as a denial while the first still waits for the user.
 		notificationPermissionPending = nonNull(savedInstanceState) && savedInstanceState.getBoolean(STATE_PERMISSION_PENDING);
+		permissionBarOwedOnReturn = nonNull(savedInstanceState) && savedInstanceState.getBoolean(STATE_BAR_OWED_ON_RETURN);
 		if (isNull(savedInstanceState)) {
 			requestNotificationPermissionIfNeeded();
 		}
@@ -227,10 +227,8 @@ public class MainActivity extends BaseActivity {
 		// No-op on devices where the kernel node isn't readable — manual entry still applies there.
 		BatteryHealthTracker.autoDetectDesignCapacityIfUnset(this);
 
-		// Checked before monitoring is started below and before this launch is recorded, so both answers describe the time before this launch (#410). A
-		// recreate comes after the launch was recorded, so it takes the tip's answer from its saved state instead (#411).
+		// Checked before monitoring is started below and before this launch is recorded, so both answers describe the time before this launch (#410).
 		showMonitoringWasOffPopupIfNeeded();
-		firstLaunchTipOwed = nonNull(savedInstanceState) ? savedInstanceState.getBoolean(STATE_TIP_OWED) : isFirstLaunch();
 		AppPrefs.setAppOpened(this);
 		showFirstLaunchTipIfOwed();
 
@@ -251,6 +249,12 @@ public class MainActivity extends BaseActivity {
 		initializeFirstValues();
 
 		startUpdateTimer();
+
+		// Back from the search the tip's Search how opened: the denial bar held for this moment can be read now (#411).
+		if (permissionBarOwedOnReturn) {
+			permissionBarOwedOnReturn = false;
+			showPermissionDeniedSnackbarIfDenied();
+		}
 
 		// Resume the motion paused in onPause(); restarts only what the battery state still
 		// warrants (charging/discharging wave, full pulse, or critical breathing).
@@ -281,15 +285,16 @@ public class MainActivity extends BaseActivity {
 	}
 
 	/**
-	 * Keep what a recreate cannot work out again: whether the tip is still owed, and whether the permission question is still on screen.
+	 * Keep what a recreate cannot work out again: whether the permission question is still on screen, and whether the denial bar waits for the user to come
+	 * back from Search how.
 	 *
 	 * @param outState the bundle the next instance is created with
 	 */
 	@Override
 	protected void onSaveInstanceState(@NonNull Bundle outState) {
 		super.onSaveInstanceState(outState);
-		outState.putBoolean(STATE_TIP_OWED, firstLaunchTipOwed);
 		outState.putBoolean(STATE_PERMISSION_PENDING, notificationPermissionPending);
+		outState.putBoolean(STATE_BAR_OWED_ON_RETURN, permissionBarOwedOnReturn);
 	}
 
 	/**
@@ -502,21 +507,19 @@ public class MainActivity extends BaseActivity {
 	 * Request notification permission if needed (Android 13+), and note that the question is on screen until its answer comes back.
 	 */
 	private void requestNotificationPermissionIfNeeded() {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-			if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-					!= PackageManager.PERMISSION_GRANTED) {
-				Log.d(TAG, "Requesting notification permission");
-				notificationPermissionPending = true;
-				notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
-			}
+		// The version check repeats the helper's own: lint wants one beside the permission's name, which exists only from Android 13.
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && NotificationService.lacksNotificationPermission(this)) {
+			Log.d(TAG, "Requesting notification permission");
+			notificationPermissionPending = true;
+			notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
 		}
 	}
 
 	/**
 	 * Act on the answer to the notification-permission question, then show the first-launch tip if it was waiting for that answer (#411).
 	 * <p>
-	 * On the first launch a denial's bar waits until the tip closes, when {@link #showPermissionDeniedSnackbarIfDenied()} brings it: shown now, it would run
-	 * out its time unread beneath the tip.
+	 * When the tip goes up, a denial's bar waits until the tip closes, and {@link #onFirstLaunchTipClosed(Bundle)} brings it then: shown now, it would run out
+	 * its time unread beneath the tip.
 	 *
 	 * @param granted whether the user allowed notifications
 	 */
@@ -527,15 +530,31 @@ public class MainActivity extends BaseActivity {
 			Toast.makeText(this, R.string.notifications_enabled_toast, Toast.LENGTH_SHORT).show();
 		} else {
 			Log.w(TAG, "Notification permission denied");
-			if (!firstLaunchTipOwed) {
-				showPermissionDeniedSnackbar();
-			}
 		}
-		showFirstLaunchTipIfOwed();
+
+		final boolean tipShown = showFirstLaunchTipIfOwed();
+		if (!granted && !tipShown) {
+			showPermissionDeniedSnackbar();
+		}
 	}
 
 	/**
-	 * Show the denial bar the first-launch tip held back, now that the tip has closed, if notifications are still not allowed (#411).
+	 * Bring the denial bar the first-launch tip held back (#411). After Search how the user is in their search app, where the bar would run out its time
+	 * unseen, so it waits for {@link #onPostResume()} to find them back.
+	 *
+	 * @param result the tip's closing report, carrying {@link KeepMonitoringDialog#LEFT_FOR_SEARCH}
+	 */
+	private void onFirstLaunchTipClosed(Bundle result) {
+		if (result.getBoolean(KeepMonitoringDialog.LEFT_FOR_SEARCH)) {
+			permissionBarOwedOnReturn = true;
+		} else {
+			showPermissionDeniedSnackbarIfDenied();
+		}
+	}
+
+	/**
+	 * Show the denial bar if notifications are still not allowed: the one the first-launch tip held back (#411), which by now the user may have answered in
+	 * Settings.
 	 */
 	private void showPermissionDeniedSnackbarIfDenied() {
 		if (NotificationService.lacksNotificationPermission(this)) {
@@ -648,21 +667,41 @@ public class MainActivity extends BaseActivity {
 	}
 
 	/**
-	 * Show how to keep monitoring running, once, on the first launch of a fresh install, before any outage could happen (#411).
+	 * Show how to keep monitoring running, once per fresh install, before any outage could happen (#411).
 	 * <p>
-	 * On Android 13+ it waits for the answer to the notification-permission question, so the two never stack. Once shown it is no longer owed: a recreate
-	 * restores the popup with the fragments, and its saved state says the tip was spent.
+	 * On Android 13+ it waits for the answer to the notification-permission question, so the two never stack. A popup already up can only be the outage one,
+	 * restored after the system killed the app while the question was up. It carries the same advice, so the tip is spent on it rather than stacked over it.
+	 *
+	 * @return true when the tip went up
 	 */
-	private void showFirstLaunchTipIfOwed() {
-		if (!firstLaunchTipOwed || notificationPermissionPending) {
-			return;
+	private boolean showFirstLaunchTipIfOwed() {
+		if (notificationPermissionPending || !isFirstLaunchTipOwed()) {
+			return false;
 		}
-		firstLaunchTipOwed = false;
-		KeepMonitoringDialog.firstLaunchTip().show(getSupportFragmentManager(), KeepMonitoringDialog.FRAGMENT_TAG);
+		AppPrefs.setFirstLaunchTipShown(this);
+		final FragmentManager fragments = getSupportFragmentManager();
+		if (nonNull(fragments.findFragmentByTag(KeepMonitoringDialog.FRAGMENT_TAG))) {
+			return false;
+		}
+		KeepMonitoringDialog.firstLaunchTip().show(fragments, KeepMonitoringDialog.FRAGMENT_TAG);
+		return true;
 	}
 
 	/**
-	 * Whether this is the first launch of a fresh install, when monitoring has never run (#410) and the tip is owed instead (#411).
+	 * Whether the first-launch tip is still owed: a fresh install that has not shown it yet (#411).
+	 * <p>
+	 * Read from storage rather than from the first launch, so leaving while the permission question is up does not lose the tip. An install updated from an
+	 * earlier version never owes it: its user had the app before, and {@link #showMonitoringWasOffPopupIfNeeded()} reports any outage.
+	 *
+	 * @return true until the tip has gone up on a fresh install
+	 */
+	private boolean isFirstLaunchTipOwed() {
+		// The stored marker first: once the tip has gone up, every later launch stops there, without asking the package manager.
+		return !AppPrefs.firstLaunchTipShown(this) && SystemService.isFreshInstall(this);
+	}
+
+	/**
+	 * Whether this is the first launch of a fresh install, when monitoring has never run (#410).
 	 * <p>
 	 * An install updated from an earlier version counts as opened before even without the marker, because the versions before #410 never wrote it, and the
 	 * outage that the very update shipping this causes on a Huawei phone would otherwise be the one left unreported.

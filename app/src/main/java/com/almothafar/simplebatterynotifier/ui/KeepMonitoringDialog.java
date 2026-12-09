@@ -36,7 +36,7 @@ import static java.util.Objects.nonNull;
  * search for the phone's own model, or an AI assistant. The outage popup also offers the battery-optimization list while the app is still optimized, the one
  * such setting every app may open. The tip keeps to the advice alone.
  * <p>
- * A {@link DialogFragment} rather than a bare dialog so it survives a rotation: by then monitoring is running and the launch is recorded, so
+ * A {@link DialogFragment} rather than a bare dialog so it survives a rotation: by then monitoring is running and the tip is recorded as shown, so
  * {@code MainActivity} would show neither variant a second time, and a dialog that died with the old instance would be gone before the user had read it. The
  * variant travels in the fragment's arguments for the same reason.
  */
@@ -47,6 +47,9 @@ public class KeepMonitoringDialog extends DialogFragment {
 
 	/** The fragment-result key the tip sets when one of its buttons closes it, so the screen can show what the tip held back (#411). */
 	public static final String TIP_CLOSED = "KeepMonitoringDialog.tipClosed";
+
+	/** The {@link #TIP_CLOSED} result's flag: true when Search how took the user to their search app, so the screen waits for them to come back. */
+	public static final String LEFT_FOR_SEARCH = "leftForSearch";
 
 	private static final String ARG_FIRST_LAUNCH_TIP = "firstLaunchTip";
 
@@ -126,7 +129,8 @@ public class KeepMonitoringDialog extends DialogFragment {
 
 	/**
 	 * The first-launch tip: the advice alone. Either button reports {@link #TIP_CLOSED}, because the screen holds back the notification-permission bar until
-	 * the tip is gone, so the bar does not run out its time unread beneath it.
+	 * the tip is gone, so the bar does not run out its time unread beneath it. Search how also says whether it left the app, since a bar shown then would run
+	 * out its time behind the search app instead.
 	 *
 	 * @param activity the activity the tip belongs to
 	 *
@@ -137,15 +141,21 @@ public class KeepMonitoringDialog extends DialogFragment {
 				.setTitle(R.string.keep_monitoring_title)
 				.setMessage(message(activity, ""))
 				.setPositiveButton(R.string.keep_monitoring_search, (dialog, which) -> {
-					reportTipClosed();
-					searchHow(activity);
+					final boolean leftForSearch = searchHow(activity);
+					reportTipClosed(leftForSearch);
 				})
-				.setNegativeButton(R.string.keep_monitoring_got_it, (dialog, which) -> reportTipClosed());
+				.setNegativeButton(R.string.keep_monitoring_got_it, (dialog, which) -> reportTipClosed(false));
 	}
 
-	/** Tell the screen the tip is gone, so it can show the bar the tip held back. */
-	private void reportTipClosed() {
-		getParentFragmentManager().setFragmentResult(TIP_CLOSED, Bundle.EMPTY);
+	/**
+	 * Tell the screen the tip is gone, so it can show the bar the tip held back.
+	 *
+	 * @param leftForSearch whether Search how took the user to their search app
+	 */
+	private void reportTipClosed(boolean leftForSearch) {
+		final Bundle result = new Bundle();
+		result.putBoolean(LEFT_FOR_SEARCH, leftForSearch);
+		getParentFragmentManager().setFragmentResult(TIP_CLOSED, result);
 	}
 
 	/**
@@ -172,15 +182,19 @@ public class KeepMonitoringDialog extends DialogFragment {
 	 * the maker and model because the steps differ between phones, and it is written in the app's language so the results are too.
 	 *
 	 * @param activity the activity to start the search from, and to show the toast on when no app can search
+	 *
+	 * @return true when a search app opened, false when none could and the toast said so
 	 */
-	private static void searchHow(Activity activity) {
+	private static boolean searchHow(Activity activity) {
 		final String phone = (Build.MANUFACTURER + " " + Build.MODEL).trim();
 		final String query = activity.getString(R.string.keep_monitoring_search_query, phone);
 		final Intent search = new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, query);
 		try {
 			activity.startActivity(search);
+			return true;
 		} catch (ActivityNotFoundException e) {
 			Toast.makeText(activity, R.string.no_search_app, Toast.LENGTH_SHORT).show();
+			return false;
 		}
 	}
 

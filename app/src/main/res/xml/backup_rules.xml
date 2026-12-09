@@ -7,7 +7,8 @@
   settings in the default prefs stay backed up.
 
   The install_state prefs file is excluded too (#410): it records that the app was opened on this install, and restored onto a new phone or a reinstall
-  it would make the first launch report a monitoring outage that never happened.
+  it would make the first launch report a monitoring outage that never happened. It also records that the first-launch tip has gone up (#411), which a
+  new phone or a reinstall should show again.
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="battery_transient.xml"/>

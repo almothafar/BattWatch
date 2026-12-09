@@ -454,6 +454,19 @@ public final class NotificationService {
 		return new LiveStatus(OngoingStatusContent.statusTitle(context, batteryDO), segments, unavailable);
 	}
 
+	/**
+	 * Check if app lacks POST_NOTIFICATIONS permission (required for API 33+)
+	 *
+	 * @param context any context of this app
+	 * @return true if permission is missing, false if granted or not required
+	 */
+	public static boolean lacksNotificationPermission(Context context) {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			return ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED;
+		}
+		return false; // Permission isn't required before API 33, so never lacking
+	}
+
 	// ========== Private Helper Methods ==========
 
 	private static boolean lacksOngoingNotification(Context context) {
@@ -710,19 +723,6 @@ public final class NotificationService {
 			new Handler(Looper.getMainLooper()).post(
 					() -> Toast.makeText(appContext, message, Toast.LENGTH_SHORT).show());
 		}
-	}
-
-	/**
-	 * Check if app lacks POST_NOTIFICATIONS permission (required for API 33+)
-	 *
-	 * @param context any context of this app
-	 * @return true if permission is missing, false if granted or not required
-	 */
-	public static boolean lacksNotificationPermission(Context context) {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-			return ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED;
-		}
-		return false; // Permission isn't required before API 33, so never lacking
 	}
 
 	/**

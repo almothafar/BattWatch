@@ -21,7 +21,6 @@ import androidx.test.core.app.ApplicationProvider;
 
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.service.PowerConnectionService;
-import com.almothafar.simplebatterynotifier.util.AppPrefs;
 
 import org.junit.After;
 import org.junit.Before;
@@ -41,6 +40,7 @@ import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSup
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.outagePopupOf;
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.popupCount;
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.popupOf;
+import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.recordAnEarlierLaunch;
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.tap;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
@@ -137,7 +137,7 @@ public class MonitoringWasOffPopupTest {
 	@Test
 	public void aLaunchWithMonitoringRunning_showsNoPopup() {
 		installedAt(application, INSTALLED_AT, INSTALLED_AT);
-		AppPrefs.setAppOpened(application);
+		recordAnEarlierLaunch(application);
 		service = Robolectric.buildService(PowerConnectionService.class).create();
 
 		try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class)) {
@@ -148,7 +148,7 @@ public class MonitoringWasOffPopupTest {
 	@Test
 	public void aScreenRestoredAfterTheProcessDied_withMonitoringOff_showsThePopup() {
 		installedAt(application, INSTALLED_AT, INSTALLED_AT);
-		AppPrefs.setAppOpened(application);
+		recordAnEarlierLaunch(application);
 		service = Robolectric.buildService(PowerConnectionService.class).create();
 		final Bundle savedState = new Bundle();
 		try (ActivityController<MainActivity> before = Robolectric.buildActivity(MainActivity.class)) {
@@ -247,7 +247,7 @@ public class MonitoringWasOffPopupTest {
 	 */
 	private ActivityController<MainActivity> launchWithMonitoringOff() {
 		installedAt(application, INSTALLED_AT, INSTALLED_AT);
-		AppPrefs.setAppOpened(application);
+		recordAnEarlierLaunch(application);
 		return Robolectric.buildActivity(MainActivity.class).setup();
 	}
 }

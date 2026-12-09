@@ -6,6 +6,7 @@ import android.app.SearchManager;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Bundle;
 import android.os.Looper;
 import android.text.Spanned;
 import android.text.style.URLSpan;
@@ -34,8 +35,10 @@ import java.time.Duration;
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.dialogOf;
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.drainStartedActivities;
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.installedAt;
+import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.outagePopupOf;
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.popupCount;
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.popupOf;
+import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.recordAnEarlierLaunch;
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.tap;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
@@ -199,6 +202,21 @@ public class FirstLaunchTipTest {
 	}
 
 	@Test
+	public void aDenial_withNoTipOwed_showsTheBarAtOnce() {
+		installedAt(application, INSTALLED_AT, INSTALLED_AT);
+		recordAnEarlierLaunch(application);
+		service = Robolectric.buildService(PowerConnectionService.class).create();
+
+		try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup()) {
+			final MainActivity activity = controller.get();
+			answer(activity, questionOf(activity), false);
+
+			assertNull("the tip was spent on an earlier launch", popupOf(activity));
+			assertNotNull("with no tip to wait for, the bar comes with the denial", awaitBar(activity));
+		}
+	}
+
+	@Test
 	public void aRotationWhileTheQuestionIsUp_asksNoSecondTime_andTheTipStillWaitsForTheAnswer() {
 		installedAt(application, INSTALLED_AT, INSTALLED_AT);
 
@@ -215,6 +233,102 @@ public class FirstLaunchTipTest {
 			answer(rotated, question, true);
 
 			assertTip(rotated);
+		}
+	}
+
+	@Test
+	public void leavingDuringTheQuestion_leavesTheTipForTheNextLaunch() {
+		installedAt(application, INSTALLED_AT, INSTALLED_AT);
+		try (ActivityController<MainActivity> first = Robolectric.buildActivity(MainActivity.class).setup()) {
+			questionOf(first.get());
+		}
+
+		// Swiped away from Recents with the question unanswered. That launch is recorded, and monitoring, a foreground service, keeps running.
+		service = Robolectric.buildService(PowerConnectionService.class).create();
+		try (ActivityController<MainActivity> second = Robolectric.buildActivity(MainActivity.class).setup()) {
+			final PermissionsRequest askedAgain = questionOf(second.get());
+			assertNull(popupOf(second.get()));
+
+			answer(second.get(), askedAgain, true);
+
+			assertTip(second.get());
+		}
+	}
+
+	@Test
+	public void anOutagePopupRestoredDuringTheQuestion_spendsTheTip_ratherThanStackingIt() {
+		installedAt(application, INSTALLED_AT, INSTALLED_AT);
+		final Bundle savedState = new Bundle();
+		final PermissionsRequest question;
+		try (ActivityController<MainActivity> before = Robolectric.buildActivity(MainActivity.class).setup()) {
+			question = questionOf(before.get());
+			before.saveInstanceState(savedState);
+		}
+
+		// The system kills the app while the question is up, monitoring with it, and rebuilds the screen from its saved state, which reports the outage.
+		try (ActivityController<MainActivity> after = Robolectric.buildActivity(MainActivity.class).setup(savedState)) {
+			assertNotNull("premise: the outage popup is up", outagePopupOf(after.get()));
+
+			answer(after.get(), question, true);
+
+			assertEquals("the tip would stack a second popup over the outage one", 1, popupCount(after.get()));
+			assertNotNull(outagePopupOf(after.get()));
+		}
+
+		service = Robolectric.buildService(PowerConnectionService.class).create();
+		try (ActivityController<MainActivity> later = Robolectric.buildActivity(MainActivity.class).setup()) {
+			assertNull("the outage popup gave the same advice, so the tip was spent on it", popupOf(later.get()));
+		}
+	}
+
+	@Test
+	public void searchHow_holdsTheBar_untilTheUserComesBack() {
+		installedAt(application, INSTALLED_AT, INSTALLED_AT);
+
+		try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup()) {
+			final MainActivity activity = controller.get();
+			answer(activity, questionOf(activity), false);
+
+			tap(dialogOf(activity).getButton(DialogInterface.BUTTON_POSITIVE));
+			assertNull("the bar would run out its time behind the search app", awaitBar(activity));
+
+			controller.pause().stop().restart().resume();
+
+			final TextView bar = awaitBar(activity);
+			assertNotNull("back from the search, the held bar has to come", bar);
+			assertEquals(application.getString(R.string.notifications_permission_rationale), bar.getText().toString());
+		}
+	}
+
+	@Test
+	public void searchHow_thenARecreateWhileAway_stillBringsTheBarBack() {
+		installedAt(application, INSTALLED_AT, INSTALLED_AT);
+
+		try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup()) {
+			answer(controller.get(), questionOf(controller.get()), false);
+			tap(dialogOf(controller.get()).getButton(DialogInterface.BUTTON_POSITIVE));
+
+			// The screen is rebuilt while the user is in the search app, as a theme or language change there would.
+			service = Robolectric.buildService(PowerConnectionService.class).create();
+			controller.pause().stop();
+			controller.recreate();
+
+			assertNotNull("the held bar is kept for the rebuilt screen", awaitBar(controller.get()));
+		}
+	}
+
+	@Test
+	public void searchHow_withNoSearchApp_showsTheBarAtOnce() {
+		installedAt(application, INSTALLED_AT, INSTALLED_AT);
+
+		try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup()) {
+			final MainActivity activity = controller.get();
+			answer(activity, questionOf(activity), false);
+			shadowOf(application).checkActivities(true);
+
+			tap(dialogOf(activity).getButton(DialogInterface.BUTTON_POSITIVE));
+
+			assertNotNull("the user never left the app, so there is no return to wait for", awaitBar(activity));
 		}
 	}
 

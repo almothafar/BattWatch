@@ -7,6 +7,8 @@ import android.view.View;
 
 import androidx.appcompat.app.AlertDialog;
 
+import com.almothafar.simplebatterynotifier.util.AppPrefs;
+
 import static java.util.Objects.nonNull;
 import static org.junit.Assert.assertNotNull;
 import static org.robolectric.Shadows.shadowOf;
@@ -31,6 +33,17 @@ final class KeepMonitoringPopupTestSupport {
 		final PackageInfo info = shadowOf(application.getPackageManager()).getInternalMutablePackageInfo(application.getPackageName());
 		info.firstInstallTime = firstInstall;
 		info.lastUpdateTime = lastUpdate;
+	}
+
+	/**
+	 * Record a launch before the one under test: the app was opened, and the first-launch tip went up then (#411), so neither the tip nor a fresh install's
+	 * first launch hides what the test is after.
+	 *
+	 * @param application the app under test
+	 */
+	static void recordAnEarlierLaunch(Application application) {
+		AppPrefs.setAppOpened(application);
+		AppPrefs.setFirstLaunchTipShown(application);
 	}
 
 	/** Tap a dialog button. The dialog hands the tap to its listener through the main looper, so the looper has to run before anything can be read. */

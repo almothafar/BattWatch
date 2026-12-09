@@ -394,6 +394,29 @@ public final class AppPrefs {
 	}
 
 	/**
+	 * Whether the first-launch tip on keeping monitoring running has gone up on this install (#411).
+	 * <p>
+	 * Stored rather than read off the first launch, so a tip that never got its turn still comes later: the user can leave while the notification-permission
+	 * question it waits for is up, and by then that launch is already recorded.
+	 *
+	 * @param context Application context
+	 *
+	 * @return true once {@link #setFirstLaunchTipShown(Context)} has run on this install
+	 */
+	public static boolean firstLaunchTipShown(Context context) {
+		return installPrefs(context).getBoolean(context.getString(R.string._pref_key_first_launch_tip_shown), false);
+	}
+
+	/**
+	 * Record that the first-launch tip has gone up on this install (#411).
+	 *
+	 * @param context Application context
+	 */
+	public static void setFirstLaunchTipShown(Context context) {
+		installPrefs(context).edit().putBoolean(context.getString(R.string._pref_key_first_launch_tip_shown), true).apply();
+	}
+
+	/**
 	 * The user's theme choice as an {@link AppCompatDelegate} night mode, defaulting to following the system.
 	 *
 	 * @param context Application context
