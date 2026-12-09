@@ -30,6 +30,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentManager;
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.model.BatteryDO;
 import com.almothafar.simplebatterynotifier.model.LevelThresholds;
@@ -64,8 +65,8 @@ public class MainActivity extends BaseActivity {
 	 * <p>
 	 * Deliberately not {@code Snackbar.LENGTH_LONG}, which is 2750 ms in Material 1.14 and which on-device testing found gone before a two-line bar could be
 	 * read (#302). {@code SnackbarManager.scheduleTimeoutLocked} passes any positive duration straight to {@code Handler.sendMessageDelayed} with no clamping,
-	 * so this value is simply the one used. Seven seconds suits one short line, and the bar is the only route back to the system theme that does not go
-	 * through Settings, shown exactly once per departure.
+	 * so this value is simply the one used. Seven seconds suits one short line, and the bar is the only route back to the system theme that does not go through
+	 * Settings, shown exactly once per departure.
 	 */
 	private static final int THEME_HINT_DURATION_MS = 7_000;
 
@@ -223,30 +224,15 @@ public class MainActivity extends BaseActivity {
 		// No-op on devices where the kernel node isn't readable — manual entry still applies there.
 		BatteryHealthTracker.autoDetectDesignCapacityIfUnset(this);
 
-		// Asked before the start below, and only on a cold open: a recreate had monitoring running a moment ago (#410).
-		final boolean monitoringWasOff = isNull(savedInstanceState) && monitoringWasOff();
+		// Checked before monitoring is started below and before this launch is recorded, so both answers describe the time before this launch (#410).
+		showMonitoringWasOffPopupIfNeeded();
+		AppPrefs.setAppOpened(this);
 
 		// Start the power connection service as a foreground service so monitoring
 		// survives the app being closed (required on Android 8+).
 		ContextCompat.startForegroundService(this, new Intent(this, PowerConnectionService.class));
 
-		// The service has no screen to say it was down, and this is the first one there is to explain it on (#410).
-		if (monitoringWasOff) {
-			new KeepMonitoringDialog().show(getSupportFragmentManager(), KeepMonitoringDialog.FRAGMENT_TAG);
-		}
 		showThemeLeftSystemHintIfNeeded();
-	}
-
-	/**
-	 * Whether monitoring was down as the app opened, recording this launch on the way so the next one is not taken for the first (#410).
-	 *
-	 * @return true when {@link KeepMonitoringDialog} is owed
-	 */
-	private boolean monitoringWasOff() {
-		final boolean running = PowerConnectionService.isRunning();
-		final boolean wasOff = KeepMonitoringDialog.monitoringWasOff(running, AppPrefs.appOpenedBefore(this), KeepMonitoringDialog.isFreshInstall(this));
-		AppPrefs.setAppOpened(this);
-		return wasOff;
 	}
 
 	/**
@@ -593,6 +579,34 @@ public class MainActivity extends BaseActivity {
 		}
 
 		AppCompatDelegate.setDefaultNightMode(AppPrefs.themeModeOf(choice));
+	}
+
+	/**
+	 * Explain the outage when monitoring is found off as the app opens: the service has no screen of its own to say it was down (#410).
+	 * <p>
+	 * Nothing in the app turns monitoring off, so a service that is not running is always an outage, except on the first launch of a fresh install, when it has
+	 * never run. A screen restored from saved state is asked too: the system can kill the process while the app sits in Recents, and coming back to it then
+	 * reports the same outage a cold open would. A rotation or a theme change finds monitoring running, and a popup already up is restored with the fragments,
+	 * so neither adds a second one.
+	 */
+	private void showMonitoringWasOffPopupIfNeeded() {
+		final FragmentManager fragments = getSupportFragmentManager();
+		if (PowerConnectionService.isRunning() || isFirstLaunch() || nonNull(fragments.findFragmentByTag(KeepMonitoringDialog.FRAGMENT_TAG))) {
+			return;
+		}
+		new KeepMonitoringDialog().show(fragments, KeepMonitoringDialog.FRAGMENT_TAG);
+	}
+
+	/**
+	 * Whether this is the first launch of a fresh install, when monitoring has never run (#410).
+	 * <p>
+	 * An install updated from an earlier version counts as opened before even without the marker, because the versions before #410 never wrote it, and the
+	 * outage that the very update shipping this causes on a Huawei phone would otherwise be the one left unreported.
+	 *
+	 * @return true when no launch has been recorded and no update has replaced the install
+	 */
+	private boolean isFirstLaunch() {
+		return !AppPrefs.appOpenedBefore(this) && SystemService.isFreshInstall(this);
 	}
 
 	/**

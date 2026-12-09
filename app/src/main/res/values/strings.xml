@@ -545,7 +545,7 @@
     <string name="_pref_key_theme" translatable="false">key_theme</string>
     <!-- Must equal AppPrefs.THEME_SYSTEM; the picker's XML default is the one value AppPrefs cannot own. AppPrefsTest asserts they stay equal. -->
     <string name="_pref_value_theme_system" translatable="false">system</string>
-    <!-- #302: set when Android refused the foreground promotion; cleared once the hint has been shown -->
+    <!-- #410: set on every launch, in the install_state file no backup carries; a later launch that finds monitoring off reports the outage -->
     <string name="_pref_key_app_opened" translatable="false">key_app_opened</string>
     <!-- #333: set when the gauge toggle took the user off "System default"; cleared once the snackbar offering it back has been shown -->
     <string name="_pref_key_theme_left_system" translatable="false">key_theme_left_system</string>

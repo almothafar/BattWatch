@@ -5,7 +5,11 @@
   state, which live in the battery_transient prefs file. Restoring another device's window/streaks is
   meaningless (it self-heals within a tick), so exclude that one file; health/cycle history and user
   settings in the default prefs stay backed up.
+
+  The install_state prefs file is excluded too (#410): it records that the app was opened on this install, and restored onto a new phone or a reinstall
+  it would make the first launch report a monitoring outage that never happened.
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="battery_transient.xml"/>
+    <exclude domain="sharedpref" path="install_state.xml"/>
 </full-backup-content>

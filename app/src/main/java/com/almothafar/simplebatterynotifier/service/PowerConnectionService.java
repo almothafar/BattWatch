@@ -31,14 +31,14 @@ public class PowerConnectionService extends Service {
 	/**
 	 * Whether the service is alive in this process: set as it is created, cleared as it is destroyed (#410).
 	 * <p>
-	 * {@code MainActivity} reads it on a cold open. Nothing in the app turns monitoring off, so a service that is not running then was stopped by the
-	 * system: killed, refused a foreground restart (#302), or never restarted after an update or a reboot (#385). A refused promotion clears it too, since
-	 * the {@code stopSelf} that follows ends in {@link #onDestroy()}.
+	 * {@code MainActivity} reads it as it opens. Nothing in the app turns monitoring off, so a service that is not running then was stopped by the system:
+	 * killed, refused a foreground restart (#302), or never restarted after an update or a reboot (#385). A refused promotion clears it too, since the
+	 * {@code stopSelf} that follows ends in {@link #onDestroy()}.
 	 * <p>
-	 * A static field rather than a stored preference because it has to die with the process: a kill that takes the process takes the answer with it, which
-	 * is the case it exists to report. Every read and write happens on the main thread, where both lifecycles run.
+	 * A static field rather than a stored preference because it has to die with the process: a kill that takes the process takes the answer with it, which is
+	 * the case it exists to report. Volatile so no thread can read a stale value, though every read and write today is on the main thread.
 	 */
-	private static boolean running;
+	private static volatile boolean running;
 
 	private PowerConnectionReceiver powerConnectionReceiver;
 	private BatteryLevelReceiver batteryLevelReceiver;

@@ -25,6 +25,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.xmlpull.v1.XmlPullParser;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -281,8 +282,8 @@ public class AppPrefsTest {
 		}
 
 		/**
-		 * The one value here that is no setting: the marker {@code MainActivity} leaves on every cold open, which tells the first launch of a fresh install
-		 * from an outage (#410).
+		 * A value that is no setting: the marker {@code MainActivity} leaves on every launch, which tells the first launch of a fresh install from an outage
+		 * (#410).
 		 */
 		@Test
 		public void appOpenedBefore_isFalseOnAFreshInstall_andStaysTrueOnceRecorded() {
@@ -290,6 +291,25 @@ public class AppPrefsTest {
 
 			AppPrefs.setAppOpened(context);
 			assertTrue("the launch has to outlive the process that recorded it", AppPrefs.appOpenedBefore(context));
+		}
+
+		/**
+		 * The marker describes this install, so no backup may carry it: restored onto a new phone or a reinstall, it would make the first launch report an
+		 * outage of a monitor that had never run (#410). Backup rules exclude whole files, so the marker has to sit in a file of its own, and every kind of
+		 * backup the app declares has to exclude that file.
+		 */
+		@Test
+		public void theOpenedMarker_isKeptOutOfEveryBackup() throws Exception {
+			AppPrefs.setAppOpened(context);
+			final String key = context.getString(R.string._pref_key_app_opened);
+			final SharedPreferences installPrefs = context.getSharedPreferences(AppPrefs.INSTALL_PREFS_FILE, Context.MODE_PRIVATE);
+			assertTrue("the marker is written to the install file", installPrefs.contains(key));
+			final SharedPreferences backedUp = PreferenceManager.getDefaultSharedPreferences(context);
+			assertFalse("the default prefs are backed up, so the marker must stay out of them", backedUp.contains(key));
+
+			final String file = AppPrefs.INSTALL_PREFS_FILE + ".xml";
+			assertEquals("API 26-30 backups", List.of("full-backup-content"), sectionsExcluding(R.xml.backup_rules, file));
+			assertEquals("API 31+ backups and transfers", List.of("cloud-backup", "device-transfer"), sectionsExcluding(R.xml.data_extraction_rules, file));
 		}
 
 		/**
@@ -544,6 +564,37 @@ public class AppPrefsTest {
 				}
 			}
 			return false;
+		}
+
+		/**
+		 * The sections of a backup-rules file that exclude the given shared-preferences file, in document order.
+		 *
+		 * @param rulesRes the rules resource, {@code R.xml.backup_rules} or {@code R.xml.data_extraction_rules}
+		 * @param file     the prefs file name, extension included
+		 *
+		 * @return the names of the elements that hold a matching {@code <exclude>}
+		 *
+		 * @throws Exception when the resource cannot be parsed
+		 */
+		private List<String> sectionsExcluding(int rulesRes, String file) throws Exception {
+			final List<String> sections = new ArrayList<>();
+			final XmlResourceParser parser = context.getResources().getXml(rulesRes);
+			try {
+				String section = null;
+				for (int event = parser.getEventType(); event != XmlPullParser.END_DOCUMENT; event = parser.next()) {
+					if (event != XmlPullParser.START_TAG) {
+						continue;
+					}
+					if (!"exclude".equals(parser.getName())) {
+						section = parser.getName();
+					} else if ("sharedpref".equals(parser.getAttributeValue(null, "domain")) && file.equals(parser.getAttributeValue(null, "path"))) {
+						sections.add(section);
+					}
+				}
+			} finally {
+				parser.close();
+			}
+			return sections;
 		}
 
 		/** Decodes one attribute off a parser already positioned on the tag that declares it. */

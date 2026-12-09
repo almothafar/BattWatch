@@ -46,8 +46,8 @@ import static java.util.Objects.nonNull;
  * The restatements that remain are the defaults the framework instantiates straight from XML and so cannot share a constant with: each slider's in
  * {@code pref_alerts.xml} and the theme picker's in {@code pref_general.xml}. A comment ties each pair, and {@code AppPrefsTest} asserts they stay equal.
  * Remaining settings migrate incrementally; new ones (the
- * charge target #263, the unplug reminder #264, the notification details #357) are born here, along with the one value here that is no setting at all: the
- * pending "monitoring stopped" report (#302).
+ * charge target #263, the unplug reminder #264, the notification details #357) are born here, along with two values that are no setting at all: the pending
+ * "match my phone" offer (#333), and whether the app has been opened on this install (#410), which lives in a file of its own ({@link #INSTALL_PREFS_FILE}).
  */
 public final class AppPrefs {
 
@@ -140,6 +140,15 @@ public final class AppPrefs {
 
 	/** Milliseconds in a minute — the conversion between the minutes every timing slider speaks in and the millis the decision cores measure in. */
 	private static final long MS_PER_MINUTE = 60_000L;
+
+	/**
+	 * The prefs file for what is true of this install rather than chosen by the user, kept out of cloud backup and device transfer (#410).
+	 * <p>
+	 * A restored copy would carry another install's history: the "opened before" marker restored onto a new phone, or onto a reinstall, would make its first
+	 * launch report an outage of a monitor that had never run. Backup rules exclude whole files, not keys, hence a file of its own: see
+	 * {@code res/xml/backup_rules.xml} and {@code res/xml/data_extraction_rules.xml}.
+	 */
+	static final String INSTALL_PREFS_FILE = "install_state";
 
 	private AppPrefs() {
 		// Utility class
@@ -364,15 +373,15 @@ public final class AppPrefs {
 	/**
 	 * Whether the app has been opened before on this install (#410).
 	 * <p>
-	 * Tells the first launch of a fresh install, when monitoring has never run, from an outage: on any later launch a service that is not running was
-	 * stopped by the system. Versions before #410 never wrote it, so {@code KeepMonitoringDialog} also counts an updated install as opened before.
+	 * Tells the first launch of a fresh install, when monitoring has never run, from an outage: on any later launch a service that is not running was stopped
+	 * by the system. Versions before #410 never wrote it, so {@code MainActivity} also counts an updated install as opened before.
 	 *
 	 * @param context Application context
 	 *
 	 * @return true once {@link #setAppOpened(Context)} has run on this install
 	 */
 	public static boolean appOpenedBefore(Context context) {
-		return prefs(context).getBoolean(context.getString(R.string._pref_key_app_opened), false);
+		return installPrefs(context).getBoolean(context.getString(R.string._pref_key_app_opened), false);
 	}
 
 	/**
@@ -381,7 +390,7 @@ public final class AppPrefs {
 	 * @param context Application context
 	 */
 	public static void setAppOpened(Context context) {
-		prefs(context).edit().putBoolean(context.getString(R.string._pref_key_app_opened), true).apply();
+		installPrefs(context).edit().putBoolean(context.getString(R.string._pref_key_app_opened), true).apply();
 	}
 
 	/**
@@ -536,5 +545,9 @@ public final class AppPrefs {
 
 	private static SharedPreferences prefs(Context context) {
 		return PreferenceManager.getDefaultSharedPreferences(context);
+	}
+
+	private static SharedPreferences installPrefs(Context context) {
+		return context.getSharedPreferences(INSTALL_PREFS_FILE, Context.MODE_PRIVATE);
 	}
 }
