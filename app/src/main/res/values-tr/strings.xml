@@ -313,6 +313,8 @@
     <string name="keep_monitoring_search_query">%1$s uygulamayı arka planda çalışır tutma</string>
     <string name="no_search_app">Arama uygulaması bulunamadı</string>
     <string name="no_battery_settings">Bu cihazda pil optimizasyonu ayarları yok</string>
+    <string name="keep_monitoring_title">BattWatch\'ı çalışır tutun</string>
+    <string name="keep_monitoring_got_it">Anladım</string>
 
     <string name="action_send_feedback">Geri bildirim gönder</string>
     <string name="feedback_dialog_title">Geri bildirim gönder</string>

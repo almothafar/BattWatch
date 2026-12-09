@@ -715,10 +715,10 @@ public final class NotificationService {
 	/**
 	 * Check if app lacks POST_NOTIFICATIONS permission (required for API 33+)
 	 *
-	 * @param context The application context
+	 * @param context any context of this app
 	 * @return true if permission is missing, false if granted or not required
 	 */
-	private static boolean lacksNotificationPermission(Context context) {
+	public static boolean lacksNotificationPermission(Context context) {
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 			return ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED;
 		}

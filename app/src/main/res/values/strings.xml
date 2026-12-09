@@ -440,6 +440,9 @@
     <string name="no_search_app">No search app available</string>
     <string name="dontkillmyapp_site" translatable="false">dontkillmyapp.com</string>
     <string name="no_battery_settings">Battery optimization settings are not available on this device</string>
+    <!-- #411: the tip shown once on the first launch of a fresh install. It reuses keep_monitoring_message and keep_monitoring_search above. -->
+    <string name="keep_monitoring_title">Keep BattWatch running</string>
+    <string name="keep_monitoring_got_it">Got it</string>
 
     <!-- Feedback / report an issue -->
     <string name="action_send_feedback">Send feedback</string>

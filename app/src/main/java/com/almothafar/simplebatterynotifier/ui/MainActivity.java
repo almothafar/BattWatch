@@ -36,6 +36,7 @@ import com.almothafar.simplebatterynotifier.model.BatteryDO;
 import com.almothafar.simplebatterynotifier.model.LevelThresholds;
 import com.almothafar.simplebatterynotifier.service.BatteryHealthTracker;
 import com.almothafar.simplebatterynotifier.service.BatteryRateTracker;
+import com.almothafar.simplebatterynotifier.service.NotificationService;
 import com.almothafar.simplebatterynotifier.service.PowerConnectionService;
 import com.almothafar.simplebatterynotifier.service.SystemService;
 import com.almothafar.simplebatterynotifier.ui.widget.HorseshoeProgressBar;
@@ -70,6 +71,9 @@ public class MainActivity extends BaseActivity {
 	 */
 	private static final int THEME_HINT_DURATION_MS = 7_000;
 
+	private static final String STATE_TIP_OWED = "firstLaunchTipOwed";
+	private static final String STATE_PERMISSION_PENDING = "notificationPermissionPending";
+
 	// Use Handler(Looper) constructor - Handler() deprecated to prevent null Looper
 	private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -86,6 +90,10 @@ public class MainActivity extends BaseActivity {
 	private boolean gaugeIntroPlayed;
 	private ActivityResultLauncher<Intent> settingsLauncher;
 	private ActivityResultLauncher<String> notificationPermissionLauncher;
+	// Whether the notification-permission question is on screen, its answer still to come. Kept across a recreate, since the answer goes to the new instance.
+	private boolean notificationPermissionPending;
+	// Whether the first-launch tip is still to be shown (#411). Decided before this launch is recorded, and kept across a recreate, which happens after.
+	private boolean firstLaunchTipOwed;
 
 	// UI elements, looked up once in onCreate — the refresh loop runs every second, so per-tick
 	// findViewById/findFragmentById traversals are pointless work (#161).
@@ -179,21 +187,16 @@ public class MainActivity extends BaseActivity {
 		);
 
 		// Register notification permission launcher for Android 13+ (API 33+)
-		notificationPermissionLauncher = registerForActivityResult(
-				new ActivityResultContracts.RequestPermission(),
-				isGranted -> {
-					if (isGranted) {
-						Log.d(TAG, "Notification permission granted");
-						Toast.makeText(this, R.string.notifications_enabled_toast, Toast.LENGTH_SHORT).show();
-					} else {
-						Log.w(TAG, "Notification permission denied");
-						showPermissionDeniedSnackbar();
-					}
-				}
-		);
+		notificationPermissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestPermission(), this::onNotificationPermissionAnswered);
+		getSupportFragmentManager().setFragmentResultListener(KeepMonitoringDialog.TIP_CLOSED, this, (key, result) -> showPermissionDeniedSnackbarIfDenied());
 
-		// Request notification permission if needed (Android 13+)
-		requestNotificationPermissionIfNeeded();
+		// Asked on a fresh start only, not on a recreate (a rotation, the theme toggle). Asking there would put the question over a popup the recreate just
+		// restored. And a question still on screen from before the recreate answers to this instance anyway: asking twice makes Android cancel the second
+		// request at once, which arrives as a denial while the first still waits for the user.
+		notificationPermissionPending = nonNull(savedInstanceState) && savedInstanceState.getBoolean(STATE_PERMISSION_PENDING);
+		if (isNull(savedInstanceState)) {
+			requestNotificationPermissionIfNeeded();
+		}
 
 		// Initialize UI elements
 		batteryInsightsButton = findViewById(R.id.batteryInsightsButton);
@@ -224,9 +227,12 @@ public class MainActivity extends BaseActivity {
 		// No-op on devices where the kernel node isn't readable — manual entry still applies there.
 		BatteryHealthTracker.autoDetectDesignCapacityIfUnset(this);
 
-		// Checked before monitoring is started below and before this launch is recorded, so both answers describe the time before this launch (#410).
+		// Checked before monitoring is started below and before this launch is recorded, so both answers describe the time before this launch (#410). A
+		// recreate comes after the launch was recorded, so it takes the tip's answer from its saved state instead (#411).
 		showMonitoringWasOffPopupIfNeeded();
+		firstLaunchTipOwed = nonNull(savedInstanceState) ? savedInstanceState.getBoolean(STATE_TIP_OWED) : isFirstLaunch();
 		AppPrefs.setAppOpened(this);
+		showFirstLaunchTipIfOwed();
 
 		// Start the power connection service as a foreground service so monitoring
 		// survives the app being closed (required on Android 8+).
@@ -272,6 +278,18 @@ public class MainActivity extends BaseActivity {
 	protected void onDestroy() {
 		super.onDestroy();
 		stopUpdateTimer();
+	}
+
+	/**
+	 * Keep what a recreate cannot work out again: whether the tip is still owed, and whether the permission question is still on screen.
+	 *
+	 * @param outState the bundle the next instance is created with
+	 */
+	@Override
+	protected void onSaveInstanceState(@NonNull Bundle outState) {
+		super.onSaveInstanceState(outState);
+		outState.putBoolean(STATE_TIP_OWED, firstLaunchTipOwed);
+		outState.putBoolean(STATE_PERMISSION_PENDING, notificationPermissionPending);
 	}
 
 	/**
@@ -481,15 +499,47 @@ public class MainActivity extends BaseActivity {
 	}
 
 	/**
-	 * Request notification permission if needed (Android 13+)
+	 * Request notification permission if needed (Android 13+), and note that the question is on screen until its answer comes back.
 	 */
 	private void requestNotificationPermissionIfNeeded() {
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 			if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
 					!= PackageManager.PERMISSION_GRANTED) {
 				Log.d(TAG, "Requesting notification permission");
+				notificationPermissionPending = true;
 				notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
 			}
+		}
+	}
+
+	/**
+	 * Act on the answer to the notification-permission question, then show the first-launch tip if it was waiting for that answer (#411).
+	 * <p>
+	 * On the first launch a denial's bar waits until the tip closes, when {@link #showPermissionDeniedSnackbarIfDenied()} brings it: shown now, it would run
+	 * out its time unread beneath the tip.
+	 *
+	 * @param granted whether the user allowed notifications
+	 */
+	private void onNotificationPermissionAnswered(boolean granted) {
+		notificationPermissionPending = false;
+		if (granted) {
+			Log.d(TAG, "Notification permission granted");
+			Toast.makeText(this, R.string.notifications_enabled_toast, Toast.LENGTH_SHORT).show();
+		} else {
+			Log.w(TAG, "Notification permission denied");
+			if (!firstLaunchTipOwed) {
+				showPermissionDeniedSnackbar();
+			}
+		}
+		showFirstLaunchTipIfOwed();
+	}
+
+	/**
+	 * Show the denial bar the first-launch tip held back, now that the tip has closed, if notifications are still not allowed (#411).
+	 */
+	private void showPermissionDeniedSnackbarIfDenied() {
+		if (NotificationService.lacksNotificationPermission(this)) {
+			showPermissionDeniedSnackbar();
 		}
 	}
 
@@ -594,11 +644,25 @@ public class MainActivity extends BaseActivity {
 		if (PowerConnectionService.isRunning() || isFirstLaunch() || nonNull(fragments.findFragmentByTag(KeepMonitoringDialog.FRAGMENT_TAG))) {
 			return;
 		}
-		new KeepMonitoringDialog().show(fragments, KeepMonitoringDialog.FRAGMENT_TAG);
+		KeepMonitoringDialog.outage().show(fragments, KeepMonitoringDialog.FRAGMENT_TAG);
 	}
 
 	/**
-	 * Whether this is the first launch of a fresh install, when monitoring has never run (#410).
+	 * Show how to keep monitoring running, once, on the first launch of a fresh install, before any outage could happen (#411).
+	 * <p>
+	 * On Android 13+ it waits for the answer to the notification-permission question, so the two never stack. Once shown it is no longer owed: a recreate
+	 * restores the popup with the fragments, and its saved state says the tip was spent.
+	 */
+	private void showFirstLaunchTipIfOwed() {
+		if (!firstLaunchTipOwed || notificationPermissionPending) {
+			return;
+		}
+		firstLaunchTipOwed = false;
+		KeepMonitoringDialog.firstLaunchTip().show(getSupportFragmentManager(), KeepMonitoringDialog.FRAGMENT_TAG);
+	}
+
+	/**
+	 * Whether this is the first launch of a fresh install, when monitoring has never run (#410) and the tip is owed instead (#411).
 	 * <p>
 	 * An install updated from an earlier version counts as opened before even without the marker, because the versions before #410 never wrote it, and the
 	 * outage that the very update shipping this causes on a Huawei phone would otherwise be the one left unreported.
