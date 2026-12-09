@@ -362,31 +362,26 @@ public final class AppPrefs {
 	}
 
 	/**
-	 * Whether Android refused to promote {@code PowerConnectionService} to the foreground and the user has not been told about it yet (#302).
+	 * Whether the app has been opened before on this install (#410).
 	 * <p>
-	 * Set by the service when the promotion is refused — monitoring is down from that moment — and cleared by {@code MainActivity} at the next launch, once
-	 * there is a screen to explain it on. A flag rather than a count: a device whose process is killed several times a day still explains itself once, at the
-	 * launch after the first kill, instead of once per kill.
+	 * Tells the first launch of a fresh install, when monitoring has never run, from an outage: on any later launch a service that is not running was
+	 * stopped by the system. Versions before #410 never wrote it, so {@code KeepMonitoringDialog} also counts an updated install as opened before.
 	 *
 	 * @param context Application context
 	 *
-	 * @return true when an interruption is still waiting to be reported
+	 * @return true once {@link #setAppOpened(Context)} has run on this install
 	 */
-	public static boolean monitoringStopped(Context context) {
-		return prefs(context).getBoolean(context.getString(R.string._pref_key_monitoring_stopped), false);
+	public static boolean appOpenedBefore(Context context) {
+		return prefs(context).getBoolean(context.getString(R.string._pref_key_app_opened), false);
 	}
 
 	/**
-	 * Record — or clear — the pending "the system stopped background monitoring" report (#302).
-	 * <p>
-	 * Written with {@code apply()} like every other write here, even though the service that sets it calls {@code stopSelf()} on the next line: the framework
-	 * flushes pending {@code apply()} work before it hands a service its stop, so the flag still reaches disk if the process then goes away.
+	 * Record that the app has been opened on this install (#410).
 	 *
 	 * @param context Application context
-	 * @param stopped true to record an interruption, false once it has been reported
 	 */
-	public static void setMonitoringStopped(Context context, boolean stopped) {
-		prefs(context).edit().putBoolean(context.getString(R.string._pref_key_monitoring_stopped), stopped).apply();
+	public static void setAppOpened(Context context) {
+		prefs(context).edit().putBoolean(context.getString(R.string._pref_key_app_opened), true).apply();
 	}
 
 	/**
@@ -461,7 +456,7 @@ public final class AppPrefs {
 	 * Whether a gauge tap has taken the user off {@link #THEME_SYSTEM} without the offer to go back having been shown yet (#333).
 	 * <p>
 	 * A flag rather than a direct call because {@code setDefaultNightMode} recreates the activity: a snackbar raised at tap time dies with the instance that
-	 * raised it, so the new one has to pick the message up. Same shape as the pending {@code monitoringStopped} report (#302).
+	 * raised it, so the new one has to pick the message up.
 	 *
 	 * @param context Application context
 	 *

@@ -281,18 +281,15 @@ public class AppPrefsTest {
 		}
 
 		/**
-		 * The one value here that is no setting: the flag {@code PowerConnectionService} leaves when Android refuses the foreground promotion, and
-		 * {@code MainActivity} clears once it has explained the interruption (#302).
+		 * The one value here that is no setting: the marker {@code MainActivity} leaves on every cold open, which tells the first launch of a fresh install
+		 * from an outage (#410).
 		 */
 		@Test
-		public void monitoringStopped_defaultsToNothingToReportAndRoundTrips() {
-			assertFalse("nothing to report until an interruption actually happens", AppPrefs.monitoringStopped(context));
+		public void appOpenedBefore_isFalseOnAFreshInstall_andStaysTrueOnceRecorded() {
+			assertFalse("a fresh install has never been opened", AppPrefs.appOpenedBefore(context));
 
-			AppPrefs.setMonitoringStopped(context, true);
-			assertTrue("the interruption has to outlive the process that recorded it", AppPrefs.monitoringStopped(context));
-
-			AppPrefs.setMonitoringStopped(context, false);
-			assertFalse("reporting it clears it, so the hint shows once", AppPrefs.monitoringStopped(context));
+			AppPrefs.setAppOpened(context);
+			assertTrue("the launch has to outlive the process that recorded it", AppPrefs.appOpenedBefore(context));
 		}
 
 		/**

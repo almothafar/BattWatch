@@ -60,24 +60,12 @@ public class MainActivity extends BaseActivity {
 	private static final long UPDATER_PERIOD = 1000;
 
 	/**
-	 * How long the "monitoring stopped" hint stays on screen, in milliseconds (#302).
-	 * <p>
-	 * Deliberately not {@code Snackbar.LENGTH_LONG}, which is 2750 ms in Material 1.14 — under three seconds for a message that wraps to two lines, and
-	 * on-device testing found it gone before it could be read. {@code SnackbarManager.scheduleTimeoutLocked} passes any positive duration straight to
-	 * {@code Handler.sendMessageDelayed} with no clamping, so this value is simply the one used.
-	 * <p>
-	 * Ten seconds covers reading the message plus a beat to notice it arrived. Longer would be worse rather than better: the home screen's root is a
-	 * {@code LinearLayout}, not a {@code CoordinatorLayout}, so the bar has no swipe-to-dismiss and the only way out is the action button — which navigates
-	 * away. A bar that outstays the reading it needs is just an obstruction.
-	 */
-	private static final int MONITORING_HINT_DURATION_MS = 10_000;
-
-	/**
 	 * How long the "no longer following the system" offer stays on screen, in milliseconds (#333).
 	 * <p>
-	 * Shorter than {@link #MONITORING_HINT_DURATION_MS} — one short line rather than a wrapped paragraph — but still well past the 2750 ms of
-	 * {@code Snackbar.LENGTH_LONG}, because this bar is the only route back to the system theme that does not go through Settings, and it is shown exactly
-	 * once per departure.
+	 * Deliberately not {@code Snackbar.LENGTH_LONG}, which is 2750 ms in Material 1.14 and which on-device testing found gone before a two-line bar could be
+	 * read (#302). {@code SnackbarManager.scheduleTimeoutLocked} passes any positive duration straight to {@code Handler.sendMessageDelayed} with no clamping,
+	 * so this value is simply the one used. Seven seconds suits one short line, and the bar is the only route back to the system theme that does not go
+	 * through Settings, shown exactly once per departure.
 	 */
 	private static final int THEME_HINT_DURATION_MS = 7_000;
 
@@ -235,14 +223,30 @@ public class MainActivity extends BaseActivity {
 		// No-op on devices where the kernel node isn't readable — manual entry still applies there.
 		BatteryHealthTracker.autoDetectDesignCapacityIfUnset(this);
 
+		// Asked before the start below, and only on a cold open: a recreate had monitoring running a moment ago (#410).
+		final boolean monitoringWasOff = isNull(savedInstanceState) && monitoringWasOff();
+
 		// Start the power connection service as a foreground service so monitoring
 		// survives the app being closed (required on Android 8+).
 		ContextCompat.startForegroundService(this, new Intent(this, PowerConnectionService.class));
 
-		// Monitoring may have been down since the system last killed the process: the service has no UI to say so, and this is the first screen there is to
-		// explain it on (#302).
-		showMonitoringStoppedHintIfNeeded();
+		// The service has no screen to say it was down, and this is the first one there is to explain it on (#410).
+		if (monitoringWasOff) {
+			new KeepMonitoringDialog().show(getSupportFragmentManager(), KeepMonitoringDialog.FRAGMENT_TAG);
+		}
 		showThemeLeftSystemHintIfNeeded();
+	}
+
+	/**
+	 * Whether monitoring was down as the app opened, recording this launch on the way so the next one is not taken for the first (#410).
+	 *
+	 * @return true when {@link KeepMonitoringDialog} is owed
+	 */
+	private boolean monitoringWasOff() {
+		final boolean running = PowerConnectionService.isRunning();
+		final boolean wasOff = KeepMonitoringDialog.monitoringWasOff(running, AppPrefs.appOpenedBefore(this), KeepMonitoringDialog.isFreshInstall(this));
+		AppPrefs.setAppOpened(this);
+		return wasOff;
 	}
 
 	/**
@@ -527,34 +531,6 @@ public class MainActivity extends BaseActivity {
 	}
 
 	/**
-	 * Explain a background-monitoring interruption, once, at the first launch after it happened (#302).
-	 * <p>
-	 * {@code PowerConnectionService} stops itself when Android refuses the foreground promotion after a {@code START_STICKY} restart (#295), which leaves
-	 * monitoring off with nothing on screen to say so — the service has no UI, and a notification about a missing notification helps nobody. The flag is
-	 * cleared whichever way this goes, so the interruption is reported once instead of at every launch until the user acts on it.
-	 * <p>
-	 * Nothing is shown when the app is already exempt from battery optimization: the advice has been followed, and the kill then came from somewhere the
-	 * settings screen cannot reach — an OEM's own protected-app list, most often — so the hint would only mislead.
-	 */
-	private void showMonitoringStoppedHintIfNeeded() {
-		if (!AppPrefs.monitoringStopped(this)) {
-			return;
-		}
-		AppPrefs.setMonitoringStopped(this, false);
-
-		if (SystemService.isIgnoringBatteryOptimizations(this)) {
-			Log.d(TAG, "Monitoring was interrupted while the app is already exempt from battery optimization; no hint to give");
-			return;
-		}
-
-		Snackbar.make(
-				findViewById(R.id.containerLayout),
-				R.string.monitoring_stopped_rationale,
-				MONITORING_HINT_DURATION_MS
-		).setAction(R.string.open_settings, v -> openBatteryOptimizationSettings()).show();
-	}
-
-	/**
 	 * Wire the gauge-corner theme toggle (#333).
 	 * <p>
 	 * Two states rather than the picker's three: a tap flips light and dark, and counts as an explicit choice, so it leaves "System default" behind. Getting
@@ -623,7 +599,7 @@ public class MainActivity extends BaseActivity {
 	 * Offer the system theme back, once, on the launch that follows the tap which left it (#333).
 	 * <p>
 	 * Raised here rather than at the tap because {@code setDefaultNightMode} recreates the activity: a bar posted at tap time dies with the instance that
-	 * posted it, so the new one collects the message from a flag instead. Same shape as {@link #showMonitoringStoppedHintIfNeeded()}.
+	 * posted it, so the new one collects the message from a flag instead.
 	 * <p>
 	 * The action says "Match my phone" rather than "Undo". Undo has no fixed meaning once a second tap has happened — previous state, or system? — and that
 	 * ambiguity belongs to the word, not to the timing. A named destination stays true however the user got here.
@@ -658,21 +634,6 @@ public class MainActivity extends BaseActivity {
 	private void followSystemTheme() {
 		AppPrefs.setThemeChoice(this, AppPrefs.THEME_SYSTEM);
 		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
-	}
-
-	/**
-	 * Open the system's battery-optimization list, where the app can be exempted.
-	 * <p>
-	 * {@code ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS} rather than the one-tap {@code ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS} prompt: the prompt needs
-	 * the {@code REQUEST_IGNORE_BATTERY_OPTIMIZATIONS} permission, which Play grants only to apps whose core function genuinely requires it. The list needs no
-	 * permission and costs the user one extra tap.
-	 */
-	private void openBatteryOptimizationSettings() {
-		try {
-			startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-		} catch (ActivityNotFoundException e) {
-			Toast.makeText(this, R.string.no_battery_settings, Toast.LENGTH_SHORT).show();
-		}
 	}
 
 	/**

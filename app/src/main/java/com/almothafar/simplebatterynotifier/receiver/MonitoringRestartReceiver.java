@@ -33,9 +33,8 @@ public class MonitoringRestartReceiver extends BroadcastReceiver {
 	/**
 	 * Starts battery monitoring when the device has booted or the app has just been replaced.
 	 * <p>
-	 * Deliberately leaves {@code AppPrefs.setMonitoringStopped} alone, unlike {@code MainActivity}, which starts the service and clears that flag in the
-	 * same breath. The flag is not a record of whether monitoring is running — it is an interruption the user has not been told about yet (#302), and
-	 * {@code MainActivity} clears it only as it puts the hint on screen. Clearing it here would restore monitoring and swallow the report of the outage.
+	 * A restart here leaves {@code MainActivity} nothing to report: monitoring is back before anyone opens the app, and its "monitoring was off" popup is for
+	 * the outages this receiver could not end (#410).
 	 *
 	 * @param context the context the receiver is running in
 	 * @param intent  the broadcast being received; any action other than the two this receiver is registered for is ignored

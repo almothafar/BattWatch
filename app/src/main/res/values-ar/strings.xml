@@ -368,8 +368,14 @@
     <string name="notifications_permission_rationale">التنبيهات مهمة لكي يعمل التطبيق بشكل صحيح</string>
     <string name="open_settings">فتح الإعدادات</string>
 
-    <!-- #302: shown once, at the first launch after the system stopped background monitoring -->
-    <string name="monitoring_stopped_rationale">أوقف النظام مراقبة البطارية في الخلفية. إيقاف تحسين البطارية يمنع ذلك عادةً.</string>
+    <!-- #410: النافذة التي تظهر عند فتح التطبيق إذا كانت المراقبة متوقفة -->
+    <string name="monitoring_off_title">كانت المراقبة متوقفة</string>
+    <string name="monitoring_off_message">لم يكن BattWatch يعمل حتى فتحته، لذا ربما فاتتك بعض التنبيهات.</string>
+    <string name="keep_monitoring_message">بعض الهواتف توقف التطبيقات في الخلفية حتى مع إيقاف تحسين البطارية. قد يكون في هاتفك إعداد خاص لإبقاء BattWatch يعمل: يشرح موقع %1$s الخطوات لمعظم الشركات المصنّعة، أو ابحث عن طراز هاتفك، أو اسأل مساعد ذكاء اصطناعي.</string>
+    <string name="keep_monitoring_search">ابحث عن الحل</string>
+    <string name="keep_monitoring_battery_settings">إعدادات البطارية</string>
+    <string name="keep_monitoring_search_query">إبقاء التطبيق يعمل في الخلفية %1$s</string>
+    <string name="no_search_app">لا يوجد تطبيق بحث</string>
     <string name="no_battery_settings">إعدادات تحسين البطارية غير متوفرة على هذا الجهاز</string>
 
     <!-- Feedback / report an issue -->
