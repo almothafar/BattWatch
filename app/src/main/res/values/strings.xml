@@ -440,6 +440,9 @@
     <string name="no_search_app">No search app available</string>
     <string name="dontkillmyapp_site" translatable="false">dontkillmyapp.com</string>
     <string name="no_battery_settings">Battery optimization settings are not available on this device</string>
+    <!-- #411: the tip shown once on the first launch of a fresh install. It reuses keep_monitoring_message and keep_monitoring_search above. -->
+    <string name="keep_monitoring_title">Keep BattWatch running</string>
+    <string name="keep_monitoring_got_it">Got it</string>
 
     <!-- Feedback / report an issue -->
     <string name="action_send_feedback">Send feedback</string>
@@ -547,6 +550,8 @@
     <string name="_pref_value_theme_system" translatable="false">system</string>
     <!-- #410: set on every launch, in the install_state file no backup carries; a later launch that finds monitoring off reports the outage -->
     <string name="_pref_key_app_opened" translatable="false">key_app_opened</string>
+    <!-- #411: set once the first-launch tip has gone up, in the same install_state file, so a new phone or a reinstall shows the tip again -->
+    <string name="_pref_key_first_launch_tip_shown" translatable="false">key_first_launch_tip_shown</string>
     <!-- #333: set when the gauge toggle took the user off "System default"; cleared once the snackbar offering it back has been shown -->
     <string name="_pref_key_theme_left_system" translatable="false">key_theme_left_system</string>
 

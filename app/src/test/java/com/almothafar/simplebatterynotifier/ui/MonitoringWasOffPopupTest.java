@@ -6,7 +6,6 @@ import android.app.SearchManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.pm.PackageInfo;
 import android.os.Bundle;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -22,7 +21,6 @@ import androidx.test.core.app.ApplicationProvider;
 
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.service.PowerConnectionService;
-import com.almothafar.simplebatterynotifier.util.AppPrefs;
 
 import org.junit.After;
 import org.junit.Before;
@@ -36,6 +34,14 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowBuild;
 import org.robolectric.shadows.ShadowToast;
 
+import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.dialogOf;
+import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.drainStartedActivities;
+import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.installedAt;
+import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.outagePopupOf;
+import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.popupCount;
+import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.popupOf;
+import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.recordAnEarlierLaunch;
+import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.tap;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 import static org.junit.Assert.assertEquals;
@@ -50,7 +56,7 @@ import static org.robolectric.Shadows.shadowOf;
  * <p>
  * Each test sets the install times itself rather than trusting Robolectric's defaults, because "fresh install" decides the first launch and a default that
  * changed under the tests would flip it silently. Monitoring is "on" only through a real {@link PowerConnectionService} created here, since
- * {@code MainActivity}'s own start is only recorded by Robolectric, never run.
+ * {@code MainActivity}'s own start is only recorded by Robolectric, never run. The first-launch tip (#411), the same fragment, is {@link FirstLaunchTipTest}'s.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -77,24 +83,24 @@ public class MonitoringWasOffPopupTest {
 	}
 
 	@Test
-	public void theFirstLaunchOfAFreshInstall_showsNoPopup() {
-		installedAt(INSTALLED_AT, INSTALLED_AT);
+	public void theFirstLaunchOfAFreshInstall_reportsNoOutage() {
+		installedAt(application, INSTALLED_AT, INSTALLED_AT);
 
 		try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class)) {
-			assertNull("monitoring has never run, so nothing was missed", popupOf(controller.setup().get()));
+			assertNull("monitoring has never run, so nothing was missed", outagePopupOf(controller.setup().get()));
 		}
 	}
 
 	@Test
 	public void theFirstLaunch_isRecorded_soTheNextOneReportsAnOutage() {
-		installedAt(INSTALLED_AT, INSTALLED_AT);
+		installedAt(application, INSTALLED_AT, INSTALLED_AT);
 
 		try (ActivityController<MainActivity> first = Robolectric.buildActivity(MainActivity.class)) {
-			assertNull(popupOf(first.setup().get()));
+			assertNull(outagePopupOf(first.setup().get()));
 		}
 		// Nothing is monitoring as the app opens again, as after a kill: Robolectric only records the first launch's start of the service.
 		try (ActivityController<MainActivity> second = Robolectric.buildActivity(MainActivity.class)) {
-			assertNotNull("the second launch has to know the first one happened", popupOf(second.setup().get()));
+			assertNotNull("the second launch has to know the first one happened", outagePopupOf(second.setup().get()));
 		}
 	}
 
@@ -121,7 +127,7 @@ public class MonitoringWasOffPopupTest {
 	@Test
 	public void anUpdatedInstall_neverOpenedOnThisVersion_showsThePopup() {
 		// The versions before #410 never recorded a launch; the update itself is what the install times show.
-		installedAt(INSTALLED_AT, INSTALLED_AT + 1);
+		installedAt(application, INSTALLED_AT, INSTALLED_AT + 1);
 
 		try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class)) {
 			assertNotNull("the outage the update caused has to be reported", popupOf(controller.setup().get()));
@@ -130,8 +136,8 @@ public class MonitoringWasOffPopupTest {
 
 	@Test
 	public void aLaunchWithMonitoringRunning_showsNoPopup() {
-		installedAt(INSTALLED_AT, INSTALLED_AT);
-		AppPrefs.setAppOpened(application);
+		installedAt(application, INSTALLED_AT, INSTALLED_AT);
+		recordAnEarlierLaunch(application);
 		service = Robolectric.buildService(PowerConnectionService.class).create();
 
 		try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class)) {
@@ -141,8 +147,8 @@ public class MonitoringWasOffPopupTest {
 
 	@Test
 	public void aScreenRestoredAfterTheProcessDied_withMonitoringOff_showsThePopup() {
-		installedAt(INSTALLED_AT, INSTALLED_AT);
-		AppPrefs.setAppOpened(application);
+		installedAt(application, INSTALLED_AT, INSTALLED_AT);
+		recordAnEarlierLaunch(application);
 		service = Robolectric.buildService(PowerConnectionService.class).create();
 		final Bundle savedState = new Bundle();
 		try (ActivityController<MainActivity> before = Robolectric.buildActivity(MainActivity.class)) {
@@ -186,7 +192,7 @@ public class MonitoringWasOffPopupTest {
 		ShadowBuild.setManufacturer("HUAWEI");
 		ShadowBuild.setModel("BLA-L29");
 		try (ActivityController<MainActivity> controller = launchWithMonitoringOff()) {
-			drainStartedActivities();
+			drainStartedActivities(application);
 
 			tap(dialogOf(controller.get()).getButton(DialogInterface.BUTTON_POSITIVE));
 
@@ -211,7 +217,7 @@ public class MonitoringWasOffPopupTest {
 	@Test
 	public void batterySettings_opensTheOptimizationList_whileTheAppIsOptimized() {
 		try (ActivityController<MainActivity> controller = launchWithMonitoringOff()) {
-			drainStartedActivities();
+			drainStartedActivities(application);
 
 			final View button = dialogOf(controller.get()).getButton(DialogInterface.BUTTON_NEUTRAL);
 			assertEquals("offered while battery optimization is on", View.VISIBLE, button.getVisibility());
@@ -240,43 +246,8 @@ public class MonitoringWasOffPopupTest {
 	 * @return the set-up activity's controller, for the test to drive and close
 	 */
 	private ActivityController<MainActivity> launchWithMonitoringOff() {
-		installedAt(INSTALLED_AT, INSTALLED_AT);
-		AppPrefs.setAppOpened(application);
+		installedAt(application, INSTALLED_AT, INSTALLED_AT);
+		recordAnEarlierLaunch(application);
 		return Robolectric.buildActivity(MainActivity.class).setup();
-	}
-
-	/** Tap a dialog button. The dialog hands the tap to its listener through the main looper, so the looper has to run before anything can be read. */
-	private static void tap(View button) {
-		button.performClick();
-		shadowOf(Looper.getMainLooper()).idle();
-	}
-
-	private void installedAt(long firstInstall, long lastUpdate) {
-		final PackageInfo info = shadowOf(application.getPackageManager()).getInternalMutablePackageInfo(application.getPackageName());
-		info.firstInstallTime = firstInstall;
-		info.lastUpdateTime = lastUpdate;
-	}
-
-	private void drainStartedActivities() {
-		while (nonNull(shadowOf(application).getNextStartedActivity())) {
-			// Discard what the launch itself started, so the next read is the button's.
-		}
-	}
-
-	/** The popup, once the fragment transaction that adds it has run, or null when none was shown. */
-	private static KeepMonitoringDialog popupOf(MainActivity activity) {
-		shadowOf(Looper.getMainLooper()).idle();
-		return (KeepMonitoringDialog) activity.getSupportFragmentManager().findFragmentByTag(KeepMonitoringDialog.FRAGMENT_TAG);
-	}
-
-	private static AlertDialog dialogOf(MainActivity activity) {
-		final KeepMonitoringDialog popup = popupOf(activity);
-		assertNotNull("no popup was shown", popup);
-		return (AlertDialog) popup.requireDialog();
-	}
-
-	private static long popupCount(MainActivity activity) {
-		shadowOf(Looper.getMainLooper()).idle();
-		return activity.getSupportFragmentManager().getFragments().stream().filter(KeepMonitoringDialog.class::isInstance).count();
 	}
 }

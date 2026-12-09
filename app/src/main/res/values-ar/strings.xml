@@ -377,6 +377,8 @@
     <string name="keep_monitoring_search_query">إبقاء التطبيق يعمل في الخلفية %1$s</string>
     <string name="no_search_app">لا يوجد تطبيق بحث</string>
     <string name="no_battery_settings">إعدادات تحسين البطارية غير متوفرة على هذا الجهاز</string>
+    <string name="keep_monitoring_title">أبقِ BattWatch يعمل</string>
+    <string name="keep_monitoring_got_it">فهمت</string>
 
     <!-- Feedback / report an issue -->
     <string name="action_send_feedback">إرسال ملاحظات</string>
