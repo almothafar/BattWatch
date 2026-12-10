@@ -1,0 +1,15 @@
+# The expanded notification follows the family order and never hides a line
+
+The ongoing notification's **expanded** view now renders from the same families as the collapsed line (#361), superseding 0002's "the expanded view stays fixed". Every family gets a line: the chosen ones first in the user's order, then the rest in the picker's order. The expanded view stays the everything view, which is what makes the collapsed line's silent segment-collapse acceptable, so the choice orders it and never filters it. A line with no figure stays put and says why, as the details table's rows do (#216): "Calculating…" while the figure is on its way, "—" when it is not coming.
+
+The old `Live` (current plus watts) and `Average` (average current plus %/h) lines are split by family: the watts and the %/h go to the Speed line, and the two currents share the Current line. The screen-on and screen-off drain lines (#193) follow the Current line wherever it goes, the overall figure and then its split by screen state, which is the details table's order too.
+
+## Considered Options
+
+- **Filter the expanded view by the choice**: rejected for the reason above, as in 0002.
+- **A separate switch to hide the expanded view's rate lines**, which the old show-rate switch used to do: rejected. The expanded view only opens when the user drags the notification down, so it is already out of sight by default, and a switch would be a form of hiding. Revisit if a user asks.
+- **Screen lines under Time** (the time remaining is projected from them) **or under Speed** (they are drain figures): rejected. Each line starts with an average current, so it reads best beside the Current line's own average.
+
+## Consequences
+
+`OngoingStatusContent.statusDetailExpanded()` reads the choice through `expandedOrder()` and always has a line per family, so the notification is expandable whenever there is a battery reading. The labels read "Screen on" / "Screen off" in the notification and the details table alike, since the figures already say it is a drain.

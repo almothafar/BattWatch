@@ -379,8 +379,8 @@ public final class NotificationService {
 				.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
 				.setCategory(NotificationCompat.CATEGORY_STATUS);
 
-		// Make it expandable only when the pull-down adds something the line doesn't say; one that repeats it would show a pointless expand chevron (#194).
-		if (OngoingStatusContent.pullDownAddsToLine(context, batteryDO, collapsed, expanded)) {
+		// Expandable whenever there is a reading: the expanded view lists every family, so it always says more than the line's three at most (#361).
+		if (!expanded.isEmpty()) {
 			builder.setStyle(new NotificationCompat.BigTextStyle().bigText(expanded));
 		}
 		return builder.build();

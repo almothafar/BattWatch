@@ -34,8 +34,8 @@
     <string name="battery_current">Akım</string>
     <string name="time_to_full">Dolmasına kalan süre</string>
     <string name="time_remaining">Kalan süre</string>
-    <string name="screen_on_drain">Ekran açıkken boşalma</string>
-    <string name="screen_off_drain">Ekran kapalıyken boşalma</string>
+    <string name="screen_on_drain">Ekran açık</string>
+    <string name="screen_off_drain">Ekran kapalı</string>
 
     <string name="gauge_info_title">Canlı yüzde hakkında</string>
     <string name="gauge_info_message">Bu yüzde iki ondalık basamakla gösterilir ve her saniye akıcı biçimde değişir.\n\nTelefonunuz pilin gerçek şarjını yalnızca birkaç saniyede bir ölçer; aradaki değer o anki şarj ya da boşalma hızından tahmin edilir ve bir sonraki gerçek ölçüm geldiğinde düzeltilir. Durum çubuğunuzdaki yüzdeden biraz farklı olabilir.\n\nAyrıntılı şarj verisi bildirmeyen telefonlarda bunun yerine düz bir tam sayı gösterilir.</string>
@@ -54,7 +54,7 @@
     <string name="battery_rate_pending_dialog_title">Hız henüz netleşmedi</string>
     <string name="battery_rate_pending_dialog_message">Şarj/boşalma hızı son birkaç dakikadaki ölçümlerin ortalamasıdır; bu yüzden güvenilir bir değer gösterebilmesi için şarj cihazını taktıktan, çıkardıktan ya da uygulamayı açtıktan sonra bir iki dakika geçmesi gerekir.</string>
     <string name="battery_time_pending_dialog_title">Tahmin henüz hazır değil</string>
-    <string name="battery_time_remaining_pending_dialog_message">Kalan süre, şarj cihazını son çıkardığınızdan beri ekran açıkken ve kapalıyken birlikte yaşanan boşalmaya göre hesaplanır; bu yüzden bu şarjın geri kalanını kapsar. İlk bir saatte bunun yerine son birkaç dakikanın boşalma hızını kullanır. Ekran açıkken ve ekran kapalıyken boşalma satırları, pilin her iki durumda ne kadar dayanacağını gösterir; gerçek kalan süre bu ikisinin arasındadır.</string>
+    <string name="battery_time_remaining_pending_dialog_message">Kalan süre, şarj cihazını son çıkardığınızdan beri ekran açıkken ve kapalıyken birlikte yaşanan boşalmaya göre hesaplanır; bu yüzden bu şarjın geri kalanını kapsar. İlk bir saatte bunun yerine son birkaç dakikanın boşalma hızını kullanır. “Ekran açık” ve “Ekran kapalı” satırları, pilin her iki durumda ne kadar dayanacağını gösterir; gerçek kalan süre bu ikisinin arasındadır.</string>
     <string name="battery_time_to_full_pending_dialog_message">Bu süre tahmini şarj hızından hesaplanır; bu yüzden hız netleşince görünür. Tam şarja çok yaklaşıldığında da gizlenir, çünkü orada tahmin anlamsız olur.</string>
     <string name="battery_current_pending_dialog_title">Canlı akım bilgisi yok</string>
     <string name="battery_current_pending_dialog_message">Anlık akımın netleşmesi biraz zaman alabilir ve bazı cihazlar bu değeri hiç bildirmez. Mevcut olduğunda burada miliamper (mA) cinsinden gösterilir.</string>
@@ -199,8 +199,7 @@
     <string name="personality_message_10">Her zaman ücretsiz ve açık kaynak</string>
     <string name="personality_message_11">Piliniz size merhaba diyor</string>
     <string name="notification_detail_line">%1$s: %2$s</string>
-    <string name="notification_label_now">Canlı</string>
-    <string name="notification_label_average">Ortalama</string>
+    <string name="notification_label_charge_power">Şarj gücü</string>
     <string name="notification_details_header">En fazla %1$s seçin · %2$s seçili</string>
     <string name="notification_details_header_empty">Hiçbir şey seçilmedi — bildirim bunun yerine kısa bir mesaj gösterir</string>
     <string name="detail_family_speed">Hız</string>

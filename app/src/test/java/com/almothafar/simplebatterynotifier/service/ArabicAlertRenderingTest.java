@@ -6,12 +6,14 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.BatteryManager;
 
 import androidx.preference.PreferenceManager;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.almothafar.simplebatterynotifier.BidiVisualOrder;
 import com.almothafar.simplebatterynotifier.R;
+import com.almothafar.simplebatterynotifier.model.BatteryDO;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -19,6 +21,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
+import java.util.Arrays;
 import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
@@ -143,5 +146,34 @@ public class ArabicAlertRenderingTest {
 		assertTrue(text, text.contains("الساعة"));
 		BidiVisualOrder.assertRendersAsWritten(text, "27%");
 		BidiVisualOrder.assertRendersAsWritten(text, "20%/h");
+	}
+
+	/**
+	 * Not an alert, but the same defect: the expanded notification's Current line follows its Arabic label with two signed currents (#361). The minus sign is
+	 * a neutral too, so unless the current is isolated on its own, its sign drifts to the far side of its number.
+	 * <p>
+	 * The average's own isolation cannot be pinned yet: the Arabic copy keeps "avg" Latin by #173's decision, so the word and the figure after it form one
+	 * left-to-right run whether the figure is isolated or not (checked by deleting the call). It stays isolated for the day that word is translated.
+	 */
+	@Test
+	public void expandedCurrentLine_keepsEachSignOnItsCurrent() {
+		final BatteryDO batteryDO = new BatteryDO().setLevel(85).setScale(100).setStatus(BatteryManager.BATTERY_STATUS_DISCHARGING).setTemperature(346);
+		final BatteryRateTracker.BatteryRate rate = new BatteryRateTracker.BatteryRate(
+				true,
+				9,
+				false,
+				true,
+				-250,
+				true,
+				-338,
+				ScreenDrainTracker.ScreenSplit.NONE);
+		final String currentLine = Arrays.stream(OngoingStatusContent.statusDetailExpanded(context, batteryDO, rate).split("\n"))
+		                                 .filter(line -> line.startsWith(context.getString(R.string.battery_current)))
+		                                 .findFirst()
+		                                 .orElseThrow();
+
+		assertTrue(currentLine, currentLine.contains("التيار"));
+		BidiVisualOrder.assertRendersAsWritten(currentLine, BatteryRateTracker.formatCurrentValue(context, -250));
+		BidiVisualOrder.assertRendersAsWritten(currentLine, BatteryRateTracker.formatCurrentValue(context, -338));
 	}
 }

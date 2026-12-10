@@ -36,10 +36,10 @@
     <string name="time_to_full">Time to full</string>
     <!-- #188: estimated time until the battery runs out, shown while discharging -->
     <string name="time_remaining">Time remaining</string>
-    <!-- #193: the drain since the last unplug, split by whether the screen was on or off; each value reads "−392 mA · 10.4%/h". Labels both the details
-         table rows and the status notification's pull-down lines. -->
-    <string name="screen_on_drain">Screen-on drain</string>
-    <string name="screen_off_drain">Screen-off drain</string>
+    <!-- #193: the drain since the last unplug, split by whether the screen was on or off; each value reads "−392 mA · 10.4%/h · ~8h 10m". Labels both the
+         details table rows and the expanded notification's lines, where they sit under Current (#361); short, because the figures say it is a drain. -->
+    <string name="screen_on_drain">Screen on</string>
+    <string name="screen_off_drain">Screen off</string>
 
     <!-- #217: honest explanation of the smoothed/estimated live gauge percentage, opened from a small
          info icon in the gauge corner. -->
@@ -66,11 +66,11 @@
     <string name="battery_rate_pending_dialog_title">Rate is still settling</string>
     <string name="battery_rate_pending_dialog_message">The charge/drain rate is averaged over the last few minutes of readings, so it needs a minute or two after you plug in, unplug, or open the app before it can show a reliable figure.</string>
     <string name="battery_time_pending_dialog_title">Estimate not ready</string>
-    <string name="battery_time_remaining_pending_dialog_message">Time remaining is projected from the drain since you last unplugged, screen on and off together, so it covers the rest of this charge. In the first hour it uses the drain rate of the last few minutes instead. The screen-on and screen-off drain rows show how long the battery would last in each state, and the real time remaining falls between them.</string>
+    <string name="battery_time_remaining_pending_dialog_message">Time remaining is projected from the drain since you last unplugged, screen on and off together, so it covers the rest of this charge. In the first hour it uses the drain rate of the last few minutes instead. The “Screen on” and “Screen off” rows show how long the battery would last in each state, and the real time remaining falls between them.</string>
     <string name="battery_time_to_full_pending_dialog_message">This time estimate is projected from the charge rate, so it appears once that rate has settled. It\'s also hidden very close to a full charge, where the estimate would be meaningless.</string>
     <string name="battery_current_pending_dialog_title">Live current unavailable</string>
     <string name="battery_current_pending_dialog_message">The instantaneous current can take a moment to settle, and some devices don\'t report it at all. When it\'s available it shows here in milliamps (mA).</string>
-    <!-- #193: opened from the Screen-on drain / Screen-off drain rows while either is still gathering time. The durations match
+    <!-- #193: opened from the Screen on / Screen off rows while either is still gathering time. The durations match
          ScreenDrainTracker's warm-ups. -->
     <string name="battery_screen_drain_pending_dialog_title">Still gathering time</string>
     <string name="battery_screen_drain_pending_dialog_message">These two rows split the drain since you last unplugged by whether the screen was on or off. Each fills in once the battery has spent long enough in that state for its level to drop: about a quarter of an hour with the screen on, and about an hour with it off. Plugging in starts them over.</string>
@@ -272,11 +272,10 @@
     <string name="personality_message_09">I\'ll watch the battery. Enjoy your day.</string>
     <string name="personality_message_10">Free and open source, always</string>
     <string name="personality_message_11">Your battery says hi</string>
-    <!-- #194: expanded (pull-down) breakdown — one "label: value" line each. Labels for Time remaining /
-         Time to full / Temperature / Drain rate are reused from the details table. -->
+    <!-- #194: the expanded notification — one "label: value" line per family (#361). Every other label is reused from the details table. -->
     <string name="notification_detail_line">%1$s: %2$s</string>
-    <string name="notification_label_now">Live</string>
-    <string name="notification_label_average">Average</string>
+    <!-- #361: the Speed family's line while charging, e.g. "Charge power: ~18 W". -->
+    <string name="notification_label_charge_power">Charge power</string>
     <!-- #357: the notification-details picker, for what the collapsed line shows. Settings → Status Notification opens it (#384). -->
     <!-- %1$s is the cap, %2$s how many are chosen — both Western-digit numbers (String.valueOf), 0-9 in every locale (#96) -->
     <string name="notification_details_header">Choose up to %1$s · %2$s selected</string>
