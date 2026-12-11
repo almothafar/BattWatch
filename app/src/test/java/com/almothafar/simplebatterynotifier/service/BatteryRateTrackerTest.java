@@ -259,25 +259,45 @@ public class BatteryRateTrackerTest {
 	}
 
 	/**
-	 * {@link BatteryRate#isCurrentUnavailable}: whether a missing current is absent rather than late (#359), the flag behind the notification-details picker's
-	 * "—" and the line's "Not available", where "Calculating…" would promise a current.
+	 * {@link BatteryRate#currentUnavailable}: whether a missing current is not coming rather than late (#359), the flag behind the notification-details
+	 * picker's "—", the line's "Not available" and the expanded view's "—" (#361), where "Calculating…" would promise a current. The readings decide it, never
+	 * the rate, which comes and goes with the level.
 	 */
 	public static class CurrentAvailability {
 
 		@Test
-		public void aRateWithoutACurrent_meansTheCurrentIsNotComing() {
-			// The level-over-time rate took minutes of readings; a current needs one. Unsupported, or a Kirin mA misread under the display floor (#152).
-			final List<Sample> unsupported = Arrays.asList(new Sample(0, 50, NO_CURRENT), new Sample(360_000, 47, NO_CURRENT));
-			assertTrue(BatteryRateTracker.computeRate(unsupported, 0, false, 360_000, NO_CURRENT).isCurrentUnavailable());
-			final List<Sample> misread = Arrays.asList(new Sample(0, 50, -800), new Sample(360_000, 47, -800));
-			assertTrue(BatteryRateTracker.computeRate(misread, 0, false, 360_000, -800).isCurrentUnavailable());
+		public void aDeviceThatReportsNoCurrent_hasNoneComing_fromItsFirstReadings() {
+			// A current needs one reading, so readings that carry none settle it before any rate is in.
+			final List<Sample> window = Arrays.asList(new Sample(0, 50, NO_CURRENT), new Sample(30_000, 50, NO_CURRENT));
+			final BatteryRate rate = BatteryRateTracker.computeRate(window, 0, false, 30_000, NO_CURRENT);
+			assertFalse(rate.hasRate());
+			assertTrue(rate.currentUnavailable());
 		}
 
 		@Test
-		public void aWindowStillFilling_isLate_notAbsent() {
-			// No rate yet either, so nothing says the current is not on its way.
-			final List<Sample> window = Arrays.asList(new Sample(0, 50, NO_CURRENT), new Sample(30_000, 50, NO_CURRENT));
-			assertFalse(BatteryRateTracker.computeRate(window, 0, false, 30_000, NO_CURRENT).isCurrentUnavailable());
+		public void theVerdict_holdsWhileTheLevelStandsStill() {
+			// An idle phone draining 1 %/h with no current: the level-over-time rate is in only while the window spans a level tick, which is ten minutes in
+			// the hour (#361). The rate comes and goes; the verdict must not.
+			final List<Sample> ticked = Arrays.asList(new Sample(0, 50, NO_CURRENT), new Sample(360_000, 49, NO_CURRENT));
+			final List<Sample> still = Arrays.asList(new Sample(0, 49, NO_CURRENT), new Sample(360_000, 49, NO_CURRENT));
+			final BatteryRate withRate = BatteryRateTracker.computeRate(ticked, 0, false, 360_000, NO_CURRENT);
+			final BatteryRate withoutRate = BatteryRateTracker.computeRate(still, 0, false, 360_000, NO_CURRENT);
+			assertTrue(withRate.hasRate());
+			assertFalse(withoutRate.hasRate());
+			assertTrue(withRate.currentUnavailable());
+			assertTrue(withoutRate.currentUnavailable());
+		}
+
+		@Test
+		public void aCurrentUnderTheFloor_isLate_untilTheAverageSettlesUnderItToo() {
+			// A Kirin misread under the display floor (#152). One reading might be a dip the average outvotes (#173), so it is late until the average is in,
+			// and the average decides it with the level standing still.
+			final List<Sample> fresh = Arrays.asList(new Sample(0, 50, -800), new Sample(30_000, 50, -800));
+			assertFalse(BatteryRateTracker.computeRate(fresh, 0, false, 30_000, -800).currentUnavailable());
+			final List<Sample> settled = Arrays.asList(new Sample(0, 50, -800), new Sample(30_000, 50, -800), new Sample(60_000, 50, -800));
+			final BatteryRate rate = BatteryRateTracker.computeRate(settled, 0, false, 60_000, -800);
+			assertFalse(rate.hasRate());
+			assertTrue(rate.currentUnavailable());
 		}
 
 		@Test
@@ -285,7 +305,7 @@ public class BatteryRateTrackerTest {
 			final List<Sample> window = Arrays.asList(new Sample(0, 50, -800_000), new Sample(30_000, 50, -800_000), new Sample(60_000, 50, -800_000));
 			final BatteryRate rate = BatteryRateTracker.computeRate(window, 4000, false, 60_000, -800_000);
 			assertTrue(rate.hasRate());
-			assertFalse(rate.isCurrentUnavailable());
+			assertFalse(rate.currentUnavailable());
 		}
 	}
 

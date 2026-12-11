@@ -288,6 +288,10 @@ public final class BatteryRateTracker {
 		final int signedMilliAmps = hasCurrent ? signedCurrentMilliAmps(latestCurrentMicroAmps, charging) : 0;
 		final boolean hasAvgCurrent = hasCurrent && hasAvg;
 		final int signedAvgMilliAmps = hasAvgCurrent ? signedCurrentMilliAmps(avgMicroAmps, charging) : 0;
+		// A missing current is not coming (#359) once the readings settle it: the latest carries no current at all, or the average has settled under the
+		// floor. Neither waits on the level moving, as the rate does, so the verdict holds while the phone idles (#361). A current under the floor with no
+		// average yet is still late.
+		final boolean currentUnavailable = !hasCurrent && (hasAvg || !isPlausibleCurrentMicroAmps(latestCurrentMicroAmps));
 
 		final int pph = ratePercentPerHour(window, capacityMah);
 		final boolean hasRate = pph >= 1 && pph <= MAX_PLAUSIBLE_RATE_PPH;
@@ -298,6 +302,7 @@ public final class BatteryRateTracker {
 				charging,
 				hasCurrent,
 				signedMilliAmps,
+				currentUnavailable,
 				hasAvgCurrent,
 				signedAvgMilliAmps,
 				ScreenDrainTracker.ScreenSplit.NONE);
@@ -611,6 +616,7 @@ public final class BatteryRateTracker {
 	 * @param charging            direction: true charging (charge rate), false discharging (drain rate)
 	 * @param hasCurrent          whether a trustworthy instantaneous current is available
 	 * @param currentMilliAmps    signed current in mA (valid only when {@code hasCurrent})
+	 * @param currentUnavailable  whether a missing current is not coming, rather than late (#359): the device reports none, or one too small to trust (#152)
 	 * @param hasAvgCurrent       whether the windowed average current is available for display
 	 * @param avgCurrentMilliAmps signed windowed-average current in mA (valid only when {@code hasAvgCurrent})
 	 * @param screenSplit         the screen-on / screen-off drain since the last unplug; {@link ScreenDrainTracker.ScreenSplit#NONE} while plugged in
@@ -620,17 +626,25 @@ public final class BatteryRateTracker {
 	                          boolean charging,
 	                          boolean hasCurrent,
 	                          int currentMilliAmps,
+	                          boolean currentUnavailable,
 	                          boolean hasAvgCurrent,
 	                          int avgCurrentMilliAmps,
 	                          ScreenDrainTracker.ScreenSplit screenSplit) {
 
+		/** No figures yet, discharging: for when there is no reading to take a direction from. */
 		static BatteryRate empty() {
+			return empty(false);
+		}
+
+		/** No figures yet, in the given charge direction. */
+		static BatteryRate empty(boolean charging) {
 			return new BatteryRate(
 					false,
 					0,
-					false,
+					charging,
 					false,
 					0,
+					false,
 					false,
 					0,
 					ScreenDrainTracker.ScreenSplit.NONE);
@@ -643,20 +657,10 @@ public final class BatteryRateTracker {
 					charging,
 					hasCurrent,
 					currentMilliAmps,
+					currentUnavailable,
 					hasAvgCurrent,
 					avgCurrentMilliAmps,
 					split);
-		}
-
-		/**
-		 * Whether the current is absent rather than late (#359). Both flags come from the same window ({@link #computeRate}), and the current is the quicker
-		 * of the two: it needs one reading, the rate minutes of them. So once the rate is in, a current still missing is not coming — the device does not
-		 * report one, or reports one too small to trust (#152).
-		 *
-		 * @return true when there is a rate but no current
-		 */
-		boolean isCurrentUnavailable() {
-			return hasRate && !hasCurrent;
 		}
 
 		/**

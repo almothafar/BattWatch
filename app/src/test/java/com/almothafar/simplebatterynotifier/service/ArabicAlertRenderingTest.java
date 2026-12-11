@@ -164,6 +164,7 @@ public class ArabicAlertRenderingTest {
 				false,
 				true,
 				-250,
+				false,
 				true,
 				-338,
 				ScreenDrainTracker.ScreenSplit.NONE);

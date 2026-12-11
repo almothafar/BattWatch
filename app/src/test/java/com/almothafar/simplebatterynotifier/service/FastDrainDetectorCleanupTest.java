@@ -111,6 +111,7 @@ public class FastDrainDetectorCleanupTest {
 				false,
 				0,
 				false,
+				false,
 				0,
 				ScreenDrainTracker.ScreenSplit.NONE);
 	}

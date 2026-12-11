@@ -125,7 +125,7 @@ public final class OngoingStatusContent {
 		if (isNull(batteryDO)) {
 			return "";
 		}
-		final BatteryRateTracker.BatteryRate rateOrEmpty = nonNull(rate) ? rate : BatteryRateTracker.BatteryRate.empty();
+		final BatteryRateTracker.BatteryRate rateOrEmpty = orEmpty(rate, batteryDO);
 		return detailLine(
 				context,
 				AppPrefs.notificationDetails(context),
@@ -217,12 +217,13 @@ public final class OngoingStatusContent {
 	}
 
 	/**
-	 * Whether a family with nothing to show is unavailable rather than late: its value is not coming, so the picker's live-value column and the expanded view's
-	 * line read "—" for it (#361), and a collapsed line of nothing else "Not available", rather than "Calculating…" (#359). The details table splits Time the same way (#216); its Current row never
-	 * learned the flag below, so it keeps "calculating" there. Asked only of a family whose {@link #detailSegment} is null.
+	 * Whether a family with nothing to show is unavailable rather than late: its value is not coming, so the picker's live-value column and the expanded
+	 * view's line read "—" for it (#361), and a collapsed line of nothing else "Not available", rather than "Calculating…" (#359). The details table splits
+	 * Time the same way (#216); its Current row never learned the flag below, so it keeps "calculating" there. Asked only of a family whose
+	 * {@link #detailSegment} is null.
 	 * <p>
-	 * A full battery has none of them coming: its level no longer moves, so no rate settles, and nothing is left to time. Telling that apart from a warm-up is
-	 * what keeps a phone left on the charger from reading "Calculating…" all night.
+	 * A held battery has none of them coming: full, or parked at a charge cap, its level no longer moves, so no rate settles, and nothing is left to time.
+	 * Telling that apart from a warm-up is what keeps a phone left on the charger from reading "Calculating…" all night.
 	 *
 	 * @param family    The family with nothing to show
 	 * @param batteryDO Current battery snapshot
@@ -230,25 +231,29 @@ public final class OngoingStatusContent {
 	 * @return true when nothing is coming until the battery's state changes
 	 */
 	static boolean isUnavailable(DetailFamily family, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
-		final boolean full = isFull(batteryDO);
+		final boolean held = isLevelHeld(batteryDO);
 		return switch (family) {
-			case CURRENT -> full || rate.isCurrentUnavailable();
+			case CURRENT -> held || rate.currentUnavailable();
 			// With a rate in, a missing estimate means there is no time left to estimate: the battery is empty, or one rounding step from it.
-			case TIME -> full || rate.hasEstimateRate();
-			// Speed goes missing wherever the level stops moving, and short of a full battery nothing tells that apart from a rate still settling.
-			case SPEED -> full;
+			case TIME -> held || rate.hasEstimateRate();
+			// Speed goes missing wherever the level stops moving, and short of a held battery nothing tells that apart from a rate still settling.
+			case SPEED -> held;
 			// Both always have a reading, so neither is ever asked.
 			case TEMPERATURE, POWER_SOURCE -> false;
 		};
 	}
 
 	/**
-	 * Whether the battery is full: reported so, or still charging at 100%, as some phones report before they say full. Many phones also keep reporting full
-	 * for a while after the cable comes out (see {@code BatteryLevelReceiver}), when the level has not moved yet either.
+	 * Whether the level is held where it is. The battery is full: reported so, or still charging at 100%, as some phones report before they say full; many
+	 * also keep reporting full for a while after the cable comes out (see {@code BatteryLevelReceiver}), when the level has not moved yet either. Or a charger
+	 * holds it at a charge cap, which reports NOT_CHARGING with the cable in (Samsung "Protect battery" and the like). NOT_CHARGING with no cable stays out:
+	 * some phones report it on battery, where the level does drop.
 	 */
-	private static boolean isFull(BatteryDO batteryDO) {
-		return batteryDO.getStatus() == BatteryManager.BATTERY_STATUS_FULL
-				|| (batteryDO.getStatus() == BatteryManager.BATTERY_STATUS_CHARGING && batteryDO.getBatteryPercentageInt() >= 100);
+	private static boolean isLevelHeld(BatteryDO batteryDO) {
+		final int status = batteryDO.getStatus();
+		return status == BatteryManager.BATTERY_STATUS_FULL
+				|| (status == BatteryManager.BATTERY_STATUS_CHARGING && batteryDO.getBatteryPercentageInt() >= 100)
+				|| (status == BatteryManager.BATTERY_STATUS_NOT_CHARGING && PowerSource.fromPlugged(batteryDO.getPlugged()) != PowerSource.BATTERY);
 	}
 
 	/**
@@ -269,7 +274,7 @@ public final class OngoingStatusContent {
 		if (isNull(batteryDO)) {
 			return "";
 		}
-		final BatteryRateTracker.BatteryRate rateOrEmpty = nonNull(rate) ? rate : BatteryRateTracker.BatteryRate.empty();
+		final BatteryRateTracker.BatteryRate rateOrEmpty = orEmpty(rate, batteryDO);
 		final List<String> lines = new ArrayList<>(8);
 		for (final DetailFamily family : expandedOrder(AppPrefs.notificationDetails(context))) {
 			lines.addAll(familyLines(context, family, batteryDO, rateOrEmpty));
@@ -291,6 +296,11 @@ public final class OngoingStatusContent {
 			}
 		}
 		return order;
+	}
+
+	/** The rate to render by: the one given, or with none an empty one in the battery's own direction, so a charging phone keeps its charging labels. */
+	private static BatteryRateTracker.BatteryRate orEmpty(BatteryRateTracker.BatteryRate rate, BatteryDO batteryDO) {
+		return nonNull(rate) ? rate : BatteryRateTracker.BatteryRate.empty(BatteryRateTracker.isChargingDirection(batteryDO.getStatus()));
 	}
 
 	/**
@@ -386,7 +396,9 @@ public final class OngoingStatusContent {
 	private static List<String> currentLines(Context context, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
 		final List<String> lines = new ArrayList<>(3);
 		lines.add(expandedLine(context, R.string.battery_current, currentValue(context, batteryDO, rate)));
-		if (ScreenDrainTracker.appliesTo(batteryDO)) {
+		// On battery by the status as well as the plug: many phones report full for a while after the cable comes out, and the lines would then sit under
+		// charging labels, saying "Calculating…" for a split that has only just started.
+		if (!rate.charging() && ScreenDrainTracker.appliesTo(batteryDO)) {
 			final int level = batteryDO.getBatteryPercentageInt();
 			lines.add(screenLine(context, R.string.screen_on_drain, rate.screenSplit().on(), level));
 			lines.add(screenLine(context, R.string.screen_off_drain, rate.screenSplit().off(), level));
@@ -456,7 +468,7 @@ public final class OngoingStatusContent {
 	 * (#207): "Using 199 mA" while discharging, "Charging 1500 mA" while charging. The verb carries the
 	 * direction, so the value is shown unsigned; the (Latin) magnitude is bidi-isolated inside the worded
 	 * phrase (like the time segment) so it can't reorder in an RTL line. Null when no trustworthy current is
-	 * available. The expanded "Live" line keeps the precise signed value under its label.
+	 * available. The expanded Current line keeps the precise signed value.
 	 */
 	private static String collapsedCurrentSegment(Context context, BatteryRateTracker.BatteryRate rate) {
 		if (!rate.hasCurrent()) {

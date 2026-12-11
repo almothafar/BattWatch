@@ -75,6 +75,7 @@ public class OngoingStatusContentTest {
 				charging,
 				false,
 				0,
+				true,
 				false,
 				0,
 				ScreenDrainTracker.ScreenSplit.NONE);
@@ -88,6 +89,7 @@ public class OngoingStatusContentTest {
 				charging,
 				true,
 				mA,
+				false,
 				true,
 				avgMa,
 				ScreenDrainTracker.ScreenSplit.NONE);
@@ -154,6 +156,7 @@ public class OngoingStatusContentTest {
 						false,
 						true,
 						-199,
+						false,
 						false,
 						0,
 						ScreenDrainTracker.ScreenSplit.NONE);
@@ -275,6 +278,7 @@ public class OngoingStatusContentTest {
 				true,
 				false,
 				0,
+				false,
 				false,
 				0,
 				ScreenDrainTracker.ScreenSplit.NONE);
@@ -462,6 +466,7 @@ public class OngoingStatusContentTest {
 				true,
 				-250,
 				false,
+				false,
 				0,
 				ScreenDrainTracker.ScreenSplit.NONE);
 		final String expanded = OngoingStatusContent.statusDetailExpanded(context, discharging85(), noAverage);
@@ -483,6 +488,7 @@ public class OngoingStatusContentTest {
 				false,
 				0,
 				false,
+				false,
 				0,
 				ScreenDrainTracker.ScreenSplit.NONE);
 		final String expected = String.join("\n",
@@ -495,11 +501,54 @@ public class OngoingStatusContentTest {
 	}
 
 	@Test
-	public void expanded_withNoRateAtAll_stillListsEveryFamily() {
+	public void expanded_withNoRateAtAll_stillListsEveryFamily_inTheBatterysOwnDirection() {
 		// A caller with a reading but no rate yet gets the warm-up lines, not a bare temperature.
 		final String expanded = OngoingStatusContent.statusDetailExpanded(context, discharging85(), null);
 		assertEquals(expanded, 7, expanded.split("\n").length);
 		assertTrue(expanded, expanded.startsWith(line(R.string.drain_rate, calculating()) + "\n"));
+		// The direction comes from the reading, so a charging phone keeps the charging labels and the watts the reading already holds.
+		final String charging = OngoingStatusContent.statusDetailExpanded(context, charging80(), null);
+		assertTrue(charging, charging.startsWith(line(R.string.notification_label_charge_power, "~10 W") + "\n"));
+		assertTrue(charging, charging.contains("\n" + line(R.string.time_to_full, calculating()) + "\n"));
+		assertEquals("~10 W", OngoingStatusContent.statusDetail(context, charging80(), null));
+	}
+
+	@Test
+	public void expanded_atAChargeCap_readsADash_notCalculating() {
+		// Samsung "Protect battery" holding 85%: the cable in, NOT_CHARGING, the level standing still and the current a few mA under the floor. Nothing comes
+		// until the cap lets go, so the lines must not say "Calculating…" all night, and the collapsed line says the same.
+		select(DetailFamily.SPEED, DetailFamily.CURRENT, DetailFamily.TIME);
+		final BatteryDO capped = discharging85().setStatus(BatteryManager.BATTERY_STATUS_NOT_CHARGING).setPlugged(BatteryManager.BATTERY_PLUGGED_AC);
+		final String expected = String.join("\n",
+				line(R.string.drain_rate, dash()),
+				line(R.string.battery_current, dash()),
+				line(R.string.time_remaining, dash()),
+				line(R.string.temperature, temp()),
+				line(R.string.power_source, "Charger"));
+		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, capped, BatteryRateTracker.BatteryRate.empty()));
+		assertEquals("Not available", OngoingStatusContent.statusDetail(context, capped, BatteryRateTracker.BatteryRate.empty()));
+	}
+
+	@Test
+	public void notChargingWithNoCable_isNoChargeCap() {
+		// Some phones report NOT_CHARGING on battery, where the level does drop, so a rate missing there is still on its way.
+		final BatteryDO unplugged = discharging85().setStatus(BatteryManager.BATTERY_STATUS_NOT_CHARGING);
+		final String expanded = OngoingStatusContent.statusDetailExpanded(context, unplugged, BatteryRateTracker.BatteryRate.empty());
+		assertTrue(expanded, expanded.startsWith(line(R.string.drain_rate, calculating()) + "\n" + line(R.string.battery_current, calculating()) + "\n"));
+	}
+
+	@Test
+	public void expanded_stillReportingFull_afterUnplugging_hasNoScreenLines() {
+		// Many phones report full for a while after the cable comes out: a charging status with no plug. The lines follow the status, so the screen split,
+		// which starts at the unplug, waits for the status to agree rather than sit under the charging labels saying "Calculating…".
+		final BatteryDO justUnplugged = new BatteryDO().setLevel(100).setScale(100).setStatus(BatteryManager.BATTERY_STATUS_FULL).setTemperature(346);
+		final String expected = String.join("\n",
+				line(R.string.charge_rate, dash()),
+				line(R.string.battery_current, dash()),
+				line(R.string.time_to_full, dash()),
+				line(R.string.temperature, temp()),
+				line(R.string.power_source, "On battery"));
+		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, justUnplugged, BatteryRateTracker.BatteryRate.empty(true)));
 	}
 
 	/** The full discharging rate, carrying a screen-on / screen-off split (#193) whose overall drain is still warming up. */
@@ -518,6 +567,7 @@ public class OngoingStatusContentTest {
 				false,
 				true,
 				-250,
+				false,
 				true,
 				-338,
 				new ScreenDrainTracker.ScreenSplit(on, off, overall));
@@ -588,6 +638,7 @@ public class OngoingStatusContentTest {
 				false,
 				false,
 				0,
+				false,
 				false,
 				0,
 				new ScreenDrainTracker.ScreenSplit(ScreenDrainTracker.ScreenDrain.NONE, ScreenDrainTracker.ScreenDrain.NONE, overall));
