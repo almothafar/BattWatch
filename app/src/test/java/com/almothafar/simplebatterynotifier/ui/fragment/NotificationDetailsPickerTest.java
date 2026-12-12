@@ -786,7 +786,7 @@ public class NotificationDetailsPickerTest {
 		openThePickerFromTheRoot();
 
 		assertTrue(controller.get().getSupportFragmentManager().findFragmentById(R.id.settings_container) instanceof NotificationDetailsFragment);
-		assertEquals("Status Notification", String.valueOf(controller.get().getTitle()));
+		assertEquals("Status notification", String.valueOf(controller.get().getTitle()));
 	}
 
 	@Test

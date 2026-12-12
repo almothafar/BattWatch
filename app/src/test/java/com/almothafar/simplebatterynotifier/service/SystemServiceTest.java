@@ -36,7 +36,7 @@ public class SystemServiceTest {
 
 	/**
 	 * The details table's power-source label: a charger Android reports but the app has no name for — a dock, since API 33 — is still a charger. It used to
-	 * fall through to "On Battery", and the status notification's Power source segment (#357) would then have disagreed with the table.
+	 * fall through to "On battery", and the status notification's Power source segment (#357) would then have disagreed with the table.
 	 */
 	@RunWith(RobolectricTestRunner.class)
 	@Config(sdk = 34)
@@ -48,7 +48,7 @@ public class SystemServiceTest {
 			battery.putExtra(BatteryManager.EXTRA_LEVEL, 50);
 			battery.putExtra(BatteryManager.EXTRA_SCALE, 100);
 			battery.putExtra(BatteryManager.EXTRA_PLUGGED, 8);
-			assertEquals("Plugged In", SystemService.getBatteryInfo(ApplicationProvider.getApplicationContext(), battery).getPowerSource());
+			assertEquals("Plugged in", SystemService.getBatteryInfo(ApplicationProvider.getApplicationContext(), battery).getPowerSource());
 		}
 	}
 
