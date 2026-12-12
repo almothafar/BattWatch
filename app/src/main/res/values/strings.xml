@@ -4,7 +4,7 @@
     <string name="title_activity_settings">Settings</string>
     <string name="charging">Charging</string>
     <string name="discharging">Discharging</string>
-    <string name="not_charging">Not Charging</string>
+    <string name="not_charging">Not charging</string>
     <string name="unknown">Unknown</string>
     <string name="charged">Charged</string>
 
@@ -20,13 +20,13 @@
     <string name="battery_health_dead">Dead</string>
     <string name="battery_health_cold">Cold</string>
     <string name="battery_health_overheat">Overheat</string>
-    <string name="battery_health_over_voltage">Over Voltage</string>
+    <string name="battery_health_over_voltage">Over voltage</string>
     <string name="battery_health_unspecified_failure">Failure</string>
     <string name="celsius">Celsius (°C)</string>
     <string name="celsius_short">°C</string>
     <string name="fahrenheit">Fahrenheit (°F)</string>
     <string name="fahrenheit_short">°F</string>
-    <string name="power_source">Power Source</string>
+    <string name="power_source">Power source</string>
 
     <!-- #108: live charge/drain rate rows shown at the top of the details table -->
     <string name="drain_rate">Drain rate</string>
@@ -76,21 +76,21 @@
     <string name="battery_screen_drain_pending_dialog_message">These two rows split the drain since you last unplugged by whether the screen was on or off. Each fills in once the battery has spent long enough in that state for its level to drop: about a quarter of an hour with the screen on, and about an hour with it off. Plugging in starts them over.</string>
     <!-- #188: shown on the always-present Design capacity row when the user hasn\'t entered one -->
     <string name="battery_design_capacity_unset_dialog_title">Design capacity not set</string>
-    <string name="battery_design_capacity_unset_dialog_message">This is your battery\'s original rated capacity from the manufacturer, in mAh. Set it in Battery Insights to unlock a measured battery-health figure — until then, health is estimated from charge cycles.</string>
+    <string name="battery_design_capacity_unset_dialog_message">This is your battery\'s original rated capacity from the manufacturer, in mAh. Set it in Battery insights to unlock a measured battery-health figure — until then, health is estimated from charge cycles.</string>
 
     <string name="battery">On Battery</string>
-    <string name="charger_ac">AC Charger</string>
-    <string name="charger_usb">USB Port</string>
-    <string name="charger_wireless">Wireless Charger</string>
+    <string name="charger_ac">AC charger</string>
+    <string name="charger_usb">USB port</string>
+    <string name="charger_wireless">Wireless charger</string>
     <!-- A charger Android reports but the app has no name for: a dock (API 33+), or a type added later -->
-    <string name="charger_other">Plugged In</string>
+    <string name="charger_other">Plugged in</string>
 
     <!-- Settings root screen: the four headers (#112, #384). Each summary describes what's inside. -->
     <string name="pref_header_general">General</string>
     <!-- Also the title of the screen it opens, the notification-details picker -->
-    <string name="pref_header_status_notification">Status Notification</string>
+    <string name="pref_header_status_notification">Status notification</string>
     <string name="pref_header_alerts">Alerts</string>
-    <string name="pref_header_behaviour">Notification Behaviour</string>
+    <string name="pref_header_behaviour">Notification behaviour</string>
     <string name="pref_header_summary_general">App language, theme, and temperature unit</string>
     <string name="pref_header_summary_status_notification">What the always-on notification shows — its details and their order</string>
     <string name="pref_header_summary_alerts">What to be notified about — battery levels, full charge, temperature, fast drain, charging</string>
@@ -103,7 +103,7 @@
          and keeps the digits Western in every locale (#96/#273). The slider's own thumb label needs no resource at all — formatWhole is the whole string. -->
     <string name="battery_range_caption_critical">Critical %1$s</string>
     <string name="battery_range_caption_warning">Warning %1$s</string>
-    <string name="temperature_unit">Temperature Unit</string>
+    <string name="temperature_unit">Temperature unit</string>
     <string name="off">OFF</string>
     <string name="on">ON</string>
     <string name="notification_is_sticky">Alert notifications can\'t be swiped away</string>
@@ -120,14 +120,14 @@
     <string name="notifications_time_range">Quiet hours</string>
     <string name="notifications_time_range_start">Alerts allowed from</string>
     <string name="notifications_time_range_end">Alerts allowed until</string>
-    <string name="notifications_vibrate_summary_off">Notifications Vibration Disabled</string>
-    <string name="notifications_vibrate_summary_on">Notifications Vibration Enabled</string>
-    <string name="notifications_alert_sound_ringtone">Critical Level Sound</string>
-    <string name="notifications_warning_sound_ringtone">Warning Level Sound</string>
+    <string name="notifications_vibrate_summary_off">Notifications vibration disabled</string>
+    <string name="notifications_vibrate_summary_on">Notifications vibration enabled</string>
+    <string name="notifications_alert_sound_ringtone">Critical level sound</string>
+    <string name="notifications_warning_sound_ringtone">Warning level sound</string>
     <!-- "Default" rather than "Full" (#307): this bucket carries the full-charge alert, but also the charge-connected message, which is a neutral status
          report rather than a happy one, and it is where any alert with no bucket of its own lands. Its preference key still says "full" — that key is
          persisted on every install, so renaming it would silently reset the user's pick. -->
-    <string name="notifications_default_sound_ringtone">Default Sound</string>
+    <string name="notifications_default_sound_ringtone">Default sound</string>
     <!-- What each picker's severity bucket drives (#307). One picker sets the sound for two or three channels, which the row's own title cannot convey.
          Worded from the shipped alert titles — "Fast-drain alert", "Slow-charging warning", "High Temperature Alert" — so the row names alerts the user can
          actually find on the Alerts screen. The default bucket deliberately does not name the charge-connected message: it only becomes audible when the
@@ -138,12 +138,12 @@
     <string name="notifications_default_sound_bucket">Full charge, and alerts without a sound of their own</string>
     <!-- Sound name, then the alerts it covers -->
     <string name="pref_ringtone_summary_with_bucket">%1$s · %2$s</string>
-    <string name="notify_for_warning_level">Notify for Warning level</string>
-    <string name="notify_for_warning_level_summary_on">Warning Sound Enabled</string>
-    <string name="notify_for_warning_level_summary_off">Warning Sound Disabled</string>
-    <string name="notify_for_full_level">Notify for Full level</string>
-    <string name="notify_for_full_level_summary_on">Full Level Sound Enabled</string>
-    <string name="notify_for_full_level_summary_off">Full Level Sound Disabled</string>
+    <string name="notify_for_warning_level">Notify for warning level</string>
+    <string name="notify_for_warning_level_summary_on">Warning sound enabled</string>
+    <string name="notify_for_warning_level_summary_off">Warning sound disabled</string>
+    <string name="notify_for_full_level">Notify for full level</string>
+    <string name="notify_for_full_level_summary_on">Full level sound enabled</string>
+    <string name="notify_for_full_level_summary_off">Full level sound disabled</string>
     <!-- #263: with a charge target below a full charge the alert is not about a full battery, so the
          switch says what it will actually do. -->
     <string name="notify_when_almost_full">Notify when almost full</string>
@@ -192,11 +192,11 @@
 
     <!-- Notification channel names/descriptions shown in system Settings → Notifications (#165).
          The critical/warning/full channels predate the resourced newer channels below. -->
-    <string name="notification_critical_channel_name">Battery Critical Alerts</string>
+    <string name="notification_critical_channel_name">Battery critical alerts</string>
     <string name="notification_critical_channel_description">Critical battery level alerts</string>
-    <string name="notification_warning_channel_name">Battery Warnings</string>
+    <string name="notification_warning_channel_name">Battery warnings</string>
     <string name="notification_warning_channel_description">Battery warning notifications</string>
-    <string name="notification_full_channel_name">Battery Full</string>
+    <string name="notification_full_channel_name">Battery full</string>
     <string name="notification_full_channel_description">Battery fully charged notifications</string>
 
     <string name="notification_charge_started_title">Charging started</string>
@@ -226,10 +226,10 @@
     <string name="charge_notification_style_none">None</string>
 
     <!-- Persistent foreground-service status notification -->
-    <string name="notification_status_channel_name">Battery Status</string>
+    <string name="notification_status_channel_name">Battery status</string>
     <string name="notification_status_channel_description">Ongoing battery status while monitoring is active</string>
     <!-- Silent channel used to show an alert quietly during quiet hours (issue #111) -->
-    <string name="notification_quiet_channel_name">Quiet Alerts</string>
+    <string name="notification_quiet_channel_name">Quiet alerts</string>
     <string name="notification_quiet_channel_description">Battery alerts shown silently during your quiet hours</string>
     <!-- Title line: the stable headline — live percentage + plain charge state (the header already
          shows the app name, and the volatile rate/time live in the content line). e.g. "85% · Discharging" -->
@@ -298,11 +298,11 @@
     <string name="notification_details_preview">Notification preview</string>
 
     <!-- High temperature alert -->
-    <string name="notify_high_temperature">High Temperature Alert</string>
+    <string name="notify_high_temperature">High temperature alert</string>
     <string name="notify_high_temperature_summary_on">Warns you when the battery gets too hot (heavy load, charging, hot environment)</string>
     <string name="notify_high_temperature_summary_off">High temperature alerts are disabled</string>
     <string name="high_temperature_threshold">Alert above temperature</string>
-    <string name="notification_temperature_channel_name">Battery Temperature</string>
+    <string name="notification_temperature_channel_name">Battery temperature</string>
     <string name="notification_temperature_channel_description">Alerts when the battery temperature is unsafe</string>
     <string name="notification_temperature_ticker">Battery is hot</string>
     <string name="notification_temperature_title">Battery temperature is high</string>
@@ -321,7 +321,7 @@
          the h/m units stay Latin like the other rate values (#96). -->
     <string name="time_to_full_value_hm">~%1$sh %2$sm</string>
     <string name="time_to_full_value_m">~%1$sm</string>
-    <string name="pref_cat_title_drain">Battery Drain</string>
+    <string name="pref_cat_title_drain">Battery drain</string>
     <string name="drain_limit">High drain limit</string>
     <string name="drain_limit_summary">The drain rate turns amber near this limit and red at or above it, and the fast-drain alert fires when it stays there. Measured in percentage points per hour.</string>
 
@@ -331,7 +331,7 @@
     <string name="notify_fast_drain_summary_off">Fast-drain alerts are disabled</string>
     <string name="fast_drain_sustained_minutes">Alert after (minutes)</string>
     <string name="fast_drain_reminder_minutes">Reminder while locked (minutes)</string>
-    <string name="notification_fast_drain_channel_name">Fast Battery Drain</string>
+    <string name="notification_fast_drain_channel_name">Fast battery drain</string>
     <string name="notification_fast_drain_channel_description">Warns when the battery is draining abnormally fast</string>
     <string name="notification_fast_drain_ticker">Battery draining fast</string>
     <string name="notification_fast_drain_title">Battery draining fast</string>
@@ -344,7 +344,7 @@
     <string name="notify_slow_charge">Slow-charging warning</string>
     <string name="notify_slow_charge_summary_on">Warns you when charging power stays abnormally low — a likely frayed cable, dirty port, or failing charger</string>
     <string name="notify_slow_charge_summary_off">Slow-charging warnings are disabled</string>
-    <string name="notification_slow_charge_channel_name">Slow Charging</string>
+    <string name="notification_slow_charge_channel_name">Slow charging</string>
     <string name="notification_slow_charge_channel_description">Warns when charging power stays abnormally low</string>
     <string name="notification_slow_charge_ticker">Charging slowly</string>
     <string name="notification_slow_charge_title">Charging slowly</string>
@@ -353,25 +353,25 @@
     <string name="notification_slow_charge_content_big">Charging has stayed around ~%1$s W, well below what a healthy charger delivers. Try a different cable, clean the charging port, or plug into another charger or outlet.</string>
 
     <!-- Battery Insights Screen -->
-    <string name="battery_insights_title">Battery Insights</string>
-    <string name="view_battery_insights">View Battery Insights</string>
-    <string name="battery_health">Battery Health</string>
-    <string name="charge_cycles">Charge Cycles</string>
-    <string name="days_in_use">Days in Use</string>
-    <string name="about_battery_health">About Your Battery</string>
+    <string name="battery_insights_title">Battery insights</string>
+    <string name="view_battery_insights">View battery insights</string>
+    <string name="battery_health">Battery health</string>
+    <string name="charge_cycles">Charge cycles</string>
+    <string name="days_in_use">Days in use</string>
+    <string name="about_battery_health">About your battery</string>
     <string name="battery_health_description_placeholder">Your battery health information will appear here.</string>
-    <string name="design_capacity">Design Capacity</string>
+    <string name="design_capacity">Design capacity</string>
     <!-- %1$s is a Western-digit number (passed via String.valueOf) so it stays 0-9 in every locale (#96) -->
     <string name="design_capacity_value">%1$s mAh</string>
     <!-- #116: averaged measured capacity shown in Insights, with its min/max spread as a mini-table -->
-    <string name="measured_capacity">Measured Capacity</string>
+    <string name="measured_capacity">Measured capacity</string>
     <!-- Captions of the shared min/max mini-table (MinMaxRangeView), used by the measured-capacity
          card and the temperature-range card alike -->
     <string name="range_min_label">min</string>
     <string name="range_max_label">max</string>
     <!-- #260: coldest/hottest battery temperature of the current charge, shown in Insights. The range
          only starts over when a charge finishes, which is what the basis line tells the user. -->
-    <string name="temperature_range">Temperature Range</string>
+    <string name="temperature_range">Temperature range</string>
     <string name="temperature_range_basis">Since the battery last finished charging</string>
     <!-- Info icon (#116) explaining that the measured health/capacity is averaged over many readings -->
     <string name="health_measured_info_cd">How battery health is measured</string>
@@ -414,7 +414,7 @@
     <string name="battery_health_desc_good">Your battery is in good condition with minimal degradation. Normal usage expected.</string>
     <string name="battery_health_desc_fair">Your battery shows moderate wear. You may notice slightly reduced battery life.</string>
     <string name="battery_health_desc_poor">Your battery has significant wear. Consider battery replacement if experiencing poor performance.</string>
-    <string name="how_it_works">How It Works</string>
+    <string name="how_it_works">How it works</string>
     <string name="how_battery_health_works" formatted="false" tools:ignore="TypographyDashes">Battery health is shown from the best available basis:\n\n• Measured — when you set your battery\'s rated capacity, health is the measured full capacity divided by the rated capacity. The most accurate basis.\n• Charge cycles (reported by Android) — some devices report the battery\'s lifetime cycle count; health is then estimated from a typical lithium-ion wear curve.\n• Charge cycles (tracked by this app) — otherwise, cycles are counted from the charge delivered since the app was installed (100 percentage-points = 1 cycle), so on a phone older than the app it understates real wear.\n\nCycle-based estimates use a generic curve — real cycle life varies by manufacturer and cell, whether the label says Li-ion or Li-Po:\n• 0–300 cycles: Excellent (95–100%)\n• 300–500 cycles: Good (85–95%)\n• 500–800 cycles: Fair (70–85%)\n• 800+ cycles: Poor (&lt;70%)\n\nTip: lithium batteries last longest kept roughly between 20% and 80% and away from heat — habitually charging to 100% and deep discharges both add wear.</string>
     <string name="developed_by">Developed by</string>
     <string name="developer_name">Al-Mothafar Al-Hasan</string>
@@ -426,7 +426,7 @@
 
     <!-- Shown when the user denies the notification permission -->
     <string name="notifications_permission_rationale">Notifications are important for this app to work properly</string>
-    <string name="open_settings">Open Settings</string>
+    <string name="open_settings">Open settings</string>
 
     <!-- #410: the popup shown when the app opens and finds monitoring was off. keep_monitoring_message names no phone maker on purpose; its %1$s is the
          site name, linked in code. -->
@@ -484,15 +484,15 @@
     <!-- Settings category titles -->
     <!-- General screen; the Behaviour screen has its own "Appearance" group for how notifications look -->
     <string name="pref_cat_title_display_language">Display &amp; language</string>
-    <string name="pref_cat_title_thresholds">Battery Levels</string>
+    <string name="pref_cat_title_thresholds">Battery levels</string>
     <string name="pref_cat_title_full_battery">Full Battery</string>
-    <string name="pref_cat_title_warning">Warning Alert</string>
-    <string name="pref_cat_title_temperature">High Temperature</string>
-    <string name="pref_cat_title_critical">Critical Alert</string>
+    <string name="pref_cat_title_warning">Warning alert</string>
+    <string name="pref_cat_title_temperature">High temperature</string>
+    <string name="pref_cat_title_critical">Critical alert</string>
     <string name="pref_cat_title_charging">Charging</string>
-    <string name="pref_cat_title_sound_vibration">Sound &amp; Vibration</string>
-    <string name="pref_cat_title_alert_sounds">Alert Sounds</string>
-    <string name="pref_cat_title_quiet_hours">Quiet Hours</string>
+    <string name="pref_cat_title_sound_vibration">Sound &amp; vibration</string>
+    <string name="pref_cat_title_alert_sounds">Alert sounds</string>
+    <string name="pref_cat_title_quiet_hours">Quiet hours</string>
     <string name="pref_cat_title_appearance">Notification appearance</string>
 
     <!-- Below this line to the end of file is for coding not for labeling.

@@ -56,7 +56,7 @@ public class AlertSoundBucketTest {
 	}
 
 	/**
-	 * The three sit together, in severity order. Presence alone would pass with them scattered through Appearance and Quiet Hours, which is the layout the
+	 * The three sit together, in severity order. Presence alone would pass with them scattered through Appearance and Quiet hours, which is the layout the
 	 * issue set out to fix rather than a detail of it.
 	 */
 	@Test

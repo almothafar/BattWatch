@@ -48,7 +48,7 @@ public class SystemServiceTest {
 			battery.putExtra(BatteryManager.EXTRA_LEVEL, 50);
 			battery.putExtra(BatteryManager.EXTRA_SCALE, 100);
 			battery.putExtra(BatteryManager.EXTRA_PLUGGED, 8);
-			assertEquals("Plugged In", SystemService.getBatteryInfo(ApplicationProvider.getApplicationContext(), battery).getPowerSource());
+			assertEquals("Plugged in", SystemService.getBatteryInfo(ApplicationProvider.getApplicationContext(), battery).getPowerSource());
 		}
 	}
 
