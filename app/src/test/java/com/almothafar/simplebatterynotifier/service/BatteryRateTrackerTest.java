@@ -259,11 +259,15 @@ public class BatteryRateTrackerTest {
 	}
 
 	/**
-	 * {@link BatteryRate#currentUnavailable}: whether a missing current is not coming rather than late (#359), the flag behind the notification-details
-	 * picker's "—", the line's "Not available" and the expanded view's "—" (#361), where "Calculating…" would promise a current. The readings decide it, never
-	 * the rate, which comes and goes with the level.
+	 * {@link BatteryRate#currentAvailability}: whether a missing current is not coming rather than late (#359), behind the notification-details picker's "—",
+	 * the line's "Not available" and the expanded view's "—" (#361), where "Calculating…" would promise a current. The readings decide it, never the rate,
+	 * which comes and goes with the level.
 	 */
-	public static class CurrentAvailability {
+	public static class CurrentAvailabilityVerdict {
+
+		private static final BatteryRateTracker.CurrentAvailability AVAILABLE = BatteryRateTracker.CurrentAvailability.AVAILABLE;
+		private static final BatteryRateTracker.CurrentAvailability CALCULATING = BatteryRateTracker.CurrentAvailability.CALCULATING;
+		private static final BatteryRateTracker.CurrentAvailability UNAVAILABLE = BatteryRateTracker.CurrentAvailability.UNAVAILABLE;
 
 		@Test
 		public void aDeviceThatReportsNoCurrent_hasNoneComing_fromItsFirstReadings() {
@@ -271,7 +275,7 @@ public class BatteryRateTrackerTest {
 			final List<Sample> window = Arrays.asList(new Sample(0, 50, NO_CURRENT), new Sample(30_000, 50, NO_CURRENT));
 			final BatteryRate rate = BatteryRateTracker.computeRate(window, 0, false, 30_000, NO_CURRENT);
 			assertFalse(rate.hasRate());
-			assertTrue(rate.currentUnavailable());
+			assertEquals(UNAVAILABLE, rate.currentAvailability());
 		}
 
 		@Test
@@ -284,8 +288,8 @@ public class BatteryRateTrackerTest {
 			final BatteryRate withoutRate = BatteryRateTracker.computeRate(still, 0, false, 360_000, NO_CURRENT);
 			assertTrue(withRate.hasRate());
 			assertFalse(withoutRate.hasRate());
-			assertTrue(withRate.currentUnavailable());
-			assertTrue(withoutRate.currentUnavailable());
+			assertEquals(UNAVAILABLE, withRate.currentAvailability());
+			assertEquals(UNAVAILABLE, withoutRate.currentAvailability());
 		}
 
 		@Test
@@ -293,11 +297,11 @@ public class BatteryRateTrackerTest {
 			// A Kirin misread under the display floor (#152). One reading might be a dip the average outvotes (#173), so it is late until the average is in,
 			// and the average decides it with the level standing still.
 			final List<Sample> fresh = Arrays.asList(new Sample(0, 50, -800), new Sample(30_000, 50, -800));
-			assertFalse(BatteryRateTracker.computeRate(fresh, 0, false, 30_000, -800).currentUnavailable());
+			assertEquals(CALCULATING, BatteryRateTracker.computeRate(fresh, 0, false, 30_000, -800).currentAvailability());
 			final List<Sample> settled = Arrays.asList(new Sample(0, 50, -800), new Sample(30_000, 50, -800), new Sample(60_000, 50, -800));
 			final BatteryRate rate = BatteryRateTracker.computeRate(settled, 0, false, 60_000, -800);
 			assertFalse(rate.hasRate());
-			assertTrue(rate.currentUnavailable());
+			assertEquals(UNAVAILABLE, rate.currentAvailability());
 		}
 
 		@Test
@@ -305,7 +309,8 @@ public class BatteryRateTrackerTest {
 			final List<Sample> window = Arrays.asList(new Sample(0, 50, -800_000), new Sample(30_000, 50, -800_000), new Sample(60_000, 50, -800_000));
 			final BatteryRate rate = BatteryRateTracker.computeRate(window, 4000, false, 60_000, -800_000);
 			assertTrue(rate.hasRate());
-			assertFalse(rate.currentUnavailable());
+			assertEquals(AVAILABLE, rate.currentAvailability());
+			assertTrue(rate.hasCurrent());
 		}
 	}
 

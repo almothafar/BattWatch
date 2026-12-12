@@ -73,9 +73,8 @@ public class OngoingStatusContentTest {
 				true,
 				pph,
 				charging,
-				false,
+				BatteryRateTracker.CurrentAvailability.UNAVAILABLE,
 				0,
-				true,
 				false,
 				0,
 				ScreenDrainTracker.ScreenSplit.NONE);
@@ -87,9 +86,8 @@ public class OngoingStatusContentTest {
 				true,
 				pph,
 				charging,
-				true,
+				BatteryRateTracker.CurrentAvailability.AVAILABLE,
 				mA,
-				false,
 				true,
 				avgMa,
 				ScreenDrainTracker.ScreenSplit.NONE);
@@ -154,9 +152,8 @@ public class OngoingStatusContentTest {
 						false,
 						0,
 						false,
-						true,
+						BatteryRateTracker.CurrentAvailability.AVAILABLE,
 						-199,
-						false,
 						false,
 						0,
 						ScreenDrainTracker.ScreenSplit.NONE);
@@ -276,9 +273,8 @@ public class OngoingStatusContentTest {
 				false,
 				0,
 				true,
-				false,
+				BatteryRateTracker.CurrentAvailability.CALCULATING,
 				0,
-				false,
 				false,
 				0,
 				ScreenDrainTracker.ScreenSplit.NONE);
@@ -455,6 +451,9 @@ public class OngoingStatusContentTest {
 		// No voltage reading, so no wattage: the line shows the charge rate instead, and its label says so.
 		final String expanded = OngoingStatusContent.statusDetailExpanded(context, charging80().setVoltage(0), rateFull(true, 20, 2000, 1900));
 		assertTrue(expanded, expanded.startsWith(line(R.string.charge_rate, "20%/h") + "\n"));
+		// With no rate either there is no figure to name, so the line keeps the name it leads with while charging.
+		final String warmingUp = OngoingStatusContent.statusDetailExpanded(context, charging80().setVoltage(0), BatteryRateTracker.BatteryRate.empty(true));
+		assertTrue(warmingUp, warmingUp.startsWith(line(R.string.notification_label_charge_power, calculating()) + "\n"));
 	}
 
 	@Test
@@ -463,9 +462,8 @@ public class OngoingStatusContentTest {
 				true,
 				9,
 				false,
-				true,
+				BatteryRateTracker.CurrentAvailability.AVAILABLE,
 				-250,
-				false,
 				false,
 				0,
 				ScreenDrainTracker.ScreenSplit.NONE);
@@ -485,14 +483,13 @@ public class OngoingStatusContentTest {
 				false,
 				0,
 				true,
-				false,
+				BatteryRateTracker.CurrentAvailability.CALCULATING,
 				0,
-				false,
 				false,
 				0,
 				ScreenDrainTracker.ScreenSplit.NONE);
 		final String expected = String.join("\n",
-				line(R.string.charge_rate, dash()),
+				line(R.string.notification_label_charge_power, dash()),
 				line(R.string.battery_current, dash()),
 				line(R.string.time_to_full, dash()),
 				line(R.string.temperature, temp()),
@@ -538,13 +535,15 @@ public class OngoingStatusContentTest {
 	}
 
 	@Test
-	public void expanded_stillReportingFull_afterUnplugging_hasNoScreenLines() {
-		// Many phones report full for a while after the cable comes out: a charging status with no plug. The lines follow the status, so the screen split,
-		// which starts at the unplug, waits for the status to agree rather than sit under the charging labels saying "Calculating…".
+	public void expanded_stillReportingFull_afterUnplugging_keepsTheScreenLines_asTheDetailsTableDoes() {
+		// Many phones report full for a while after the cable comes out: a charging status with no plug. The screen split starts at the unplug, so its lines
+		// show from then, warming up, as the details table's rows do: every line stays (#361). The other labels follow the status in both places.
 		final BatteryDO justUnplugged = new BatteryDO().setLevel(100).setScale(100).setStatus(BatteryManager.BATTERY_STATUS_FULL).setTemperature(346);
 		final String expected = String.join("\n",
-				line(R.string.charge_rate, dash()),
+				line(R.string.notification_label_charge_power, dash()),
 				line(R.string.battery_current, dash()),
+				line(R.string.screen_on_drain, calculating()),
+				line(R.string.screen_off_drain, calculating()),
 				line(R.string.time_to_full, dash()),
 				line(R.string.temperature, temp()),
 				line(R.string.power_source, "On battery"));
@@ -565,9 +564,8 @@ public class OngoingStatusContentTest {
 				true,
 				9,
 				false,
-				true,
+				BatteryRateTracker.CurrentAvailability.AVAILABLE,
 				-250,
-				false,
 				true,
 				-338,
 				new ScreenDrainTracker.ScreenSplit(on, off, overall));
@@ -636,9 +634,8 @@ public class OngoingStatusContentTest {
 				false,
 				0,
 				false,
-				false,
+				BatteryRateTracker.CurrentAvailability.CALCULATING,
 				0,
-				false,
 				false,
 				0,
 				new ScreenDrainTracker.ScreenSplit(ScreenDrainTracker.ScreenDrain.NONE, ScreenDrainTracker.ScreenDrain.NONE, overall));

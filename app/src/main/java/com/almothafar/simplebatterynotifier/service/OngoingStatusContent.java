@@ -233,7 +233,7 @@ public final class OngoingStatusContent {
 	static boolean isUnavailable(DetailFamily family, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
 		final boolean held = isLevelHeld(batteryDO);
 		return switch (family) {
-			case CURRENT -> held || rate.currentUnavailable();
+			case CURRENT -> held || rate.currentAvailability() == BatteryRateTracker.CurrentAvailability.UNAVAILABLE;
 			// With a rate in, a missing estimate means there is no time left to estimate: the battery is empty, or one rounding step from it.
 			case TIME -> held || rate.hasEstimateRate();
 			// Speed goes missing wherever the level stops moving, and short of a held battery nothing tells that apart from a rate still settling.
@@ -298,11 +298,6 @@ public final class OngoingStatusContent {
 		return order;
 	}
 
-	/** The rate to render by: the one given, or with none an empty one in the battery's own direction, so a charging phone keeps its charging labels. */
-	private static BatteryRateTracker.BatteryRate orEmpty(BatteryRateTracker.BatteryRate rate, BatteryDO batteryDO) {
-		return nonNull(rate) ? rate : BatteryRateTracker.BatteryRate.empty(BatteryRateTracker.isChargingDirection(batteryDO.getStatus()));
-	}
-
 	/**
 	 * Choose a small icon for the ongoing notification that mirrors the charge level, like the system
 	 * battery icon (#235): a bolt-bearing battery while actively charging, a plain filling battery
@@ -353,8 +348,15 @@ public final class OngoingStatusContent {
 		}
 	}
 
+	/** The rate to render by: the one given, or with none an empty one in the battery's own direction, so a charging phone keeps its charging labels. */
+	private static BatteryRateTracker.BatteryRate orEmpty(BatteryRateTracker.BatteryRate rate, BatteryDO batteryDO) {
+		return nonNull(rate) ? rate : BatteryRateTracker.BatteryRate.empty(BatteryRateTracker.isChargingDirection(batteryDO.getStatus()));
+	}
+
 	/**
 	 * One family's lines in the expanded view (#361). Each family has one line, except that Current brings the screen-on and screen-off drain after it.
+	 * Temperature and Power source always have a reading, so their lines carry the collapsed segment as it is; the other three word their figures for a
+	 * label of their own.
 	 *
 	 * @param context   The application context
 	 * @param family    The family to render
@@ -367,14 +369,14 @@ public final class OngoingStatusContent {
 			case SPEED -> List.of(speedLine(context, batteryDO, rate));
 			case CURRENT -> currentLines(context, batteryDO, rate);
 			case TIME -> List.of(timeLine(context, batteryDO, rate));
-			case TEMPERATURE -> List.of(expandedLine(context, R.string.temperature, temperatureSegment(context, batteryDO)));
-			case POWER_SOURCE -> List.of(expandedLine(context, R.string.power_source, isolate(powerSourceSegment(context, batteryDO))));
+			case TEMPERATURE -> List.of(expandedLine(context, R.string.temperature, detailSegment(context, family, batteryDO, rate)));
+			case POWER_SOURCE -> List.of(expandedLine(context, R.string.power_source, detailSegment(context, family, batteryDO, rate)));
 		};
 	}
 
 	/**
 	 * The Speed line, with the figure the family's collapsed segment picks: the charge power while charging, otherwise the charge or drain rate. The label
-	 * names whichever figure it shows.
+	 * names whichever figure it shows. With no figure at all it names the one the line leads with, so a phone on the charger reads "Charge power".
 	 */
 	private static String speedLine(Context context, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
 		if (rate.charging()) {
@@ -383,10 +385,12 @@ public final class OngoingStatusContent {
 				return expandedLine(context, R.string.notification_label_charge_power, isolate(power));
 			}
 		}
-		final String value = rate.hasRate()
-		                     ? isolate(BatteryRateTracker.formatRateValue(context, rate.percentPerHour()))
-		                     : missingValue(context, DetailFamily.SPEED, batteryDO, rate);
-		return expandedLine(context, rate.charging() ? R.string.charge_rate : R.string.drain_rate, value);
+		if (rate.hasRate()) {
+			final String value = isolate(BatteryRateTracker.formatRateValue(context, rate.percentPerHour()));
+			return expandedLine(context, rate.charging() ? R.string.charge_rate : R.string.drain_rate, value);
+		}
+		final String missing = missingValue(context, DetailFamily.SPEED, batteryDO, rate);
+		return expandedLine(context, rate.charging() ? R.string.notification_label_charge_power : R.string.drain_rate, missing);
 	}
 
 	/**
@@ -396,9 +400,8 @@ public final class OngoingStatusContent {
 	private static List<String> currentLines(Context context, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
 		final List<String> lines = new ArrayList<>(3);
 		lines.add(expandedLine(context, R.string.battery_current, currentValue(context, batteryDO, rate)));
-		// On battery by the status as well as the plug: many phones report full for a while after the cable comes out, and the lines would then sit under
-		// charging labels, saying "Calculating…" for a split that has only just started.
-		if (!rate.charging() && ScreenDrainTracker.appliesTo(batteryDO)) {
+		// By the plug alone, as the details table's rows: the split starts at the unplug, though many phones go on reporting full, and so charging, a while.
+		if (ScreenDrainTracker.appliesTo(batteryDO)) {
 			final int level = batteryDO.getBatteryPercentageInt();
 			lines.add(screenLine(context, R.string.screen_on_drain, rate.screenSplit().on(), level));
 			lines.add(screenLine(context, R.string.screen_off_drain, rate.screenSplit().off(), level));

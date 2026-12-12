@@ -162,9 +162,8 @@ public class ArabicAlertRenderingTest {
 				true,
 				9,
 				false,
-				true,
+				BatteryRateTracker.CurrentAvailability.AVAILABLE,
 				-250,
-				false,
 				true,
 				-338,
 				ScreenDrainTracker.ScreenSplit.NONE);
