@@ -242,7 +242,7 @@ public final class SystemService {
 
 	/**
 	 * Determine the details table's charger label from the plugged status. A charger the app has no name for (a dock, API 33+) reads as plugged in — it used
-	 * to fall through to "On Battery", which a docked phone is not.
+	 * to fall through to "On battery", which a docked phone is not.
 	 *
 	 * @param plugged   The plugged status from BatteryManager
 	 * @param resources Resources for string lookup

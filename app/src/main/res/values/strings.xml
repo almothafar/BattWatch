@@ -78,7 +78,7 @@
     <string name="battery_design_capacity_unset_dialog_title">Design capacity not set</string>
     <string name="battery_design_capacity_unset_dialog_message">This is your battery\'s original rated capacity from the manufacturer, in mAh. Set it in Battery insights to unlock a measured battery-health figure — until then, health is estimated from charge cycles.</string>
 
-    <string name="battery">On Battery</string>
+    <string name="battery">On battery</string>
     <string name="charger_ac">AC charger</string>
     <string name="charger_usb">USB port</string>
     <string name="charger_wireless">Wireless charger</string>
@@ -485,7 +485,7 @@
     <!-- General screen; the Behaviour screen has its own "Appearance" group for how notifications look -->
     <string name="pref_cat_title_display_language">Display &amp; language</string>
     <string name="pref_cat_title_thresholds">Battery levels</string>
-    <string name="pref_cat_title_full_battery">Full Battery</string>
+    <string name="pref_cat_title_full_battery">Full battery</string>
     <string name="pref_cat_title_warning">Warning alert</string>
     <string name="pref_cat_title_temperature">High temperature</string>
     <string name="pref_cat_title_critical">Critical alert</string>

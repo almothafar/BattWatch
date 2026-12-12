@@ -15,7 +15,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * {@link PowerSource#fromPlugged}: the one decoding of {@code EXTRA_PLUGGED} that the details table and the status notification both word from. The case
- * that mattered is the last two rows — a charger Android reports but the app has no name for used to read "On Battery" in the details table.
+ * that mattered is the last two rows — a charger Android reports but the app has no name for used to read "On battery" in the details table.
  */
 @RunWith(Parameterized.class)
 public class PowerSourceTest {
