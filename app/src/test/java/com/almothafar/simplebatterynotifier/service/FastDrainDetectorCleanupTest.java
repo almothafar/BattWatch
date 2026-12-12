@@ -108,7 +108,7 @@ public class FastDrainDetectorCleanupTest {
 				true,
 				percentPerHour,
 				false,
-				false,
+				BatteryRateTracker.CurrentAvailability.CALCULATING,
 				0,
 				false,
 				0,

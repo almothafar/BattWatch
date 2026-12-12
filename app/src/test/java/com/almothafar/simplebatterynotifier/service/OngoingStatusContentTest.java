@@ -31,10 +31,9 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The ongoing status notification (#192 title + #194 expandable body): the title is the stable
- * percentage + state; the <b>collapsed</b> content is rate/power · current · remaining; the
- * <b>expanded</b> content is a labelled Now / Average / time / temperature breakdown. Expected strings
- * are built from the same formatters the code uses, so the sign glyph, separators and units can't drift.
+ * The ongoing status notification (#192 title + #194 expandable body): the title is the stable percentage + state; the <b>collapsed</b> content is the chosen
+ * families' segments (#357); the <b>expanded</b> content is every family on a labelled line, the chosen ones first (#361). Expected strings are built from
+ * the same formatters the code uses, so the sign glyph, separators and units can't drift.
  * <p>
  * The text lives in {@link OngoingStatusContent}; the built {@link Notification} is assembled by
  * {@link NotificationService}.
@@ -74,7 +73,7 @@ public class OngoingStatusContentTest {
 				true,
 				pph,
 				charging,
-				false,
+				BatteryRateTracker.CurrentAvailability.UNAVAILABLE,
 				0,
 				false,
 				0,
@@ -87,7 +86,7 @@ public class OngoingStatusContentTest {
 				true,
 				pph,
 				charging,
-				true,
+				BatteryRateTracker.CurrentAvailability.AVAILABLE,
 				mA,
 				true,
 				avgMa,
@@ -153,7 +152,7 @@ public class OngoingStatusContentTest {
 						false,
 						0,
 						false,
-						true,
+						BatteryRateTracker.CurrentAvailability.AVAILABLE,
 						-199,
 						false,
 						0,
@@ -274,7 +273,7 @@ public class OngoingStatusContentTest {
 				false,
 				0,
 				true,
-				false,
+				BatteryRateTracker.CurrentAvailability.CALCULATING,
 				0,
 				false,
 				0,
@@ -406,35 +405,149 @@ public class OngoingStatusContentTest {
 		assertEquals(remaining + SEP + "9%/h", OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338)));
 	}
 
+	// --- Expanded view: every family on its own line, the chosen ones first (#361) ---------------
+
+	/** The Current line's value: the signed current, then its windowed average. */
+	private String currentWithAverage(int mA, int avgMa) {
+		return cur(mA) + SEP + context.getString(R.string.battery_current_avg_line, cur(avgMa));
+	}
+
+	private String calculating() {
+		return context.getString(R.string.notification_status_calculating);
+	}
+
+	private String dash() {
+		return context.getString(R.string.battery_value_pending);
+	}
+
 	@Test
-	public void expanded_isLabelledBreakdown_whileDischarging() {
+	public void expanded_listsTheChosenFamiliesFirst_inTheirOrder_thenEveryOtherInThePickersOrder() {
+		select(DetailFamily.TIME, DetailFamily.SPEED);
 		final String expected = String.join("\n",
-				line(R.string.notification_label_now, cur(-250)),
-				line(R.string.notification_label_average, cur(-338) + SEP + "9%/h"),
 				line(R.string.time_remaining, "~9h 27m"),
-				line(R.string.temperature, temp()));
+				line(R.string.drain_rate, "9%/h"),
+				line(R.string.battery_current, currentWithAverage(-250, -338)),
+				line(R.string.screen_on_drain, calculating()),
+				line(R.string.screen_off_drain, calculating()),
+				line(R.string.temperature, temp()),
+				line(R.string.power_source, "On battery"));
 		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, discharging85(), rateFull(false, 9, -250, -338)));
 	}
 
 	@Test
-	public void expanded_isLabelledBreakdown_whileCharging() {
-		// Now pairs current with wattage; Average is current only (no %/h while charging).
+	public void expanded_whileCharging_putsTheWattsOnTheSpeedLine_andHasNoScreenLines() {
+		// The screen split only runs on battery, so charging shows neither line rather than two that can never fill.
 		final String expected = String.join("\n",
-				line(R.string.notification_label_now, cur(2000) + SEP + "~10 W"),
-				line(R.string.notification_label_average, cur(1900)),
+				line(R.string.notification_label_charge_power, "~10 W"),
+				line(R.string.battery_current, currentWithAverage(2000, 1900)),
 				line(R.string.time_to_full, "~1h 0m"),
-				line(R.string.temperature, temp()));
+				line(R.string.temperature, temp()),
+				line(R.string.power_source, "Charger"));
 		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, charging80(), rateFull(true, 20, 2000, 1900)));
 	}
 
 	@Test
-	public void expanded_usesDrainRateLine_whenNoAverageCurrentYet() {
-		// %/h but no average current → the rate gets its own labelled line instead of riding Average.
+	public void expanded_speedLine_fallsBackToTheChargeRate_whenTheWattsAreUnknown() {
+		// No voltage reading, so no wattage: the line shows the charge rate instead, and its label says so.
+		final String expanded = OngoingStatusContent.statusDetailExpanded(context, charging80().setVoltage(0), rateFull(true, 20, 2000, 1900));
+		assertTrue(expanded, expanded.startsWith(line(R.string.charge_rate, "20%/h") + "\n"));
+		// With no rate either there is no figure to name, so the line keeps the name it leads with while charging.
+		final String warmingUp = OngoingStatusContent.statusDetailExpanded(context, charging80().setVoltage(0), BatteryRateTracker.BatteryRate.empty(true));
+		assertTrue(warmingUp, warmingUp.startsWith(line(R.string.notification_label_charge_power, calculating()) + "\n"));
+	}
+
+	@Test
+	public void expanded_currentLine_leavesTheAverageOff_untilItsWindowFills() {
+		final BatteryRateTracker.BatteryRate noAverage = new BatteryRateTracker.BatteryRate(
+				true,
+				9,
+				false,
+				BatteryRateTracker.CurrentAvailability.AVAILABLE,
+				-250,
+				false,
+				0,
+				ScreenDrainTracker.ScreenSplit.NONE);
+		final String expanded = OngoingStatusContent.statusDetailExpanded(context, discharging85(), noAverage);
+		assertTrue(expanded, expanded.contains(line(R.string.battery_current, cur(-250)) + "\n"));
+	}
+
+	@Test
+	public void expanded_readsADash_forFiguresThatAreNotComing() {
+		// Full on the charger: the level no longer moves, so no speed, current or time is coming (#359), and the details table shows the same dash.
+		final BatteryDO full = new BatteryDO().setLevel(100)
+		                                      .setScale(100)
+		                                      .setStatus(BatteryManager.BATTERY_STATUS_FULL)
+		                                      .setPlugged(BatteryManager.BATTERY_PLUGGED_AC)
+		                                      .setTemperature(346);
+		final BatteryRateTracker.BatteryRate charging = new BatteryRateTracker.BatteryRate(
+				false,
+				0,
+				true,
+				BatteryRateTracker.CurrentAvailability.CALCULATING,
+				0,
+				false,
+				0,
+				ScreenDrainTracker.ScreenSplit.NONE);
 		final String expected = String.join("\n",
-				line(R.string.drain_rate, "9%/h"),
-				line(R.string.time_remaining, "~9h 27m"),
-				line(R.string.temperature, temp()));
-		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, discharging85(), rate(false, 9)));
+				line(R.string.notification_label_charge_power, dash()),
+				line(R.string.battery_current, dash()),
+				line(R.string.time_to_full, dash()),
+				line(R.string.temperature, temp()),
+				line(R.string.power_source, "Charger"));
+		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, full, charging));
+	}
+
+	@Test
+	public void expanded_withNoRateAtAll_stillListsEveryFamily_inTheBatterysOwnDirection() {
+		// A caller with a reading but no rate yet gets the warm-up lines, not a bare temperature.
+		final String expanded = OngoingStatusContent.statusDetailExpanded(context, discharging85(), null);
+		assertEquals(expanded, 7, expanded.split("\n").length);
+		assertTrue(expanded, expanded.startsWith(line(R.string.drain_rate, calculating()) + "\n"));
+		// The direction comes from the reading, so a charging phone keeps the charging labels and the watts the reading already holds.
+		final String charging = OngoingStatusContent.statusDetailExpanded(context, charging80(), null);
+		assertTrue(charging, charging.startsWith(line(R.string.notification_label_charge_power, "~10 W") + "\n"));
+		assertTrue(charging, charging.contains("\n" + line(R.string.time_to_full, calculating()) + "\n"));
+		assertEquals("~10 W", OngoingStatusContent.statusDetail(context, charging80(), null));
+	}
+
+	@Test
+	public void expanded_atAChargeCap_readsADash_notCalculating() {
+		// Samsung "Protect battery" holding 85%: the cable in, NOT_CHARGING, the level standing still and the current a few mA under the floor. Nothing comes
+		// until the cap lets go, so the lines must not say "Calculating…" all night, and the collapsed line says the same.
+		select(DetailFamily.SPEED, DetailFamily.CURRENT, DetailFamily.TIME);
+		final BatteryDO capped = discharging85().setStatus(BatteryManager.BATTERY_STATUS_NOT_CHARGING).setPlugged(BatteryManager.BATTERY_PLUGGED_AC);
+		final String expected = String.join("\n",
+				line(R.string.drain_rate, dash()),
+				line(R.string.battery_current, dash()),
+				line(R.string.time_remaining, dash()),
+				line(R.string.temperature, temp()),
+				line(R.string.power_source, "Charger"));
+		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, capped, BatteryRateTracker.BatteryRate.empty()));
+		assertEquals("Not available", OngoingStatusContent.statusDetail(context, capped, BatteryRateTracker.BatteryRate.empty()));
+	}
+
+	@Test
+	public void notChargingWithNoCable_isNoChargeCap() {
+		// Some phones report NOT_CHARGING on battery, where the level does drop, so a rate missing there is still on its way.
+		final BatteryDO unplugged = discharging85().setStatus(BatteryManager.BATTERY_STATUS_NOT_CHARGING);
+		final String expanded = OngoingStatusContent.statusDetailExpanded(context, unplugged, BatteryRateTracker.BatteryRate.empty());
+		assertTrue(expanded, expanded.startsWith(line(R.string.drain_rate, calculating()) + "\n" + line(R.string.battery_current, calculating()) + "\n"));
+	}
+
+	@Test
+	public void expanded_stillReportingFull_afterUnplugging_keepsTheScreenLines_asTheDetailsTableDoes() {
+		// Many phones report full for a while after the cable comes out: a charging status with no plug. The screen split starts at the unplug, so its lines
+		// show from then, warming up, as the details table's rows do: every line stays (#361). The other labels follow the status in both places.
+		final BatteryDO justUnplugged = new BatteryDO().setLevel(100).setScale(100).setStatus(BatteryManager.BATTERY_STATUS_FULL).setTemperature(346);
+		final String expected = String.join("\n",
+				line(R.string.notification_label_charge_power, dash()),
+				line(R.string.battery_current, dash()),
+				line(R.string.screen_on_drain, calculating()),
+				line(R.string.screen_off_drain, calculating()),
+				line(R.string.time_to_full, dash()),
+				line(R.string.temperature, temp()),
+				line(R.string.power_source, "On battery"));
+		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, justUnplugged, BatteryRateTracker.BatteryRate.empty(true)));
 	}
 
 	/** The full discharging rate, carrying a screen-on / screen-off split (#193) whose overall drain is still warming up. */
@@ -451,7 +564,7 @@ public class OngoingStatusContentTest {
 				true,
 				9,
 				false,
-				true,
+				BatteryRateTracker.CurrentAvailability.AVAILABLE,
 				-250,
 				true,
 				-338,
@@ -464,28 +577,30 @@ public class OngoingStatusContentTest {
 	}
 
 	@Test
-	public void expanded_addsScreenOnAndOffLines_underAverage_eachWithTheTimeThatStateWouldLast() {
-		// 85% at 10.4 %/h lasts 490 min; at 1.5 %/h, 3400 min (#354). Nothing inside a figure can break (a no-break space, a word joiner after the slash),
-		// so a line too wide for the shade wraps between figures.
+	public void expanded_putsTheScreenOnAndOffLinesUnderCurrent_eachWithTheTimeThatStateWouldLast() {
+		// The default choice, Speed · Current · Time. The overall current first, then its split by screen state, as in the details table (#361). 85% at
+		// 10.4 %/h lasts 490 min; at 1.5 %/h, 3400 min (#354). Nothing inside a figure can break (a no-break space, a word joiner after the slash), so a line
+		// too wide for the shade wraps between figures.
 		final ScreenDrainTracker.ScreenDrain on = new ScreenDrainTracker.ScreenDrain(true, -392, true, 104);
 		final ScreenDrainTracker.ScreenDrain off = new ScreenDrainTracker.ScreenDrain(true, -56, true, 15);
 		final String expected = String.join("\n",
-				line(R.string.notification_label_now, cur(-250)),
-				line(R.string.notification_label_average, cur(-338) + SEP + "9%/h"),
+				line(R.string.drain_rate, "9%/h"),
+				line(R.string.battery_current, currentWithAverage(-250, -338)),
 				line(R.string.screen_on_drain, "\u2212392\u00A0mA" + SEP + "10.4%/\u2060h" + SEP + "~8h\u00A010m"),
 				line(R.string.screen_off_drain, "\u221256\u00A0mA" + SEP + "1.5%/\u2060h" + SEP + "~56h\u00A040m"),
 				line(R.string.time_remaining, "~9h 27m"),
-				line(R.string.temperature, temp()));
+				line(R.string.temperature, temp()),
+				line(R.string.power_source, "On battery"));
 		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, discharging85(), rateWithScreen(on, off)));
 	}
 
 	@Test
-	public void expanded_leavesOutAScreenStateStillWarmingUp_andShowsWhicheverFigureIsReady() {
+	public void expanded_saysAScreenStateIsStillCalculating_andShowsWhicheverFigureIsReady() {
 		// Screen-on has its current but no level drop yet; screen-off has nothing yet. The two degrade on their own.
 		final ScreenDrainTracker.ScreenDrain on = new ScreenDrainTracker.ScreenDrain(true, -392, false, 0);
 		final String expanded = OngoingStatusContent.statusDetailExpanded(context, discharging85(), rateWithScreen(on, ScreenDrainTracker.ScreenDrain.NONE));
 		assertTrue(expanded, expanded.contains(line(R.string.screen_on_drain, "\u2212392\u00A0mA") + "\n"));
-		assertFalse(expanded, expanded.contains(context.getString(R.string.screen_off_drain)));
+		assertTrue(expanded, expanded.contains(line(R.string.screen_off_drain, calculating()) + "\n"));
 
 		// The time hangs on the %/h alone, so a state with no current yet still has one.
 		final String rateOnlyExpanded = OngoingStatusContent.statusDetailExpanded(context, discharging85(),
@@ -519,7 +634,7 @@ public class OngoingStatusContentTest {
 				false,
 				0,
 				false,
-				false,
+				BatteryRateTracker.CurrentAvailability.CALCULATING,
 				0,
 				false,
 				0,
@@ -561,14 +676,15 @@ public class OngoingStatusContentTest {
 	}
 
 	@Test
-	public void legacyRateSwitchOff_keepsItsLine_butGetsTheFullPullDown() {
-		// The switch hid the pull-down's rate lines too. Only the line carries over: the pull-down is the everything view for everyone (docs/adr/0002).
+	public void legacyRateSwitchOff_keepsItsLine_butGetsTheFullExpandedView() {
+		// The switch hid the expanded view's rate lines too. Only the line carries over: the expanded view is the everything view for everyone (docs/adr/0003),
+		// ordered by the carried-over choice of Temperature alone.
 		legacyShowRate(false);
 		final Notification built = NotificationService.buildOngoingNotification(context, discharging85(), rateFull(false, 9, -250, -338));
 		assertEquals(temp(), String.valueOf(built.extras.getCharSequence(Notification.EXTRA_TEXT)));
-		final String pullDown = String.valueOf(built.extras.getCharSequence(Notification.EXTRA_BIG_TEXT));
-		assertEquals(pullDown, 4, pullDown.split("\n").length);
-		assertTrue(pullDown, pullDown.startsWith(line(R.string.notification_label_now, cur(-250))));
+		final String expanded = String.valueOf(built.extras.getCharSequence(Notification.EXTRA_BIG_TEXT));
+		assertEquals(expanded, 7, expanded.split("\n").length);
+		assertTrue(expanded, expanded.startsWith(line(R.string.temperature, temp()) + "\n" + line(R.string.drain_rate, "9%/h") + "\n"));
 	}
 
 	@Test
@@ -590,38 +706,21 @@ public class OngoingStatusContentTest {
 	}
 
 	@Test
-	public void expanded_ignoresTheChoice_andStaysTheFullBreakdown() {
-		// docs/adr/0002: the expanded view is the everything view, so narrowing the collapsed line must not narrow it.
-		select(DetailFamily.TEMPERATURE);
-		final Notification built = NotificationService.buildOngoingNotification(context, discharging85(), rateFull(false, 9, -250, -338));
-		assertEquals(OngoingStatusContent.statusDetailExpanded(context, discharging85(), rateFull(false, 9, -250, -338)),
-				String.valueOf(built.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)));
-		assertEquals(4, String.valueOf(built.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)).split("\n").length);
-	}
-
-	@Test
-	public void aWarmUpPullDown_opensOntoTheTemperature_whenTheLineLeavesItOut() {
-		// Right after a plug change nothing is measured yet, so the pull-down is the temperature alone. A line still showing another family puts the
-		// temperature nowhere else, so that one line earns its expand chevron after all.
-		select(DetailFamily.POWER_SOURCE);
-		final Notification built = NotificationService.buildOngoingNotification(context, discharging85(), BatteryRateTracker.BatteryRate.empty());
-		assertEquals("On battery", String.valueOf(built.extras.getCharSequence(Notification.EXTRA_TEXT)));
-		assertEquals(line(R.string.temperature, temp()), String.valueOf(built.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)));
-
-		// A line that reads "Calculating…" leaves it out as well, so the pull-down is still the everything view there (#359).
-		select(DetailFamily.SPEED, DetailFamily.CURRENT, DetailFamily.TIME);
-		final Notification calculating = NotificationService.buildOngoingNotification(context, discharging85(), BatteryRateTracker.BatteryRate.empty());
-		assertEquals("Calculating…", String.valueOf(calculating.extras.getCharSequence(Notification.EXTRA_TEXT)));
-		assertEquals(line(R.string.temperature, temp()), String.valueOf(calculating.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)));
-	}
-
-	@Test
-	public void aWarmUpPullDown_staysShut_whenTheLineAlreadyShowsTheTemperature() {
-		// A chevron would open onto the reading the line already shows (#194).
+	public void justUnplugged_everyLineStays_andSaysItIsCalculating() {
+		// Nothing is measured yet right after a plug change. The lines stay put and say so, as the details table's rows do (#216), so the notification is
+		// expandable even when the collapsed line already shows all that is ready. Narrowing the choice reorders the expanded view and never narrows it.
 		select(DetailFamily.TEMPERATURE, DetailFamily.POWER_SOURCE);
-		final Notification chosen = NotificationService.buildOngoingNotification(context, discharging85(), BatteryRateTracker.BatteryRate.empty());
-		assertEquals(temp() + SEP + "On battery", String.valueOf(chosen.extras.getCharSequence(Notification.EXTRA_TEXT)));
-		assertNull(chosen.extras.getCharSequence(Notification.EXTRA_BIG_TEXT));
+		final Notification built = NotificationService.buildOngoingNotification(context, discharging85(), BatteryRateTracker.BatteryRate.empty());
+		assertEquals(temp() + SEP + "On battery", String.valueOf(built.extras.getCharSequence(Notification.EXTRA_TEXT)));
+		final String expected = String.join("\n",
+				line(R.string.temperature, temp()),
+				line(R.string.power_source, "On battery"),
+				line(R.string.drain_rate, calculating()),
+				line(R.string.battery_current, calculating()),
+				line(R.string.screen_on_drain, calculating()),
+				line(R.string.screen_off_drain, calculating()),
+				line(R.string.time_remaining, calculating()));
+		assertEquals(expected, String.valueOf(built.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)));
 	}
 
 	@Test

@@ -1,5 +1,7 @@
 # The collapsed notification line is family-driven; the expanded view stays fixed
 
+> The expanded half of this decision is superseded by [0003](0003-expanded-notification-follows-the-family-order.md): since #361 the expanded view follows the family order too.
+
 The ongoing notification's **collapsed** line renders from a user-ordered registry of metric *families* (Speed, Current, Time, Temperature, Power source), each family rendering its own state-appropriate form; the **expanded** view is deliberately left out of that model and stays fixed (#356). The expanded view's lines are not families — `Live` is current *plus* watts, `Average` is avg current *plus* %/h — so honouring the user's selection there means restructuring the view first, and #193 and #354 are already rewriting exactly those lines. Extending the family model to it now means writing the restructure twice and conflicting with two open issues.
 
 ## Considered Options

@@ -571,20 +571,21 @@ public class NotificationDetailsPickerTest {
 
 	@Test
 	public void aFamilyStillWarmingUp_readsCalculating() {
-		// Nothing has filled the rate window yet, as right after a plug change: the three families built on it are on their way (#359).
+		// Nothing has filled the rate window yet, as right after a plug change: the speed and the time built on it are on their way (#359). This phone
+		// reports no current, which its first reading settles (#361), so Current is the one with nothing coming.
 		openPicker();
 		assertEquals("Calculating…", value(DetailFamily.SPEED));
-		assertEquals("Calculating…", value(DetailFamily.CURRENT));
+		assertEquals("—", value(DetailFamily.CURRENT));
 		assertEquals("Calculating…", value(DetailFamily.TIME));
 		assertEquals("Calculating…", previewLine().getText().toString());
 	}
 
 	@Test
-	public void aCurrentTheDeviceDoesNotReport_turnsToADash_onceTheRateIsIn() {
-		// The column is where a phone that never reports a current (the Kirin Mate 10 Pro) shows it is not coming (#356). It turns while the screen is open,
-		// with the broadcast that brings the rate, though the Current row's own segment is missing before and after.
+	public void aCurrentTheDeviceDoesNotReport_readsADash_beforeAndAfterTheRateIsIn() {
+		// The column is where a phone that never reports a current (the Kirin Mate 10 Pro) shows it is not coming (#356). Its readings say so, not the rate,
+		// so the dash holds as the rate comes in, and as it goes again whenever the level stands still for ten minutes (#361).
 		openPicker();
-		assertEquals("Calculating…", value(DetailFamily.CURRENT));
+		assertEquals("—", value(DetailFamily.CURRENT));
 
 		RateWindowTestSupport.fill(context, false, 87, 85);
 		publishBattery(TEMPERATURE);

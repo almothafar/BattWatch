@@ -125,7 +125,7 @@ public final class OngoingStatusContent {
 		if (isNull(batteryDO)) {
 			return "";
 		}
-		final BatteryRateTracker.BatteryRate rateOrEmpty = nonNull(rate) ? rate : BatteryRateTracker.BatteryRate.empty();
+		final BatteryRateTracker.BatteryRate rateOrEmpty = orEmpty(rate, batteryDO);
 		return detailLine(
 				context,
 				AppPrefs.notificationDetails(context),
@@ -217,12 +217,13 @@ public final class OngoingStatusContent {
 	}
 
 	/**
-	 * Whether a family with nothing to show is unavailable rather than late: its value is not coming, so the picker's live-value column reads "—" for it, and
-	 * a line of nothing else "Not available", rather than "Calculating…" (#359). The details table splits Time the same way (#216); its Current row never
-	 * learned the flag below, so it keeps "calculating" there. Asked only of a family whose {@link #detailSegment} is null.
+	 * Whether a family with nothing to show is unavailable rather than late: its value is not coming, so the picker's live-value column and the expanded
+	 * view's line read "—" for it (#361), and a collapsed line of nothing else "Not available", rather than "Calculating…" (#359). The details table splits
+	 * Time the same way (#216); its Current row never learned the flag below, so it keeps "calculating" there. Asked only of a family whose
+	 * {@link #detailSegment} is null.
 	 * <p>
-	 * A full battery has none of them coming: its level no longer moves, so no rate settles, and nothing is left to time. Telling that apart from a warm-up is
-	 * what keeps a phone left on the charger from reading "Calculating…" all night.
+	 * A held battery has none of them coming: full, or parked at a charge cap, its level no longer moves, so no rate settles, and nothing is left to time.
+	 * Telling that apart from a warm-up is what keeps a phone left on the charger from reading "Calculating…" all night.
 	 *
 	 * @param family    The family with nothing to show
 	 * @param batteryDO Current battery snapshot
@@ -230,77 +231,71 @@ public final class OngoingStatusContent {
 	 * @return true when nothing is coming until the battery's state changes
 	 */
 	static boolean isUnavailable(DetailFamily family, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
-		final boolean full = isFull(batteryDO);
+		final boolean held = isLevelHeld(batteryDO);
 		return switch (family) {
-			case CURRENT -> full || rate.isCurrentUnavailable();
+			case CURRENT -> held || rate.currentAvailability() == BatteryRateTracker.CurrentAvailability.UNAVAILABLE;
 			// With a rate in, a missing estimate means there is no time left to estimate: the battery is empty, or one rounding step from it.
-			case TIME -> full || rate.hasEstimateRate();
-			// Speed goes missing wherever the level stops moving, and short of a full battery nothing tells that apart from a rate still settling.
-			case SPEED -> full;
+			case TIME -> held || rate.hasEstimateRate();
+			// Speed goes missing wherever the level stops moving, and short of a held battery nothing tells that apart from a rate still settling.
+			case SPEED -> held;
 			// Both always have a reading, so neither is ever asked.
 			case TEMPERATURE, POWER_SOURCE -> false;
 		};
 	}
 
 	/**
-	 * Whether the battery is full: reported so, or still charging at 100%, as some phones report before they say full. Many phones also keep reporting full
-	 * for a while after the cable comes out (see {@code BatteryLevelReceiver}), when the level has not moved yet either.
+	 * Whether the level is held where it is. The battery is full: reported so, or still charging at 100%, as some phones report before they say full; many
+	 * also keep reporting full for a while after the cable comes out (see {@code BatteryLevelReceiver}), when the level has not moved yet either. Or a charger
+	 * holds it at a charge cap, which reports NOT_CHARGING with the cable in (Samsung "Protect battery" and the like). NOT_CHARGING with no cable stays out:
+	 * some phones report it on battery, where the level does drop.
 	 */
-	private static boolean isFull(BatteryDO batteryDO) {
-		return batteryDO.getStatus() == BatteryManager.BATTERY_STATUS_FULL
-				|| (batteryDO.getStatus() == BatteryManager.BATTERY_STATUS_CHARGING && batteryDO.getBatteryPercentageInt() >= 100);
+	private static boolean isLevelHeld(BatteryDO batteryDO) {
+		final int status = batteryDO.getStatus();
+		return status == BatteryManager.BATTERY_STATUS_FULL
+				|| (status == BatteryManager.BATTERY_STATUS_CHARGING && batteryDO.getBatteryPercentageInt() >= 100)
+				|| (status == BatteryManager.BATTERY_STATUS_NOT_CHARGING && PowerSource.fromPlugged(batteryDO.getPlugged()) != PowerSource.BATTERY);
 	}
 
 	/**
-	 * Whether the pull-down says anything the collapsed line doesn't, and so earns an expand chevron (#194). The labelled breakdown always does. On a warm-up
-	 * tick the pull-down is the temperature alone, which adds something only when the line leaves the temperature out: a choice without Temperature, whether
-	 * the line shows another family (#357) or says why it shows none (#359).
-	 *
-	 * @param context   The application context
-	 * @param batteryDO Current battery snapshot, or null if unavailable
-	 * @param collapsed The collapsed line, from {@link #statusDetail}
-	 * @param expanded  The pull-down, from {@link #statusDetailExpanded}
-	 * @return true when the notification should offer the pull-down
-	 */
-	static boolean pullDownAddsToLine(Context context, BatteryDO batteryDO, String collapsed, String expanded) {
-		if (expanded.indexOf('\n') >= 0) {
-			return true;
-		}
-		return !expanded.isEmpty() && !collapsed.contains(temperatureSegment(context, batteryDO));
-	}
-
-	/**
-	 * The expanded content (BigText) — the same numbers on labelled lines (#194): Now / Average / Time&nbsp;remaining / Temperature while discharging, Now /
-	 * Average / Time&nbsp;to&nbsp;full / Temperature while charging. "Now" is the instantaneous current (plus the charge wattage while charging); "Average" is
-	 * the windowed average, carrying the smoothed %/h while discharging — the app computes a single smoothed rate, which is itself an average, so there is no
-	 * separate instantaneous %/h. On battery, the screen-on and screen-off drain follow Average: the drain since the last unplug split by screen state
-	 * (#193), each line appearing once its own state has warmed up, and ending in the time the battery would last in that state. The time remaining projects
-	 * from both states together (#354), so it falls between those two times. Every line is dropped when its data is absent; the temperature always shows.
-	 * Returns a single line when nothing but temperature is available, which {@link #pullDownAddsToLine} offers only where the line leaves it out.
+	 * The expanded content (BigText): every family on its own labelled line, the chosen ones first in the user's order and the rest after them in the
+	 * picker's order (#361). Ordering, yes; hiding, no. This is the everything view, which is what makes the collapsed line's silent drop-outs acceptable
+	 * (docs/adr/0003), so neither the choice nor the show-rate switch #357 removed takes a line out of it, though that switch used to hide its rate lines.
 	 * <p>
-	 * Deliberately blind to the notification details the collapsed line follows: this is the everything view, which is what makes the collapsed line's silent
-	 * drop-outs acceptable (docs/adr/0002). It is blind to the show-rate switch #357 removed for the same reason, though that switch used to hide its rate
-	 * lines: only what the switch did to the collapsed line carries over ({@link AppPrefs#notificationDetails}).
+	 * Every line stays put, as the details table's rows do (#216): a figure still on its way reads "Calculating…", and one that is not coming reads "—". On
+	 * battery the screen-on and screen-off drain (#193) follow the Current line wherever it goes, the overall figure and then its split by screen state, in
+	 * the details table's order.
 	 *
 	 * @param context   The application context
 	 * @param batteryDO Current battery snapshot, or null if unavailable
-	 * @param rate      The precomputed charge/drain rate
-	 * @return newline-joined expanded text (may be a single line or empty)
+	 * @param rate      The precomputed charge/drain rate, or null if unavailable
+	 * @return newline-joined expanded text, empty only when there is no snapshot at all
 	 */
 	static String statusDetailExpanded(Context context, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
-		final List<String> lines = new ArrayList<>(6);
-		if (nonNull(batteryDO) && nonNull(rate)) {
-			addLine(context, lines, R.string.notification_label_now, nowSegment(context, batteryDO, rate));
-			addAverageLine(context, lines, rate);
-			final int level = batteryDO.getBatteryPercentageInt();
-			addLine(context, lines, R.string.screen_on_drain, ScreenDrainTracker.formatValue(context, rate.screenSplit().on(), level));
-			addLine(context, lines, R.string.screen_off_drain, ScreenDrainTracker.formatValue(context, rate.screenSplit().off(), level));
-			addTimeLine(context, lines, level, rate);
+		if (isNull(batteryDO)) {
+			return "";
 		}
-		if (nonNull(batteryDO)) {
-			addLine(context, lines, R.string.temperature, TemperatureUtils.format(context, batteryDO.getTemperature()));
+		final BatteryRateTracker.BatteryRate rateOrEmpty = orEmpty(rate, batteryDO);
+		final List<String> lines = new ArrayList<>(8);
+		for (final DetailFamily family : expandedOrder(AppPrefs.notificationDetails(context))) {
+			lines.addAll(familyLines(context, family, batteryDO, rateOrEmpty));
 		}
 		return String.join("\n", lines);
+	}
+
+	/**
+	 * The order the expanded view lists the families in: the chosen ones first, in the user's order, then every other family in the picker's order.
+	 *
+	 * @param selection the chosen families, in the order the collapsed line shows them
+	 * @return every family, each once
+	 */
+	static List<DetailFamily> expandedOrder(List<DetailFamily> selection) {
+		final List<DetailFamily> order = new ArrayList<>(selection);
+		for (final DetailFamily family : DetailFamily.values()) {
+			if (!order.contains(family)) {
+				order.add(family);
+			}
+		}
+		return order;
 	}
 
 	/**
@@ -353,52 +348,106 @@ public final class OngoingStatusContent {
 		}
 	}
 
-	/** Appends an expanded "label: value" line, with the (Latin) value bidi-isolated for RTL (#194). */
-	private static void addLine(Context context, List<String> lines, int labelRes, String rawValue) {
-		if (nonNull(rawValue)) {
-			lines.add(context.getString(R.string.notification_detail_line, context.getString(labelRes), isolate(rawValue)));
-		}
+	/** The rate to render by: the one given, or with none an empty one in the battery's own direction, so a charging phone keeps its charging labels. */
+	private static BatteryRateTracker.BatteryRate orEmpty(BatteryRateTracker.BatteryRate rate, BatteryDO batteryDO) {
+		return nonNull(rate) ? rate : BatteryRateTracker.BatteryRate.empty(BatteryRateTracker.isChargingDirection(batteryDO.getStatus()));
 	}
 
 	/**
-	 * The "Average" expanded line: the windowed-average current, with the smoothed %/h appended while
-	 * discharging (the %/h is itself a windowed average). When the average current isn't ready yet but a
-	 * rate is, a plain "Drain rate" line stands in so the %/h isn't lost from the breakdown.
+	 * One family's lines in the expanded view (#361). Each family has one line, except that Current brings the screen-on and screen-off drain after it.
+	 * Temperature and Power source always have a reading, so their lines carry the collapsed segment as it is; the other three word their figures for a
+	 * label of their own.
+	 *
+	 * @param context   The application context
+	 * @param family    The family to render
+	 * @param batteryDO Current battery snapshot
+	 * @param rate      The precomputed charge/drain rate
+	 * @return the family's lines, in the order they show
 	 */
-	private static void addAverageLine(Context context, List<String> lines, BatteryRateTracker.BatteryRate rate) {
-		if (rate.hasAvgCurrent()) {
-			String value = BatteryRateTracker.formatCurrentValue(context, rate.avgCurrentMilliAmps());
-			if (!rate.charging() && rate.hasRate()) {
-				value = value + DETAIL_SEPARATOR + BatteryRateTracker.formatRateValue(context, rate.percentPerHour());
-			}
-			addLine(context, lines, R.string.notification_label_average, value);
-		} else if (!rate.charging() && rate.hasRate()) {
-			addLine(context, lines, R.string.drain_rate, BatteryRateTracker.formatRateValue(context, rate.percentPerHour()));
-		}
-	}
-
-	/** The expanded time line: "Time remaining"/"Time to full" label with the bare duration (#194). */
-	private static void addTimeLine(Context context, List<String> lines, int level, BatteryRateTracker.BatteryRate rate) {
-		final int minutes = rate.estimatedMinutes(level);
-		if (minutes > 0) {
-			addLine(context, lines, rate.charging() ? R.string.time_to_full : R.string.time_remaining, BatteryRateTracker.formatDuration(context, minutes));
-		}
+	private static List<String> familyLines(Context context, DetailFamily family, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
+		return switch (family) {
+			case SPEED -> List.of(speedLine(context, batteryDO, rate));
+			case CURRENT -> currentLines(context, batteryDO, rate);
+			case TIME -> List.of(timeLine(context, batteryDO, rate));
+			case TEMPERATURE -> List.of(expandedLine(context, R.string.temperature, detailSegment(context, family, batteryDO, rate)));
+			case POWER_SOURCE -> List.of(expandedLine(context, R.string.power_source, detailSegment(context, family, batteryDO, rate)));
+		};
 	}
 
 	/**
-	 * The "Now" value: the instantaneous current, plus the charge wattage while charging (wattage alone if
-	 * the current itself is unavailable). Null when neither is available.
+	 * The Speed line, with the figure the family's collapsed segment picks: the charge power while charging, otherwise the charge or drain rate. The label
+	 * names whichever figure it shows. With no figure at all it names the one the line leads with, so a phone on the charger reads "Charge power".
 	 */
-	private static String nowSegment(Context context, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
+	private static String speedLine(Context context, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
 		if (rate.charging()) {
 			final String power = powerSegment(context, batteryDO);
-			if (rate.hasCurrent()) {
-				final String current = BatteryRateTracker.formatCurrentValue(context, rate.currentMilliAmps());
-				return nonNull(power) ? current + DETAIL_SEPARATOR + power : current;
+			if (nonNull(power)) {
+				return expandedLine(context, R.string.notification_label_charge_power, isolate(power));
 			}
-			return power;
 		}
-		return rate.hasCurrent() ? BatteryRateTracker.formatCurrentValue(context, rate.currentMilliAmps()) : null;
+		if (rate.hasRate()) {
+			final String value = isolate(BatteryRateTracker.formatRateValue(context, rate.percentPerHour()));
+			return expandedLine(context, rate.charging() ? R.string.charge_rate : R.string.drain_rate, value);
+		}
+		final String missing = missingValue(context, DetailFamily.SPEED, batteryDO, rate);
+		return expandedLine(context, rate.charging() ? R.string.notification_label_charge_power : R.string.drain_rate, missing);
+	}
+
+	/**
+	 * The Current line, the instantaneous current with the windowed average after it, and on battery the screen-on and screen-off drain under it (#193).
+	 * The current carries its sign here, where the collapsed segment words the direction instead (#207).
+	 */
+	private static List<String> currentLines(Context context, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
+		final List<String> lines = new ArrayList<>(3);
+		lines.add(expandedLine(context, R.string.battery_current, currentValue(context, batteryDO, rate)));
+		// By the plug alone, as the details table's rows: the split starts at the unplug, though many phones go on reporting full, and so charging, a while.
+		if (ScreenDrainTracker.appliesTo(batteryDO)) {
+			final int level = batteryDO.getBatteryPercentageInt();
+			lines.add(screenLine(context, R.string.screen_on_drain, rate.screenSplit().on(), level));
+			lines.add(screenLine(context, R.string.screen_off_drain, rate.screenSplit().off(), level));
+		}
+		return lines;
+	}
+
+	/** The Current line's value: "−250 mA · avg: −230 mA", the average left off until its window fills. */
+	private static String currentValue(Context context, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
+		if (!rate.hasCurrent()) {
+			return missingValue(context, DetailFamily.CURRENT, batteryDO, rate);
+		}
+		final String current = isolate(BatteryRateTracker.formatCurrentValue(context, rate.currentMilliAmps()));
+		if (!rate.hasAvgCurrent()) {
+			return current;
+		}
+		final String average = isolate(BatteryRateTracker.formatCurrentValue(context, rate.avgCurrentMilliAmps()));
+		return current + DETAIL_SEPARATOR + context.getString(R.string.battery_current_avg_line, average);
+	}
+
+	/** One screen state's line: its drain since the last unplug, or "Calculating…" until that state has run long enough, as in the details table. */
+	private static String screenLine(Context context, int labelRes, ScreenDrainTracker.ScreenDrain drain, int level) {
+		final String value = ScreenDrainTracker.formatValue(context, drain, level);
+		return expandedLine(context, labelRes, nonNull(value) ? isolate(value) : context.getString(R.string.notification_status_calculating));
+	}
+
+	/** The Time line: "Time remaining" or "Time to full" with the bare duration (#194). */
+	private static String timeLine(Context context, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
+		final int minutes = rate.estimatedMinutes(batteryDO.getBatteryPercentageInt());
+		final String value = minutes > 0
+		                     ? isolate(BatteryRateTracker.formatDuration(context, minutes))
+		                     : missingValue(context, DetailFamily.TIME, batteryDO, rate);
+		return expandedLine(context, rate.charging() ? R.string.time_to_full : R.string.time_remaining, value);
+	}
+
+	/** What a line with no figure reads (#361): "—" when none is coming ({@link #isUnavailable}), as in the details table, otherwise "Calculating…". */
+	private static String missingValue(Context context, DetailFamily family, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
+		return context.getString(isUnavailable(family, batteryDO, rate) ? R.string.battery_value_pending : R.string.notification_status_calculating);
+	}
+
+	/**
+	 * An expanded "label: value" line (#194). The value arrives bidi-safe: its Latin figures isolated so they cannot reorder in an RTL line, and its words left
+	 * to flow in the line's own direction.
+	 */
+	private static String expandedLine(Context context, int labelRes, String value) {
+		return context.getString(R.string.notification_detail_line, context.getString(labelRes), value);
 	}
 
 	/**
@@ -422,7 +471,7 @@ public final class OngoingStatusContent {
 	 * (#207): "Using 199 mA" while discharging, "Charging 1500 mA" while charging. The verb carries the
 	 * direction, so the value is shown unsigned; the (Latin) magnitude is bidi-isolated inside the worded
 	 * phrase (like the time segment) so it can't reorder in an RTL line. Null when no trustworthy current is
-	 * available. The expanded "Live" line keeps the precise signed value under its label.
+	 * available. The expanded Current line keeps the precise signed value.
 	 */
 	private static String collapsedCurrentSegment(Context context, BatteryRateTracker.BatteryRate rate) {
 		if (!rate.hasCurrent()) {

@@ -17,7 +17,7 @@ rate.
 _Avoid_: charging speed.
 
 **Screen-on drain** / **Screen-off drain**:
-The drain since the battery was last unplugged, split by whether the screen was on or off at the time, each shown as an average current, a %/h to one decimal, and how long the battery would last in that state. Unlike the drain rate, which covers the last ten minutes, it accumulates over the whole time off the charger, so it tells usage apart from idle drain. A lit lockscreen counts as on and an always-on display as off; plugging in starts both over.
+The drain since the battery was last unplugged, split by whether the screen was on or off at the time, each shown as an average current, a %/h to one decimal, and how long the battery would last in that state. Unlike the drain rate, which covers the last ten minutes, it accumulates over the whole time off the charger, so it tells usage apart from idle drain. A lit lockscreen counts as on and an always-on display as off; plugging in starts both over. The app labels the two lines **Screen on** and **Screen off**, under the current they split.
 _Avoid_: active/idle drain, foreground/background drain.
 
 **Time remaining**:
