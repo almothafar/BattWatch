@@ -533,9 +533,9 @@ public final class BatteryRateTracker {
 	}
 
 	/**
-	 * Formats a duration estimate as a compact {@code "~1h 20m"} / {@code "~45m"}, with Western digits
-	 * in every locale (#96). The units stay Latin (h/m), matching {@code battery_rate_value} and
-	 * {@code design_capacity_value}. Direction-agnostic — used for both time-to-full and time-to-empty (#188).
+	 * Formats a duration estimate as a compact {@code "~1h 20m"} / {@code "~45m"}, with Western digits in every locale (#96). The units are the language's
+	 * own: h/m in English, sa/dk in Turkish, س/د in Arabic (#420), each held to its number by a no-break space where the language puts a space between them.
+	 * Direction-agnostic — used for both time-to-full and time-to-empty (#188).
 	 *
 	 * @param context      Application context
 	 * @param totalMinutes estimated minutes (from {@link #estimateMinutesToFull} /
