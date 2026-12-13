@@ -40,6 +40,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import static com.almothafar.simplebatterynotifier.util.BidiText.isolate;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 
@@ -429,8 +430,9 @@ public class BatteryDetailsFragment extends Fragment {
 		textView.setTextAppearance(R.style.DefaultTextStyle);
 		textView.setTypeface(Typeface.create(VALUE_FONT_FAMILY, Typeface.NORMAL));
 		textView.setText(text);
-		// Start-align + relative padding + locale text direction so numeric (Latin) values sit right after
-		// the colon like the Arabic text values do, instead of flying to the far edge in RTL (#96).
+		// Start-align + relative padding + locale text direction so numeric (Latin) values sit right after the colon like the Arabic text values do, instead
+		// of flying to the far edge in RTL (#96). That direction lays every line out right to left in Arabic, whatever its first letter, so a Latin quantity
+		// is isolated where it is put in the table, or its sign and unit draw on the wrong side of the number: "−245 mA" as "mA 245−" (#422).
 		textView.setGravity(Gravity.START);
 		textView.setTextDirection(View.TEXT_DIRECTION_LOCALE);
 		textView.setPaddingRelative(cellPadding, 0, 0, cellPaddingTop);
@@ -532,7 +534,7 @@ public class BatteryDetailsFragment extends Fragment {
 		final int stableCapacity = batteryDO.getStableCapacityMah();
 		final int capacity = stableCapacity > 0 ? stableCapacity : batteryDO.getCapacity();
 		capacityUnreliable = BatteryHealthTracker.isBatteryReadingUnreliable(view.getContext(), capacity);
-		final CharSequence capacityText = (capacity > 0 && !capacityUnreliable) ? capacity + " mAh" : inRegularWeight(getString(R.string.unknown));
+		final CharSequence capacityText = (capacity > 0 && !capacityUnreliable) ? isolate(capacity + " mAh") : inRegularWeight(getString(R.string.unknown));
 		capacityLabel = getResources().getString(R.string.capacity);
 		valuesMap.put(capacityLabel, capacityText);
 
@@ -543,8 +545,7 @@ public class BatteryDetailsFragment extends Fragment {
 		final int designCapacity = BatteryHealthTracker.getDesignCapacity(view.getContext());
 		if (designCapacity > 0) {
 			// Western digits (0-9) in every locale — see design_capacity_value / #96.
-			valuesMap.put(designCapacityLabel,
-					getString(R.string.design_capacity_value, String.valueOf(designCapacity)));
+			valuesMap.put(designCapacityLabel, isolate(getString(R.string.design_capacity_value, String.valueOf(designCapacity))));
 		} else {
 			putHintRow(designCapacityLabel, R.string.battery_value_tap_to_set,
 					R.string.battery_design_capacity_unset_dialog_title, R.string.battery_design_capacity_unset_dialog_message);
@@ -555,10 +556,9 @@ public class BatteryDetailsFragment extends Fragment {
 		final int chargeCycles = BatteryHealthTracker.getEffectiveCycleCount(view.getContext(), batteryDO.getCycleCount());
 		valuesMap.put(getResources().getString(R.string.charge_cycles), String.valueOf(chargeCycles));
 
-		valuesMap.put(getResources().getString(R.string.voltage), batteryDO.getVoltage() + " mV");
+		valuesMap.put(getResources().getString(R.string.voltage), isolate(batteryDO.getVoltage() + " mV"));
 		valuesMap.put(getResources().getString(R.string.power_source), batteryDO.getPowerSource());
-		valuesMap.put(getResources().getString(R.string.temperature),
-				TemperatureUtils.format(view.getContext(), batteryDO.getTemperature()));
+		valuesMap.put(getResources().getString(R.string.temperature), isolate(TemperatureUtils.format(view.getContext(), batteryDO.getTemperature())));
 		valuesMap.put(getResources().getString(R.string.battery_condition), batteryDO.getHealth());
 	}
 
@@ -580,7 +580,7 @@ public class BatteryDetailsFragment extends Fragment {
 		// window is still filling — "calculating".
 		final String rateLabel = getString(charging ? R.string.charge_rate : R.string.drain_rate);
 		if (rate.hasRate()) {
-			valuesMap.put(rateLabel, BatteryRateTracker.formatRateValue(view.getContext(), rate.percentPerHour()));
+			valuesMap.put(rateLabel, isolate(BatteryRateTracker.formatRateValue(view.getContext(), rate.percentPerHour())));
 			final int color = rateColor(view.getContext(), rate);
 			if (color != 0) {
 				valueColorByLabel.put(rateLabel, color);
@@ -808,10 +808,12 @@ public class BatteryDetailsFragment extends Fragment {
 	 * @return the styled value text for the Current row
 	 */
 	private CharSequence currentValueText(View view, BatteryRateTracker.BatteryRate rate) {
-		final String instant = BatteryRateTracker.formatCurrentValue(view.getContext(), rate.currentMilliAmps());
+		final String instant = isolate(BatteryRateTracker.formatCurrentValue(view.getContext(), rate.currentMilliAmps()));
 		if (!rate.hasAvgCurrent()) {
 			return instant;
 		}
+		// Not isolated (#422): the avg line starts with a Latin word in every language, which already keeps it left to right, and isolating the value inside
+		// it would set that word apart instead: an Arabic cell would draw "−245 mA :avg".
 		final String avgLine = BatteryRateTracker.formatAverageCurrentLine(view.getContext(), rate.avgCurrentMilliAmps());
 		final SpannableString styled = new SpannableString(instant + "\n" + avgLine);
 		quietFrom(styled, instant.length() + 1, AVG_LINE_SIZE_RATIO, R.color.battery_details_label_color);
