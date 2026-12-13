@@ -15,6 +15,7 @@ import android.widget.TableRow;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.preference.PreferenceManager;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.almothafar.simplebatterynotifier.R;
@@ -42,13 +43,18 @@ import static org.robolectric.Shadows.shadowOf;
 /**
  * How the details table sets a ready value apart from a row still waiting (#417): values in the medium weight, waiting text regular and in a colour of its
  * own, and a short fade when a value arrives while the table is open. Robolectric runs an animator to its end on the first idle of any length, so a fade is
- * checked as started and then as finished on the row's own colour, never in between.
+ * checked as started, on the accent teal, and then as landed, never in between; until that idle no frame has run, so a fade a refresh left alone still
+ * shows the teal it started on.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public class BatteryDetailsValueStyleTest {
 
 	private static final long MINUTE = 60_000L;
+
+	/** The drain limits the rate tests set: 17%/h is over the first, and short of the amber line of the second. */
+	private static final int LOW_LIMIT = 5;
+	private static final int HIGH_LIMIT = 60;
 
 	private Context context;
 	private BatteryDetailsFragment fragment;
@@ -74,8 +80,20 @@ public class BatteryDetailsValueStyleTest {
 		final TableLayout table = showDetails();
 
 		final Spanned hint = (Spanned) valueOf(table, R.string.screen_on_drain).getText();
-		assertEquals(context.getColor(R.color.battery_details_hint_color), spanOver(hint, ForegroundColorSpan.class).getForegroundColor());
+		assertEquals(0xFF4F7680, spanOver(hint, ForegroundColorSpan.class).getForegroundColor());
 		assertEquals("regular inside the medium value cell", "sans-serif", spanOver(hint, TypefaceSpan.class).getFamily());
+	}
+
+	@Test
+	@Config(qualifiers = "night")
+	public void inTheDark_waitingTextAndTheFadeTakeTheNightColours() {
+		final TextView screenOn = openWithScreenOnWaiting();
+		assertEquals("the night's waiting colour", 0xFF7C969E, spanOver((Spanned) screenOn.getText(), ForegroundColorSpan.class).getForegroundColor());
+
+		becomeReady();
+		shadowOf(Looper.getMainLooper()).idle();
+
+		assertEquals("lands on the night's value colour", 0xFF6ED3EC, screenOn.getCurrentTextColor());
 	}
 
 	@Test
@@ -102,9 +120,24 @@ public class BatteryDetailsValueStyleTest {
 
 		assertTrue("premise: the figure is in", screenOn.getText().toString().contains("%/"));
 		assertNotNull("and fading in", screenOn.getTag(R.id.details_value_arrival_fade));
+		assertEquals("from the accent teal", context.getColor(R.color.accent_teal), screenOn.getCurrentTextColor());
 		shadowOf(Looper.getMainLooper()).idle();
 		assertNull("the fade has finished", screenOn.getTag(R.id.details_value_arrival_fade));
 		assertEquals("on the row's own colour", context.getColor(R.color.battery_details_value_color), screenOn.getCurrentTextColor());
+	}
+
+	@Test
+	public void openingTheTable_fadesNothing() {
+		publishBattery(80);
+		RateWindowTestSupport.fill(context, false, 82, 80);
+
+		final TableLayout table = showDetails();
+
+		assertTrue("premise: the table opens with figures in it", valueOf(table, R.string.drain_rate).getText().toString().contains("%/h"));
+		for (int i = 0; i < table.getChildCount(); i++) {
+			final TextView value = (TextView) ((TableRow) table.getChildAt(i)).getChildAt(2);
+			assertNull(value.getText() + " fades on opening", value.getTag(R.id.details_value_arrival_fade));
+		}
 	}
 
 	@Test
@@ -112,20 +145,73 @@ public class BatteryDetailsValueStyleTest {
 		publishBattery(80);
 		final TableLayout table = showDetails();
 
-		fragment.updateBatteryDetails(SystemService.getBatteryInfo(context));
+		refresh();
 
 		assertNull(valueOf(table, R.string.temperature).getTag(R.id.details_value_arrival_fade));
 	}
 
 	@Test
-	public void aRefreshDuringTheFade_stopsItOnTheRowsOwnColour() {
+	public void aRefreshDuringTheFade_letsItLand() {
 		final TextView screenOn = openWithScreenOnWaiting();
 		becomeReady();
 
-		fragment.updateBatteryDetails(SystemService.getBatteryInfo(context));
+		refresh();
 
-		assertNull(screenOn.getTag(R.id.details_value_arrival_fade));
-		assertEquals(context.getColor(R.color.battery_details_value_color), screenOn.getCurrentTextColor());
+		assertNotNull("the refresh leaves the fade running", screenOn.getTag(R.id.details_value_arrival_fade));
+		assertEquals("and the colour where the fade has it", context.getColor(R.color.accent_teal), screenOn.getCurrentTextColor());
+		shadowOf(Looper.getMainLooper()).idle();
+		assertEquals("which lands on the row's own colour", context.getColor(R.color.battery_details_value_color), screenOn.getCurrentTextColor());
+	}
+
+	@Test
+	public void aDrainRateThatArrivesOverTheLimit_landsOnTheWarningColour() {
+		setDrainLimit(LOW_LIMIT);
+		final TextView drainRate = openWithDrainRateWaiting();
+
+		drainRateArrives(drainRate);
+
+		assertNotNull("premise: fading in", drainRate.getTag(R.id.details_value_arrival_fade));
+		shadowOf(Looper.getMainLooper()).idle();
+		assertEquals(context.getColor(R.color.battery_rate_high), drainRate.getCurrentTextColor());
+	}
+
+	@Test
+	public void aFadeHeadingForAColourTheRowNoLongerWants_isStopped() {
+		setDrainLimit(LOW_LIMIT);
+		final TextView drainRate = openWithDrainRateWaiting();
+		drainRateArrives(drainRate);
+
+		setDrainLimit(HIGH_LIMIT);
+		refresh();
+
+		assertNull(drainRate.getTag(R.id.details_value_arrival_fade));
+		assertEquals("on the colour the row now wants", context.getColor(R.color.battery_details_value_color), drainRate.getCurrentTextColor());
+	}
+
+	@Test
+	public void aRowGoneBackToWaiting_stopsItsFade() {
+		setDrainLimit(HIGH_LIMIT);
+		final TextView drainRate = openWithDrainRateWaiting();
+		drainRateArrives(drainRate);
+
+		RateWindowTestSupport.clear(context);
+		refresh();
+
+		assertEquals("premise: waiting again", context.getString(R.string.battery_value_calculating), drainRate.getText().toString());
+		assertNull(drainRate.getTag(R.id.details_value_arrival_fade));
+	}
+
+	@Test
+	public void aRowThatSettlesOnTheDash_doesNotFade() {
+		publishBattery(0);
+		final TextView timeRemaining = valueOf(showDetails(), R.string.time_remaining);
+		assertEquals("premise: waiting", context.getString(R.string.battery_value_calculating), timeRemaining.getText().toString());
+
+		RateWindowTestSupport.fill(context, false, 2, 0);
+		refresh();
+
+		assertEquals("premise: an empty battery has no time left", context.getString(R.string.battery_value_pending), timeRemaining.getText().toString());
+		assertNull(timeRemaining.getTag(R.id.details_value_arrival_fade));
 	}
 
 	@Test
@@ -155,7 +241,31 @@ public class BatteryDetailsValueStyleTest {
 	private void becomeReady() {
 		publishBattery(78);
 		ScreenDrainTestSupport.recordAt(context, System.currentTimeMillis() - MINUTE, SystemService.getBatteryInfo(context), true);
+		refresh();
+	}
+
+	/** On battery with an empty rate window: the table opens with the Drain rate row still waiting. */
+	private TextView openWithDrainRateWaiting() {
+		publishBattery(80);
+		final TextView drainRate = valueOf(showDetails(), R.string.drain_rate);
+		assertEquals("premise: still waiting", context.getString(R.string.battery_value_calculating), drainRate.getText().toString());
+		return drainRate;
+	}
+
+	/** Seven minutes of readings two points apart come in, 17%/h, and the open table refreshes. */
+	private void drainRateArrives(TextView drainRate) {
+		RateWindowTestSupport.fill(context, false, 80, 78);
+		publishBattery(78);
+		refresh();
+		assertTrue("premise: the rate is in", drainRate.getText().toString().contains("%/h"));
+	}
+
+	private void refresh() {
 		fragment.updateBatteryDetails(SystemService.getBatteryInfo(context));
+	}
+
+	private void setDrainLimit(int percentPerHour) {
+		PreferenceManager.getDefaultSharedPreferences(context).edit().putInt(context.getString(R.string._pref_key_fast_drain_limit), percentPerHour).commit();
 	}
 
 	/** Publishes the sticky battery broadcast {@code SystemService} reads, on battery. */
@@ -179,7 +289,7 @@ public class BatteryDetailsValueStyleTest {
 		shadowOf((PowerManager) context.getSystemService(Context.POWER_SERVICE)).setIsInteractive(on);
 	}
 
-	/** Hosts the fragment the way MainActivity does and returns its table. */
+	/** Hosts the fragment the way MainActivity does and returns its table. Runs no queued work, so a fade the opening started would still be running. */
 	private TableLayout showDetails() {
 		final ActivityController<AppCompatActivity> controller = Robolectric.buildActivity(AppCompatActivity.class);
 		controller.get().setTheme(R.style.AppTheme_NoActionBar);

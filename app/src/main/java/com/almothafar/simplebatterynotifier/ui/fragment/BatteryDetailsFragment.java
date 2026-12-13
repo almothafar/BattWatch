@@ -169,7 +169,7 @@ public class BatteryDetailsFragment extends Fragment {
 	/**
 	 * Refresh the battery details table with the current {@code batteryDO}.
 	 * <p>
-	 * Steady-state refreshes (every 3 s while the screen is open) update the existing rows' value
+	 * Steady-state refreshes (every second while the screen is open) update the existing rows' value
 	 * cells in place; rows are only created or removed when their key genuinely appears or vanishes
 	 * (rate warm-up, time-to-full gating, capacity turning unknown). This keeps accessibility focus,
 	 * scroll position and the view tree stable across refreshes (#161).
@@ -187,13 +187,14 @@ public class BatteryDetailsFragment extends Fragment {
 			}
 
 			@Override
-			public void bindValue(final TableRow row, final String label, final CharSequence value) {
+			public void bindValue(TableRow row, String label, CharSequence value) {
 				final TextView valueView = (TextView) row.getChildAt(VALUE_CELL_INDEX);
-				final boolean arrived = isHint(valueView.getText()) && !isHint(value);
+				// Only a number earns the arrival fade (#417): the "—" dash is an answer too, but there is nothing in it to welcome.
+				final boolean arrived = isHint(valueView.getText()) && !isHint(value) && !isUnavailable(value);
 				valueView.setText(value);
 				applyValueDecorations(valueView, isUnreliableRow(label), valueColorFor(label), infoFor(label));
 				if (arrived) {
-					fadeIn(valueView);
+					playArrivalFade(valueView);
 				}
 			}
 		});
@@ -283,12 +284,11 @@ public class BatteryDetailsFragment extends Fragment {
 	 * @param root The fragment view containing the scroll view
 	 */
 	@SuppressLint("ClickableViewAccessibility")
-	private void maybeShowScrollHint(final View root) {
+	private void maybeShowScrollHint(View root) {
 		final ScrollView scroll = root.findViewById(R.id.batteryDetailsScroll);
 		if (isNull(scroll)) {
 			return;
 		}
-		// Respect the accessibility "remove animations" setting.
 		if (animationsOff(root.getContext())) {
 			return;
 		}
@@ -418,13 +418,13 @@ public class BatteryDetailsFragment extends Fragment {
 	 *
 	 * @return The created TextView
 	 */
-	private TextView createValueTextView(final View view,
-	                                     final CharSequence text,
-	                                     final int cellPadding,
-	                                     final int cellPaddingTop,
-	                                     final boolean unreliable,
-	                                     final int valueColor,
-	                                     final int[] info) {
+	private TextView createValueTextView(View view,
+	                                     CharSequence text,
+	                                     int cellPadding,
+	                                     int cellPaddingTop,
+	                                     boolean unreliable,
+	                                     int valueColor,
+	                                     int[] info) {
 		final TextView textView = new TextView(view.getContext());
 		textView.setTextAppearance(R.style.DefaultTextStyle);
 		textView.setTypeface(Typeface.create(VALUE_FONT_FAMILY, Typeface.NORMAL));
@@ -451,15 +451,8 @@ public class BatteryDetailsFragment extends Fragment {
 	 * @param valueColor colour for the value text, or 0 for the default value colour
 	 * @param info       {dialogTitleRes, dialogMessageRes} for the neutral info icon (#188), or null
 	 */
-	private void applyValueDecorations(final TextView textView, final boolean unreliable, final int valueColor,
-	                                   final int[] info) {
-		// A fade still running from an arrival (#417) would paint over the colour set here.
-		if (textView.getTag(R.id.details_value_arrival_fade) instanceof Animator fade) {
-			fade.cancel();
-		}
-		textView.setTextColor(valueColor != 0
-		                      ? valueColor
-		                      : GeneralHelper.getColor(getResources(), R.color.battery_details_value_color));
+	private void applyValueDecorations(TextView textView, boolean unreliable, int valueColor, int[] info) {
+		setValueColor(textView, valueColor != 0 ? valueColor : GeneralHelper.getColor(getResources(), R.color.battery_details_value_color));
 		final int iconPadding = GeneralHelper.dpToPixel(getResources(), 6);
 		if (unreliable) {
 			// #94: amber warning affordance after the value; tap to learn why the reading can't be trusted.
@@ -483,6 +476,25 @@ public class BatteryDetailsFragment extends Fragment {
 			textView.setOnClickListener(null);
 			textView.setClickable(false);
 		}
+	}
+
+	/**
+	 * Gives a value cell the colour its row wants, unless an arrival fade (#417) is already carrying it there. The table refreshes every second, which is as
+	 * long as the fade lasts, and a phone that slows its animations stretches the fade past that, so stopping it at each refresh would cut it short. A fade
+	 * heading for another colour (the drain rate has crossed a warning line since) or running under a row gone back to waiting is stopped: it would paint
+	 * over the colour the row now wants.
+	 *
+	 * @param textView the value cell, its text already set
+	 * @param color    the colour its row wants
+	 */
+	private void setValueColor(TextView textView, int color) {
+		if (textView.getTag(R.id.details_value_arrival_fade) instanceof ArrivalFade fade) {
+			if (fade.toColor() == color && !isHint(textView.getText())) {
+				return;
+			}
+			fade.animator().cancel();
+		}
+		textView.setTextColor(color);
 	}
 
 	/**
@@ -708,12 +720,25 @@ public class BatteryDetailsFragment extends Fragment {
 	 */
 	private CharSequence hintValue(String text) {
 		final SpannableString styled = new SpannableString(text);
-		styled.setSpan(new RelativeSizeSpan(HINT_SIZE_RATIO), 0, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-		styled.setSpan(new ForegroundColorSpan(GeneralHelper.getColor(getResources(), R.color.battery_details_hint_color)),
-				0, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-		styled.setSpan(new TypefaceSpan(REGULAR_FONT_FAMILY), 0, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		quietFrom(styled, 0, HINT_SIZE_RATIO, R.color.battery_details_hint_color);
 		styled.setSpan(new HintMarker(), 0, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 		return styled;
+	}
+
+	/**
+	 * Sets the end of a value cell's text back from the value, from {@code start} on: smaller, in a colour of its own, and in the regular weight under the
+	 * cell's medium (#417). The worded hints quiet all of their text, the Current row its avg line.
+	 *
+	 * @param styled    the cell's text
+	 * @param start     where the quiet part begins; it runs to the end
+	 * @param sizeRatio its size, as a fraction of the value's
+	 * @param colorRes  its colour
+	 */
+	private void quietFrom(SpannableString styled, int start, float sizeRatio, int colorRes) {
+		final int end = styled.length();
+		styled.setSpan(new RelativeSizeSpan(sizeRatio), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		styled.setSpan(new ForegroundColorSpan(GeneralHelper.getColor(getResources(), colorRes)), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		styled.setSpan(new TypefaceSpan(REGULAR_FONT_FAMILY), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 	}
 
 	/** Whether a value cell's text is a worded hint ({@link #hintValue}) rather than a value. */
@@ -721,31 +746,37 @@ public class BatteryDetailsFragment extends Fragment {
 		return text instanceof Spanned spanned && spanned.getSpans(0, spanned.length(), HintMarker.class).length > 0;
 	}
 
+	/** Whether a value cell's text is the "—" dash of {@link #putUnavailableRow}: an answer, but not a number. */
+	private boolean isUnavailable(CharSequence text) {
+		return getString(R.string.battery_value_pending).contentEquals(text);
+	}
+
 	/**
 	 * Lets a value that has just arrived while the table is open settle in (#417): it starts in the accent teal and fades into the colour the row has just
-	 * set, over {@link #ARRIVAL_FADE_MS}. Skipped when animations are turned off, like the scroll hint. The fade rides on the cell's tag, so the next
-	 * rebind can stop it before setting its own colour.
+	 * set, over {@link #ARRIVAL_FADE_MS}. Skipped when animations are turned off. The fade rides on the cell's tag with the colour it lands on, so a rebind
+	 * can leave it to land or stop it; see {@link #setValueColor}.
 	 *
 	 * @param textView the value cell, its text and colour already set
 	 */
-	private void fadeIn(TextView textView) {
+	private void playArrivalFade(TextView textView) {
 		if (animationsOff(textView.getContext())) {
 			return;
 		}
-		final ValueAnimator fade = ValueAnimator.ofArgb(GeneralHelper.getColor(getResources(), R.color.accent_teal), textView.getCurrentTextColor());
-		fade.setDuration(ARRIVAL_FADE_MS);
-		fade.addUpdateListener(animation -> textView.setTextColor((int) animation.getAnimatedValue()));
-		fade.addListener(new AnimatorListenerAdapter() {
+		final int toColor = textView.getCurrentTextColor();
+		final ValueAnimator animator = ValueAnimator.ofArgb(GeneralHelper.getColor(getResources(), R.color.accent_teal), toColor);
+		animator.setDuration(ARRIVAL_FADE_MS);
+		animator.addUpdateListener(animation -> textView.setTextColor((int) animation.getAnimatedValue()));
+		animator.addListener(new AnimatorListenerAdapter() {
 			@Override
 			public void onAnimationEnd(Animator animation) {
 				textView.setTag(R.id.details_value_arrival_fade, null);
 			}
 		});
-		textView.setTag(R.id.details_value_arrival_fade, fade);
-		fade.start();
+		textView.setTag(R.id.details_value_arrival_fade, new ArrivalFade(animator, toColor));
+		animator.start();
 	}
 
-	/** Whether the accessibility "remove animations" setting is on, which the scroll hint and the arrival fade both respect. */
+	/** Whether the accessibility "remove animations" setting is on. */
 	private static boolean animationsOff(Context context) {
 		return Settings.Global.getFloat(context.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
 	}
@@ -762,18 +793,14 @@ public class BatteryDetailsFragment extends Fragment {
 	 *
 	 * @return the styled value text for the Current row
 	 */
-	private CharSequence currentValueText(final View view, final BatteryRateTracker.BatteryRate rate) {
+	private CharSequence currentValueText(View view, BatteryRateTracker.BatteryRate rate) {
 		final String instant = BatteryRateTracker.formatCurrentValue(view.getContext(), rate.currentMilliAmps());
 		if (!rate.hasAvgCurrent()) {
 			return instant;
 		}
 		final String avgLine = BatteryRateTracker.formatAverageCurrentLine(view.getContext(), rate.avgCurrentMilliAmps());
 		final SpannableString styled = new SpannableString(instant + "\n" + avgLine);
-		final int avgStart = instant.length() + 1;
-		styled.setSpan(new RelativeSizeSpan(AVG_LINE_SIZE_RATIO), avgStart, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-		styled.setSpan(new ForegroundColorSpan(GeneralHelper.getColor(getResources(), R.color.battery_details_label_color)),
-				avgStart, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-		styled.setSpan(new TypefaceSpan(REGULAR_FONT_FAMILY), avgStart, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		quietFrom(styled, instant.length() + 1, AVG_LINE_SIZE_RATIO, R.color.battery_details_label_color);
 		return styled;
 	}
 
@@ -832,5 +859,9 @@ public class BatteryDetailsFragment extends Fragment {
 
 	/** Marks a value cell's text as a worded hint (#216), which draws nothing; see {@link #isHint}. */
 	private static final class HintMarker {
+	}
+
+	/** A running arrival fade (#417) and the colour it lands on, kept on the value cell's tag; see {@link #setValueColor}. */
+	private record ArrivalFade(Animator animator, int toColor) {
 	}
 }

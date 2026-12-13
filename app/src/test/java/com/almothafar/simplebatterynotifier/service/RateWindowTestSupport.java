@@ -22,14 +22,9 @@ public final class RateWindowTestSupport {
 	 */
 	public static void fill(Context context, boolean charging, int fromLevel, int toLevel) {
 		final long now = System.currentTimeMillis();
-		final List<BatteryRateTracker.Sample> samples = List.of(
+		write(context, charging, List.of(
 				new BatteryRateTracker.Sample(now - 420_000, fromLevel, BatteryRateTracker.PROPERTY_UNSUPPORTED),
-				new BatteryRateTracker.Sample(now - 60_000, toLevel, BatteryRateTracker.PROPERTY_UNSUPPORTED));
-		TransientState.prefs(context)
-		              .edit()
-		              .putString("_battery_rate_samples", BatteryRateTracker.serializeSamples(samples))
-		              .putInt("_battery_rate_charging", charging ? 1 : 0)
-		              .commit();
+				new BatteryRateTracker.Sample(now - 60_000, toLevel, BatteryRateTracker.PROPERTY_UNSUPPORTED)));
 	}
 
 	/**
@@ -38,14 +33,22 @@ public final class RateWindowTestSupport {
 	 */
 	public static void fillWithCurrent(Context context, int level, int currentMicroAmps) {
 		final long now = System.currentTimeMillis();
-		final List<BatteryRateTracker.Sample> samples = List.of(
+		write(context, false, List.of(
 				new BatteryRateTracker.Sample(now - 300_000, level, currentMicroAmps),
 				new BatteryRateTracker.Sample(now - 180_000, level, currentMicroAmps),
-				new BatteryRateTracker.Sample(now - 60_000, level, currentMicroAmps));
+				new BatteryRateTracker.Sample(now - 60_000, level, currentMicroAmps)));
+	}
+
+	/** Empty the rate window, on battery, so the next reading starts it again and no rate is in. A test that uses this checks the rate is gone first. */
+	public static void clear(Context context) {
+		write(context, false, List.of());
+	}
+
+	private static void write(Context context, boolean charging, List<BatteryRateTracker.Sample> samples) {
 		TransientState.prefs(context)
 		              .edit()
 		              .putString("_battery_rate_samples", BatteryRateTracker.serializeSamples(samples))
-		              .putInt("_battery_rate_charging", 0)
+		              .putInt("_battery_rate_charging", charging ? 1 : 0)
 		              .commit();
 	}
 }
