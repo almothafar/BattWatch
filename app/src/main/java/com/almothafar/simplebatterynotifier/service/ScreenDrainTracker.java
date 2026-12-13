@@ -13,7 +13,6 @@ import java.util.List;
 import static com.almothafar.simplebatterynotifier.service.BatteryRateTracker.MIN_CURRENT_SAMPLES;
 import static com.almothafar.simplebatterynotifier.service.BatteryRateTracker.MIN_SAMPLE_SPACING_MS;
 import static com.almothafar.simplebatterynotifier.service.BatteryRateTracker.PROPERTY_UNSUPPORTED;
-import static com.almothafar.simplebatterynotifier.util.BidiText.isolate;
 import static com.almothafar.simplebatterynotifier.util.BidiText.isolateInOwnDirection;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
@@ -35,9 +34,11 @@ import static java.util.Objects.nonNull;
  * <p>
  * <b>Only what monitoring watched.</b> Only the monitoring service's own receivers observe — {@link #onBatteryChanged} and {@link #onScreenChanged} — so a
  * figure never rests on time when nothing was listening for toggles; the details table only reads. What is shown is the closed tallies, and the open
- * stretch counts once the next observation closes it. When monitoring starts again after a gap, {@link #onMonitoringStarted} drops the stretch that was
- * open, which by then is the gap plus at most the last stretch between observations. A charge can go unseen the same way, so a level that has risen
- * since the anchor starts a new session. Plugging in ends the session; the next unplug starts a fresh one.
+ * stretch counts once the next observation closes it. The one exception is the time left of a warm-up: while monitoring runs, it has seen every toggle
+ * since the anchor, so the open stretch counts toward that time and the waiting row counts down as someone watches it (#395). When monitoring starts
+ * again after a gap, {@link #onMonitoringStarted} drops the stretch that was open, which by then is the gap plus at most the last stretch between
+ * observations. A charge can go unseen the same way, so a level that has risen since the anchor starts a new session. Plugging in ends the session; the
+ * next unplug starts a fresh one.
  * <p>
  * <b>Which figure comes from where.</b> The %/h is the level drop over the time spent in that state, not current &divide; capacity: screen-off sampling is
  * sparse by nature, so the long horizon is what makes it trustworthy, and the level is the reading that survives where the charge counter doesn't (#69 /
@@ -159,9 +160,9 @@ public final class ScreenDrainTracker {
 	}
 
 	/**
-	 * Formats how long a state still short of its warm-up needs before it shows its drain, for the details table (#395): {@code "Ready in ~12m"}. It is
+	 * Formats how long a state still short of its warm-up needs before it shows its drain, for the details table (#395): {@code "ready in ~12m"}. It is
 	 * time spent in that state, not on the clock, so the table names the state on a line of its own under it. Rounded up to whole minutes, so it never
-	 * reads ~0m, and isolated so the Latin duration keeps its order inside right-to-left copy.
+	 * reads ~0m, and kept whole as the figures are, so the hint never wraps inside the duration.
 	 *
 	 * @param context Application context
 	 * @param drain   one state's drain
@@ -173,7 +174,7 @@ public final class ScreenDrainTracker {
 			return null;
 		}
 		final int minutes = (int) ((drain.warmUpLeftMillis() + MINUTE_MS - 1) / MINUTE_MS);
-		return context.getString(R.string.screen_drain_ready_in, isolate(BatteryRateTracker.formatDuration(context, minutes)));
+		return context.getString(R.string.screen_drain_ready_in, whole(BatteryRateTracker.formatDuration(context, minutes)));
 	}
 
 	/**
@@ -227,18 +228,21 @@ public final class ScreenDrainTracker {
 	}
 
 	/**
-	 * Reads the split from the closed tallies, without observing anything.
+	 * Reads the split from the closed tallies, without observing anything. While monitoring runs, the open stretch counts toward its state's warm-up too.
 	 *
 	 * @param prefs     the transient preferences
 	 * @param batteryDO the current reading
+	 * @param now       current time in millis
 	 *
 	 * @return the split, or {@link ScreenSplit#NONE} while plugged in or when the reading has no usable level
 	 */
-	static ScreenSplit read(SharedPreferences prefs, BatteryDO batteryDO) {
+	static ScreenSplit read(SharedPreferences prefs, BatteryDO batteryDO, long now) {
 		if (!BatteryRateTracker.hasUsableLevel(batteryDO) || !appliesTo(batteryDO)) {
 			return ScreenSplit.NONE;
 		}
-		return summarize(loadSession(prefs));
+		final Session session = loadSession(prefs);
+		// Only a running service has watched the open stretch; with it stopped, the stretch may hide time nothing saw, as onMonitoringStarted explains.
+		return summarize(session, PowerConnectionService.isRunning() ? session.openMillisAt(now) : 0);
 	}
 
 	/**
@@ -262,20 +266,23 @@ public final class ScreenDrainTracker {
 	}
 
 	/**
-	 * The split the session's closed tallies amount to. Pure so the gates are testable.
+	 * The split the session's closed tallies amount to, with the watched part of the open stretch counted toward its state's warm-up. Pure so the gates are
+	 * testable.
 	 *
-	 * @param session the session
+	 * @param session           the session
+	 * @param watchedOpenMillis how much of the open stretch monitoring has watched: none when it isn't running
 	 *
 	 * @return the split, or {@link ScreenSplit#NONE} when no session is open
 	 */
-	static ScreenSplit summarize(Session session) {
+	static ScreenSplit summarize(Session session, long watchedOpenMillis) {
 		if (!session.active()) {
 			return ScreenSplit.NONE;
 		}
+		final boolean openOn = session.anchor().screen() == ScreenState.ON;
 		return new ScreenSplit(
-				session.onTally().toDrain(ScreenState.ON.warmUpMillis),
-				session.offTally().toDrain(ScreenState.OFF.warmUpMillis),
-				session.onTally().plus(session.offTally()).toDrain(OVERALL_WARM_UP_MS));
+				session.onTally().toDrain(ScreenState.ON.warmUpMillis, openOn ? watchedOpenMillis : 0),
+				session.offTally().toDrain(ScreenState.OFF.warmUpMillis, openOn ? 0 : watchedOpenMillis),
+				session.onTally().plus(session.offTally()).toDrain(OVERALL_WARM_UP_MS, watchedOpenMillis));
 	}
 
 	static Session loadSession(SharedPreferences prefs) {
@@ -442,10 +449,14 @@ public final class ScreenDrainTracker {
 		/**
 		 * What the tally shows once past the state's warm-up, and until then how much of the warm-up is left (#395). The window's display floor hides
 		 * deep-sleep noise and misreads (#152).
+		 *
+		 * @param warmUpMillis      the state's warm-up
+		 * @param watchedOpenMillis time in this state that the open stretch adds to the wait, though not to the figures, which wait for it to close
 		 */
-		ScreenDrain toDrain(long warmUpMillis) {
+		ScreenDrain toDrain(long warmUpMillis, long watchedOpenMillis) {
 			if (millis < warmUpMillis) {
-				return ScreenDrain.warmingUp(warmUpMillis - millis);
+				// A stretch watched past the warm-up but not yet closed still leaves the next observation to wait for, so the row keeps reading ~1m.
+				return ScreenDrain.warmingUp(Math.max(warmUpMillis - millis - watchedOpenMillis, 1));
 			}
 			final double hours = millis / 3_600_000.0;
 			final int tenths = (int) Math.round(levelDrop * 10 / hours);
@@ -493,6 +504,11 @@ public final class ScreenDrainTracker {
 			return screen == ScreenState.ON ? new Session(anchor, lastReadingMillis, tally, offTally) : new Session(anchor, lastReadingMillis, onTally, tally);
 		}
 
+		/** How long the open stretch has run by {@code now}: none while no session is open, or when the clock reads earlier than the anchor. */
+		long openMillisAt(long now) {
+			return active() ? Math.max(now - anchor.millis(), 0) : 0;
+		}
+
 		/** Closes the open stretch, up to the moment, into the tally of the state it was spent in; the anchor is left for the caller to move. */
 		Session closedAt(Moment moment) {
 			return withTally(anchor.screen(), tally(anchor.screen()).plusStretch(moment.millis() - anchor.millis(), anchor.level() - moment.level()));
@@ -507,7 +523,8 @@ public final class ScreenDrainTracker {
 	 * @param avgCurrentMilliAmps  the average current in mA, negative (valid only when {@code hasCurrent})
 	 * @param hasRate              whether a %/h is available
 	 * @param tenthsPercentPerHour the drain in tenths of a %/h, so 15 is 1.5 %/h (valid only when {@code hasRate})
-	 * @param warmUpLeftMillis     how much more time in this state the warm-up needs; 0 once past it, and when no session is open
+	 * @param warmUpLeftMillis     how much more time in this state the warm-up needs; 0 once past it, and when no session is open. The overall drain
+	 *                             carries one too, which nothing reads
 	 */
 	public record ScreenDrain(boolean hasCurrent,
 	                          int avgCurrentMilliAmps,

@@ -62,11 +62,18 @@ public class ScreenDrainTrackerTest {
 	/** A battery broadcast the monitoring service receives, and the split as it reads straight after. */
 	private ScreenDrainTracker.ScreenSplit observe(long at, BatteryDO batteryDO, ScreenState screen) {
 		ScreenDrainTracker.batteryChangedAt(prefs, at, batteryDO, screen);
-		return read(batteryDO);
+		return ScreenDrainTracker.read(prefs, batteryDO, at);
 	}
 
+	/** The split as the table reads it. No monitoring service runs here, so the open stretch counts for nothing and the time passed in moves nothing. */
 	private ScreenDrainTracker.ScreenSplit read(BatteryDO batteryDO) {
-		return ScreenDrainTracker.read(prefs, batteryDO);
+		return ScreenDrainTracker.read(prefs, batteryDO, T0);
+	}
+
+	/** The split with {@code watchedUntil - anchor} of the open stretch watched, as a running monitoring service would read it. */
+	private ScreenDrainTracker.ScreenSplit readWatched(long watchedUntil) {
+		final ScreenDrainTracker.Session session = ScreenDrainTracker.loadSession(prefs);
+		return ScreenDrainTracker.summarize(session, session.openMillisAt(watchedUntil));
 	}
 
 	@Test
@@ -318,6 +325,34 @@ public class ScreenDrainTrackerTest {
 	}
 
 	@Test
+	public void whileMonitoringWatches_theOpenStretchCountsDownItsOwnState_butNotTheFigures() {
+		observe(T0, unplugged(80), ON);
+		observe(T0 + 5 * MINUTE, unplugged(79), ON);
+		final ScreenDrainTracker.ScreenSplit split = readWatched(T0 + 8 * MINUTE);
+
+		assertEquals("five closed and three watched of the fifteen screen-on minutes", 7 * MINUTE, split.on().warmUpLeftMillis());
+		assertEquals("the open stretch is screen-on time, so the screen-off hour is untouched", 60 * MINUTE, split.off().warmUpLeftMillis());
+		assertFalse("the figures still wait for the stretch to close", split.on().hasRate() || split.on().hasCurrent());
+	}
+
+	@Test
+	public void aStretchWatchedPastTheWarmUp_waitsAMinuteForItsFigure() {
+		// Twenty minutes on with no broadcast to close the stretch: the time is in, but the level drop that gives the figure comes with the next one.
+		observe(T0, unplugged(80), ON);
+		final ScreenDrainTracker.ScreenSplit split = readWatched(T0 + 20 * MINUTE);
+
+		assertFalse(split.on().hasRate());
+		assertEquals("ready in ~1m", ScreenDrainTracker.formatReadyIn(context, split.on()));
+	}
+
+	@Test
+	public void aClockReadingBeforeTheAnchor_watchesNothing() {
+		observe(T0, unplugged(80), ON);
+
+		assertEquals(15 * MINUTE, readWatched(T0 - 10 * MINUTE).on().warmUpLeftMillis());
+	}
+
+	@Test
 	public void withNoSessionOpen_noWarmUpIsReported() {
 		final ScreenDrainTracker.ScreenSplit split = read(unplugged(80));
 
@@ -327,23 +362,24 @@ public class ScreenDrainTrackerTest {
 
 	@Test
 	public void theReadyIn_roundsUp_soItNeverReadsZeroMinutes() {
-		assertEquals("Ready in ~11m", ScreenDrainTracker.formatReadyIn(context, ScreenDrainTracker.ScreenDrain.warmingUp(10 * MINUTE + 1)));
-		assertEquals("Ready in ~1m", ScreenDrainTracker.formatReadyIn(context, ScreenDrainTracker.ScreenDrain.warmingUp(1)));
-		assertEquals("Ready in ~1h 0m", ScreenDrainTracker.formatReadyIn(context, ScreenDrainTracker.ScreenDrain.warmingUp(60 * MINUTE)));
+		assertEquals("ready in ~11m", ScreenDrainTracker.formatReadyIn(context, ScreenDrainTracker.ScreenDrain.warmingUp(10 * MINUTE + 1)));
+		assertEquals("ready in ~1m", ScreenDrainTracker.formatReadyIn(context, ScreenDrainTracker.ScreenDrain.warmingUp(1)));
+		assertEquals("no break inside the duration", "ready in ~1h\u00A00m",
+				ScreenDrainTracker.formatReadyIn(context, ScreenDrainTracker.ScreenDrain.warmingUp(60 * MINUTE)));
 		assertNull("with no warm-up left there is nothing to wait for", ScreenDrainTracker.formatReadyIn(context, ScreenDrainTracker.ScreenDrain.NONE));
 	}
 
 	@Test
 	@Config(qualifiers = "ar-rJO")
-	public void theReadyIn_keepsWesternDigits_onAnArabicPhone() {
+	public void theReadyIn_keepsWesternDigits_andReadsTildeFirst_onAnArabicPhone() {
 		// Premise: this locale really does pick Eastern Arabic digits for a plain %d (#96, #273).
 		assertEquals("٤٠", String.format(Locale.getDefault(), "%d", 40));
 
 		final String readyIn = ScreenDrainTracker.formatReadyIn(context, ScreenDrainTracker.ScreenDrain.warmingUp(12 * MINUTE));
-		assertTrue(readyIn, readyIn.contains("جاهز"));
-		// Read as laid out: without the isolation the tilde, a neutral beside Arabic, moves to the far side and the row reads "12m~" (#275).
+		assertEquals("جاهز بعد ~12\u00A0د", BidiVisualOrder.stripControls(readyIn));
+		// Drawn left to right, the sentence ends at the left: the duration reads ~12 د from the right, as the details table's other durations do (#420).
 		final String seen = BidiVisualOrder.inRtlParagraph(readyIn);
-		assertTrue(seen, seen.contains("~12m"));
+		assertTrue(seen, seen.startsWith("د\u00A012~ "));
 	}
 
 	@Test

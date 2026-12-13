@@ -3,28 +3,36 @@ package com.almothafar.simplebatterynotifier.ui.fragment;
 import android.content.Context;
 import android.content.Intent;
 import android.os.BatteryManager;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.almothafar.simplebatterynotifier.R;
+import com.almothafar.simplebatterynotifier.service.PowerConnectionService;
 import com.almothafar.simplebatterynotifier.service.RateWindowTestSupport;
 import com.almothafar.simplebatterynotifier.service.ScreenDrainTestSupport;
 import com.almothafar.simplebatterynotifier.service.SystemService;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
+import org.robolectric.android.controller.ServiceController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
 
+import static java.util.Objects.nonNull;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.robolectric.Shadows.shadowOf;
@@ -45,10 +53,20 @@ public class BatteryDetailsScreenDrainRowsTest {
 	private static final long MINUTE = 60_000L;
 
 	private Context context;
+	private ServiceController<PowerConnectionService> service;
 
 	@Before
 	public void setUp() {
 		context = ApplicationProvider.getApplicationContext();
+		// Robolectric keeps an app's statics between tests, so a service another test left alive would read as monitoring watching here.
+		assertFalse("premise: no monitoring service survives from an earlier test", PowerConnectionService.isRunning());
+	}
+
+	@After
+	public void tearDown() {
+		if (nonNull(service)) {
+			service.destroy();
+		}
 	}
 
 	@Test
@@ -66,7 +84,7 @@ public class BatteryDetailsScreenDrainRowsTest {
 	}
 
 	@Test
-	public void aStateThatHasRunLongEnough_showsItsDrain_whileTheOtherStillCalculates() {
+	public void aStateThatHasRunLongEnough_showsItsDrain_whileTheOtherSaysWhenItWillBeReady() {
 		// Monitoring saw the screen go off two hours ago at 80%, and come back on a minute ago at 78%.
 		final long now = System.currentTimeMillis();
 		publishBattery(80, false);
@@ -159,8 +177,53 @@ public class BatteryDetailsScreenDrainRowsTest {
 		setScreenOn(true);
 		final TableLayout table = showDetails();
 
-		assertEquals("none of the unwatched time counts, so the whole hour is still to come", readyIn("~1h 0m", R.string.screen_off_drain_counts),
+		assertEquals("none of the unwatched time counts, so the whole hour is still to come", readyIn("~1h\u00A00m", R.string.screen_off_drain_counts),
 				valueOf(table, R.string.screen_off_drain).getText().toString());
+	}
+
+	@Test
+	public void whileMonitoringRuns_theScreenOnRowCountsDown() {
+		// The screen came on five minutes ago, and monitoring has watched it since with no broadcast to close the stretch: those minutes already count.
+		publishBattery(80, false);
+		setScreenOn(true);
+		service = Robolectric.buildService(PowerConnectionService.class).create();
+		ScreenDrainTestSupport.recordAt(context, System.currentTimeMillis() - 5 * MINUTE, SystemService.getBatteryInfo(context), true);
+		final TableLayout table = showDetails();
+
+		assertEquals("five of the fifteen screen-on minutes are in", readyIn("~10m", R.string.screen_on_drain_counts),
+				valueOf(table, R.string.screen_on_drain).getText().toString());
+	}
+
+	@Test
+	public void aStatePartWayThroughItsWarmUp_saysWhatIsLeft() {
+		// Monitoring saw a quarter of an hour with the screen off, then the screen come on a minute ago.
+		final long now = System.currentTimeMillis();
+		publishBattery(80, false);
+		ScreenDrainTestSupport.recordAt(context, now - 16 * MINUTE, SystemService.getBatteryInfo(context), false);
+		ScreenDrainTestSupport.recordAt(context, now - MINUTE, SystemService.getBatteryInfo(context), true);
+		setScreenOn(true);
+		final TableLayout table = showDetails();
+
+		assertEquals("45 of the hour's minutes are still to come", readyIn("~45m", R.string.screen_off_drain_counts),
+				valueOf(table, R.string.screen_off_drain).getText().toString());
+	}
+
+	@Test
+	public void tappingAWaitingRow_explainsTheWait() {
+		publishBattery(80, false);
+		ScreenDrainTestSupport.recordAt(context, System.currentTimeMillis() - MINUTE, SystemService.getBatteryInfo(context), true);
+		setScreenOn(true);
+		final TextView screenOn = valueOf(showDetails(), R.string.screen_on_drain);
+		assertEquals("premise: the row is waiting", readyIn("~15m", R.string.screen_on_drain_counts), screenOn.getText().toString());
+
+		screenOn.performClick();
+		shadowOf(Looper.getMainLooper()).idle();
+
+		final AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+		assertNotNull("the tap opens the info dialog", dialog);
+		final TextView message = dialog.findViewById(android.R.id.message);
+		assertNotNull(message);
+		assertEquals(context.getString(R.string.battery_screen_drain_pending_dialog_message), message.getText().toString());
 	}
 
 	@Test

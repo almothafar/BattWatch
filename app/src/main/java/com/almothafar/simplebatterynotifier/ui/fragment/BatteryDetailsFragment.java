@@ -565,10 +565,10 @@ public class BatteryDetailsFragment extends Fragment {
 	/**
 	 * Adds the "live" rows at the top of the table — rate, time estimate and signed current (#108, #124, #188), then the screen-on and screen-off drain while
 	 * on battery (#193). Unlike the rest, these are <b>always present</b>: rather than hiding when a value isn't ready (which made rows appear/disappear and
-	 * shift the table), a value that is still warming up shows a small "calculating" hint with a tappable info icon explaining why (#216). The labels follow
-	 * the charge direction — "Charge rate"/"Drain rate" and "Time to full"/"Time remaining" — while "Current" is constant; because the labels are stable
-	 * within a direction, steady-state refreshes update the values in place with no flicker (a label only changes on plug/unplug, when the whole context
-	 * changes anyway).
+	 * shift the table), a value that is still warming up shows a small "calculating" hint with a tappable info icon explaining why (#216), or, for the screen
+	 * rows, when it will be ready (#395). The labels follow the charge direction — "Charge rate"/"Drain rate" and "Time to full"/"Time remaining" — while
+	 * "Current" is constant; because the labels are stable within a direction, steady-state refreshes update the values in place with no flicker (a label
+	 * only changes on plug/unplug, when the whole context changes anyway).
 	 *
 	 * @param view The fragment view
 	 */
@@ -615,7 +615,7 @@ public class BatteryDetailsFragment extends Fragment {
 	/**
 	 * Adds the screen-on and screen-off drain rows (#193): the drain since the last unplug, split by screen state. On battery only, by the tracker's own
 	 * test, so a phone held at a charge cap shows no rows that can never fill; each state warms up on its own, so one row can show its drain while the other
-	 * still calculates.
+	 * still says when it will be ready.
 	 *
 	 * @param view The fragment view
 	 * @param rate The already-computed rate for this refresh, carrying the split
@@ -630,8 +630,8 @@ public class BatteryDetailsFragment extends Fragment {
 	/**
 	 * Adds one screen state's row (#193): its average current, %/h and the time the battery would last in that state (#354). Until that state has run long
 	 * enough since the last unplug, the row says when it will be ready, over a line naming the state that counts (#395): only time in that state moves it,
-	 * so the Screen off row stands still while anyone is looking. Where no such time is known, past the warm-up with no drop yet or before the first
-	 * observation, it keeps the "calculating" hint.
+	 * so while someone looks the Screen on row counts down and the Screen off row stands still. Where no such time is known, past the warm-up with no drop yet
+	 * or before the first observation, it keeps the "calculating" hint.
 	 *
 	 * @param view      The fragment view
 	 * @param labelRes  The row label, Screen on or Screen off
@@ -683,7 +683,7 @@ public class BatteryDetailsFragment extends Fragment {
 
 	/**
 	 * Places a row in a transient no-value state (#188/#216): a small dimmed worded hint ("calculating"
-	 * while a live value warms up, "tap to set" for unset config) plus a tappable info icon whose dialog
+	 * while a live value warms up, "ready in ~12m" for a screen row (#395), "tap to set" for unset config) plus a tappable info icon whose dialog
 	 * explains why. Keeps the row present so the table doesn't reflow, and reads differently from the
 	 * "—" dash of {@link #putUnavailableRow} so warming-up is never mistaken for not-available.
 	 *

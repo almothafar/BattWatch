@@ -74,7 +74,7 @@
     <string name="battery_screen_drain_pending_dialog_title">Still gathering time</string>
     <string name="battery_screen_drain_pending_dialog_message">These two rows split the drain since you last unplugged by whether the screen was on or off. Each fills in once the battery has spent long enough in that state for its level to drop: about a quarter of an hour with the screen on, and about an hour with it off. Plugging in starts them over.</string>
     <!-- #395: a Screen on / Screen off row still warming up says when it will be ready. %1$s is the formatted duration ("~12m"), see time_to_full_value_m. -->
-    <string name="screen_drain_ready_in">Ready in %1$s</string>
+    <string name="screen_drain_ready_in">ready in %1$s</string>
     <!-- #395: the line under it. Only time in that state counts, which is why the Screen off row stands still while someone looks at it. -->
     <string name="screen_on_drain_counts">counts with the screen on</string>
     <string name="screen_off_drain_counts">counts with the screen off</string>
