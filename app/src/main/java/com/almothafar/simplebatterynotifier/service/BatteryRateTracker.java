@@ -117,7 +117,7 @@ public final class BatteryRateTracker {
 		}
 
 		// The since-unplug screen-on / screen-off split (#193) rides along read-only: only the monitoring service's receivers feed it.
-		return rateFrom(updated, batteryDO, charging, now).withScreenSplit(ScreenDrainTracker.read(prefs, batteryDO));
+		return rateFrom(updated, batteryDO, charging, now).withScreenSplit(ScreenDrainTracker.read(prefs, batteryDO, now));
 	}
 
 	/**
@@ -138,7 +138,7 @@ public final class BatteryRateTracker {
 		// Rate window lives in the backup-excluded transient file (#167), not the default prefs.
 		final SharedPreferences prefs = TransientState.prefs(context);
 
-		return rateFrom(loadWindow(prefs, charging, now), batteryDO, charging, now).withScreenSplit(ScreenDrainTracker.read(prefs, batteryDO));
+		return rateFrom(loadWindow(prefs, charging, now), batteryDO, charging, now).withScreenSplit(ScreenDrainTracker.read(prefs, batteryDO, now));
 	}
 
 	/** {@link #computeRate} over a window, taking the capacity and the latest current from the snapshot. */

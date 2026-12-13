@@ -565,10 +565,10 @@ public class BatteryDetailsFragment extends Fragment {
 	/**
 	 * Adds the "live" rows at the top of the table — rate, time estimate and signed current (#108, #124, #188), then the screen-on and screen-off drain while
 	 * on battery (#193). Unlike the rest, these are <b>always present</b>: rather than hiding when a value isn't ready (which made rows appear/disappear and
-	 * shift the table), a value that is still warming up shows a small "calculating" hint with a tappable info icon explaining why (#216). The labels follow
-	 * the charge direction — "Charge rate"/"Drain rate" and "Time to full"/"Time remaining" — while "Current" is constant; because the labels are stable
-	 * within a direction, steady-state refreshes update the values in place with no flicker (a label only changes on plug/unplug, when the whole context
-	 * changes anyway).
+	 * shift the table), a value that is still warming up shows a small "calculating" hint with a tappable info icon explaining why (#216), or, for the screen
+	 * rows, when it will be ready (#395). The labels follow the charge direction — "Charge rate"/"Drain rate" and "Time to full"/"Time remaining" — while
+	 * "Current" is constant; because the labels are stable within a direction, steady-state refreshes update the values in place with no flicker (a label
+	 * only changes on plug/unplug, when the whole context changes anyway).
 	 *
 	 * @param view The fragment view
 	 */
@@ -615,35 +615,39 @@ public class BatteryDetailsFragment extends Fragment {
 	/**
 	 * Adds the screen-on and screen-off drain rows (#193): the drain since the last unplug, split by screen state. On battery only, by the tracker's own
 	 * test, so a phone held at a charge cap shows no rows that can never fill; each state warms up on its own, so one row can show its drain while the other
-	 * still calculates.
+	 * still says when it will be ready.
 	 *
 	 * @param view The fragment view
 	 * @param rate The already-computed rate for this refresh, carrying the split
 	 */
 	private void addScreenDrainRows(View view, BatteryRateTracker.BatteryRate rate) {
 		if (ScreenDrainTracker.appliesTo(batteryDO)) {
-			addScreenDrainRow(view, R.string.screen_on_drain, rate.screenSplit().on());
-			addScreenDrainRow(view, R.string.screen_off_drain, rate.screenSplit().off());
+			addScreenDrainRow(view, R.string.screen_on_drain, R.string.screen_on_drain_counts, rate.screenSplit().on());
+			addScreenDrainRow(view, R.string.screen_off_drain, R.string.screen_off_drain_counts, rate.screenSplit().off());
 		}
 	}
 
 	/**
-	 * Adds one screen state's row (#193): its average current, %/h and the time the battery would last in that state (#354), or the "calculating" hint until
-	 * that state has run long enough since the last unplug.
+	 * Adds one screen state's row (#193): its average current, %/h and the time the battery would last in that state (#354). Until that state has run long
+	 * enough since the last unplug, the row says when it will be ready, over a line naming the state that counts (#395): only time in that state moves it,
+	 * so while someone looks the Screen on row counts down and the Screen off row stands still. Where no such time is known, past the warm-up with no drop yet
+	 * or before the first observation, it keeps the "calculating" hint.
 	 *
-	 * @param view     The fragment view
-	 * @param labelRes The row label, screen-on or screen-off drain
-	 * @param drain    That state's drain from this refresh's rate
+	 * @param view      The fragment view
+	 * @param labelRes  The row label, Screen on or Screen off
+	 * @param countsRes The line naming the state that counts towards it
+	 * @param drain     That state's drain from this refresh's rate
 	 */
-	private void addScreenDrainRow(View view, int labelRes, ScreenDrainTracker.ScreenDrain drain) {
+	private void addScreenDrainRow(View view, int labelRes, int countsRes, ScreenDrainTracker.ScreenDrain drain) {
 		final String label = getString(labelRes);
 		final String value = ScreenDrainTracker.formatValue(view.getContext(), drain, batteryDO.getBatteryPercentageInt());
 		if (nonNull(value)) {
 			valuesMap.put(label, value);
-		} else {
-			putHintRow(label, R.string.battery_value_calculating,
-					R.string.battery_screen_drain_pending_dialog_title, R.string.battery_screen_drain_pending_dialog_message);
+			return;
 		}
+		final String readyIn = ScreenDrainTracker.formatReadyIn(view.getContext(), drain);
+		final String hint = nonNull(readyIn) ? readyIn + "\n" + getString(countsRes) : getString(R.string.battery_value_calculating);
+		putHintRow(label, hint, R.string.battery_screen_drain_pending_dialog_title, R.string.battery_screen_drain_pending_dialog_message);
 	}
 
 	/**
@@ -679,7 +683,7 @@ public class BatteryDetailsFragment extends Fragment {
 
 	/**
 	 * Places a row in a transient no-value state (#188/#216): a small dimmed worded hint ("calculating"
-	 * while a live value warms up, "tap to set" for unset config) plus a tappable info icon whose dialog
+	 * while a live value warms up, "ready in ~12m" for a screen row (#395), "tap to set" for unset config) plus a tappable info icon whose dialog
 	 * explains why. Keeps the row present so the table doesn't reflow, and reads differently from the
 	 * "—" dash of {@link #putUnavailableRow} so warming-up is never mistaken for not-available.
 	 *
@@ -689,7 +693,12 @@ public class BatteryDetailsFragment extends Fragment {
 	 * @param messageRes the info dialog's message resource
 	 */
 	private void putHintRow(String label, int hintRes, int titleRes, int messageRes) {
-		valuesMap.put(label, hintValue(getString(hintRes)));
+		putHintRow(label, getString(hintRes), titleRes, messageRes);
+	}
+
+	/** {@link #putHintRow(String, int, int, int)} with hint text built in code, such as a screen-drain row's time to ready (#395). */
+	private void putHintRow(String label, String hint, int titleRes, int messageRes) {
+		valuesMap.put(label, hintValue(hint));
 		infoByLabel.put(label, new int[]{titleRes, messageRes});
 	}
 
