@@ -13,6 +13,7 @@ import java.util.List;
 import static com.almothafar.simplebatterynotifier.service.BatteryRateTracker.MIN_CURRENT_SAMPLES;
 import static com.almothafar.simplebatterynotifier.service.BatteryRateTracker.MIN_SAMPLE_SPACING_MS;
 import static com.almothafar.simplebatterynotifier.service.BatteryRateTracker.PROPERTY_UNSUPPORTED;
+import static com.almothafar.simplebatterynotifier.util.BidiText.isolateInOwnDirection;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 
@@ -130,7 +131,7 @@ public final class ScreenDrainTracker {
 	 * 0.3 and 2 %/h, where whole numbers would read 0 or 1, and the hours-long horizon is what earns the extra digit.
 	 * <p>
 	 * All three seldom fit one line of a phone's details table, so nothing inside a figure can break: the value wraps between figures, never between "~7h"
-	 * and "48m".
+	 * and "48m". In Arabic the duration is right to left and the other two are not, so each figure is isolated as well, or the row would draw "~8 د 10 س".
 	 *
 	 * @param context Application context
 	 * @param drain   one state's drain
@@ -141,13 +142,13 @@ public final class ScreenDrainTracker {
 	public static String formatValue(Context context, ScreenDrain drain, int level) {
 		final List<String> figures = new ArrayList<>(3);
 		if (drain.hasCurrent()) {
-			figures.add(unbroken(BatteryRateTracker.formatCurrentValue(context, drain.avgCurrentMilliAmps())));
+			figures.add(whole(BatteryRateTracker.formatCurrentValue(context, drain.avgCurrentMilliAmps())));
 		}
 		if (drain.hasRate()) {
-			figures.add(unbroken(formatTenthsRate(context, drain.tenthsPercentPerHour())));
+			figures.add(whole(formatTenthsRate(context, drain.tenthsPercentPerHour())));
 			final int minutes = BatteryRateTracker.estimateMinutesToEmptyFromTenths(level, drain.tenthsPercentPerHour());
 			if (minutes > 0) {
-				figures.add(unbroken(BatteryRateTracker.formatDuration(context, minutes)));
+				figures.add(whole(BatteryRateTracker.formatDuration(context, minutes)));
 			}
 		}
 		return figures.isEmpty() ? null : String.join(OngoingStatusContent.DETAIL_SEPARATOR, figures);
@@ -312,9 +313,12 @@ public final class ScreenDrainTracker {
 		return session.withTally(moment.screen(), session.tally(moment.screen()).plusCurrent(currentMicroAmps)).readingAt(moment.millis());
 	}
 
-	/** The figure with nowhere for a line to break inside it: its spaces become no-break spaces, and a word joiner holds the "h" of "%/h" to its slash. */
-	private static String unbroken(String figure) {
-		return figure.replace(' ', '\u00A0').replace("/", "/\u2060");
+	/**
+	 * The figure kept whole: its spaces become no-break spaces and a word joiner holds the "h" of "%/h" to its slash, so no line breaks inside it, and it is
+	 * isolated in its own direction, so right-to-left text can't pull its parts apart (#420).
+	 */
+	private static String whole(String figure) {
+		return isolateInOwnDirection(figure.replace(' ', '\u00A0').replace("/", "/\u2060"));
 	}
 
 	private static String formatTenthsRate(Context context, int tenths) {

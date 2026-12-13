@@ -5,6 +5,7 @@ import android.os.BatteryManager;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.almothafar.simplebatterynotifier.BidiVisualOrder;
 import com.almothafar.simplebatterynotifier.model.BatteryDO;
 import com.almothafar.simplebatterynotifier.service.BatteryRateTracker.BatteryRate;
 import com.almothafar.simplebatterynotifier.service.BatteryRateTracker.Sample;
@@ -22,6 +23,7 @@ import org.robolectric.annotation.Config;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -538,11 +540,20 @@ public class BatteryRateTrackerTest {
 		}
 
 		@Test
-		@Config(qualifiers = "ar")
-		public void keepsWesternDigitsUnderArabicLocale() {
-			// values-ar keeps the "~%1$sh %2$sm" shape and String.valueOf keeps the digits 0-9 (#96), so the
-			// Arabic render is identical — a regression to %d here would surface Arabic-Indic digits.
-			assertEquals("~1h 20m", BatteryRateTracker.formatDuration(context, 80));
+		@Config(qualifiers = "ar-rJO")
+		public void anArabicPhone_getsArabicUnits_withWesternDigits() {
+			// Premise: this locale really does pick Eastern Arabic digits for a plain %d (#96, #273).
+			assertEquals("٤٠", String.format(Locale.getDefault(), "%d", 40));
+
+			assertEquals("~1\u00A0س 20\u00A0د", BatteryRateTracker.formatDuration(context, 80));
+			assertEquals("~45\u00A0د", BatteryRateTracker.formatDuration(context, 45));
+		}
+
+		@Test
+		@Config(qualifiers = "ar-rJO")
+		public void anArabicDuration_readsFromTheRight_tildeFirst() {
+			// Drawn left to right as "د 20 س 1~", which a reader takes from the right as ~1 س 20 د: the tilde leads, and each number keeps its unit (#420).
+			assertEquals("د\u00A020 س\u00A01~", BidiVisualOrder.inRtlParagraph(BatteryRateTracker.formatDuration(context, 80)));
 		}
 	}
 

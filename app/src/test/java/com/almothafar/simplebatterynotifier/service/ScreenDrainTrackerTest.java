@@ -6,6 +6,7 @@ import android.os.BatteryManager;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.almothafar.simplebatterynotifier.BidiVisualOrder;
 import com.almothafar.simplebatterynotifier.model.BatteryDO;
 import com.almothafar.simplebatterynotifier.service.ScreenDrainTracker.ScreenState;
 
@@ -299,11 +300,15 @@ public class ScreenDrainTrackerTest {
 
 	@Test
 	@Config(qualifiers = "ar-rJO")
-	public void theValue_keepsWesternDigits_onAnArabicPhone() {
+	public void theValue_keepsWesternDigits_andReadsFigureByFigure_onAnArabicPhone() {
 		// Premise: this locale really does pick Eastern Arabic digits for a plain %d, so a locale-following format would fail here (#96, #273).
 		assertEquals("٤٠", String.format(Locale.getDefault(), "%d", 40));
 
 		final String value = ScreenDrainTracker.formatValue(context, new ScreenDrainTracker.ScreenDrain(true, -392, true, 104), 85);
-		assertTrue(value, value.contains("392") && value.contains("10.4") && value.contains("~8h") && value.contains("10m"));
+		final String seen = BidiVisualOrder.stripControls(value);
+		assertTrue(seen, seen.contains("392") && seen.contains("10.4") && seen.contains("~8\u00A0س\u00A010\u00A0د"));
+		// Drawn left to right as the reader takes it from the right: the current, the rate, then the duration, which reads ~8 س 10 د. Without each figure
+		// isolated, the 8 joins the Latin run before it and the row draws "~8 د 10 س", and "mA" lands at the far end from its 392 (#420).
+		assertEquals("د\u00A010\u00A0س\u00A08~ · 10.4%/\u2060h · −392\u00A0mA", BidiVisualOrder.inRtlParagraph(value));
 	}
 }

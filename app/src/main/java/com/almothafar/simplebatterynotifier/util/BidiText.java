@@ -27,6 +27,12 @@ import java.util.Locale;
  */
 public final class BidiText {
 
+	/** Starts a run that takes its direction from its own first letter (U+2068 FIRST STRONG ISOLATE). */
+	private static final String FIRST_STRONG_ISOLATE = "\u2068";
+
+	/** Ends that run (U+2069 POP DIRECTIONAL ISOLATE). */
+	private static final String POP_DIRECTIONAL_ISOLATE = "\u2069";
+
 	private BidiText() {
 		// Utility class - prevent instantiation
 	}
@@ -42,11 +48,31 @@ public final class BidiText {
 	 * @return the value, bidi-isolated under an RTL locale; returned unchanged under an LTR one
 	 */
 	public static String isolate(String value) {
-		if (TextUtilsCompat.getLayoutDirectionFromLocale(Locale.getDefault()) != View.LAYOUT_DIRECTION_RTL) {
+		if (!isRtlLocale()) {
 			return value;
 		}
 		// getInstance(true) rather than getInstance(): the no-argument form resolves the layout direction from the default locale all over again, which the
 		// line above has just done. This path runs several times per battery tick, and the boolean overload hands back a shared instance for a known context.
 		return BidiFormatter.getInstance(true).unicodeWrap(value);
+	}
+
+	/**
+	 * Isolate one figure of a line of several in whichever direction its own letters give it (#420). {@link #isolate} suits a Latin value in Arabic copy, but
+	 * it leaves a right-to-left value as it is in right-to-left copy, and in a line that mixes the two, such as a screen row's
+	 * {@code "−392 mA · 10.4%/h · ~8 س 10 د"}, the duration's first number joins the Latin run before it: the row draws as "~8 د 10 س", which reads as eight
+	 * minutes and ten hours. Isolated one by one, each figure stays whole and the figures follow the reader's order. A no-op in left-to-right locales, like
+	 * {@link #isolate}.
+	 *
+	 * @param value one figure, sign and unit included
+	 *
+	 * @return the figure, isolated in its own direction under an RTL locale; returned unchanged under an LTR one
+	 */
+	public static String isolateInOwnDirection(String value) {
+		return isRtlLocale() ? FIRST_STRONG_ISOLATE + value + POP_DIRECTIONAL_ISOLATE : value;
+	}
+
+	/** Whether text is laid out right to left in the default locale, which is what {@code TextView} resolves its own layout direction from. */
+	private static boolean isRtlLocale() {
+		return TextUtilsCompat.getLayoutDirectionFromLocale(Locale.getDefault()) == View.LAYOUT_DIRECTION_RTL;
 	}
 }
