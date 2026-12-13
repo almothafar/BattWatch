@@ -31,4 +31,21 @@ public final class RateWindowTestSupport {
 		              .putInt("_battery_rate_charging", charging ? 1 : 0)
 		              .commit();
 	}
+
+	/**
+	 * Fill the rate window with three readings two minutes apart, on battery, all at one level and one current: enough for the average current under the
+	 * Current row (#173), and no rate. The keys are the same as {@link #fill}'s, so a test that uses this checks the average line first.
+	 */
+	public static void fillWithCurrent(Context context, int level, int currentMicroAmps) {
+		final long now = System.currentTimeMillis();
+		final List<BatteryRateTracker.Sample> samples = List.of(
+				new BatteryRateTracker.Sample(now - 300_000, level, currentMicroAmps),
+				new BatteryRateTracker.Sample(now - 180_000, level, currentMicroAmps),
+				new BatteryRateTracker.Sample(now - 60_000, level, currentMicroAmps));
+		TransientState.prefs(context)
+		              .edit()
+		              .putString("_battery_rate_samples", BatteryRateTracker.serializeSamples(samples))
+		              .putInt("_battery_rate_charging", 0)
+		              .commit();
+	}
 }

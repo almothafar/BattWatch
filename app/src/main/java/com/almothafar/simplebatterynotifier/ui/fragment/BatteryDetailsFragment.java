@@ -3,14 +3,17 @@ package com.almothafar.simplebatterynotifier.ui.fragment;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
+import android.text.style.TypefaceSpan;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -56,10 +59,18 @@ public class BatteryDetailsFragment extends Fragment {
 	// #173: the avg line under the Current value renders at this fraction of the cell's text size.
 	private static final float AVG_LINE_SIZE_RATIO = 0.8f;
 
-	// #216: worded placeholder hints ("calculating", "tap to set") render at this fraction of the value
-	// size, in the label colour, so they read as transient state rather than data — the same quiet
-	// treatment as the avg-current line.
+	// #216: worded placeholder hints ("calculating", "tap to set") render at this fraction of the value size, in a colour of their own (#417), so they read
+	// as transient state rather than data. The label colour they used before is darker than the values in light mode, which made the rows without a
+	// number the ones that stood out.
 	private static final float HINT_SIZE_RATIO = 0.8f;
+
+	// #417: a ready value renders in the medium weight, so a reading leads over its label and over a row still waiting; labels, the avg line and worded
+	// hints stay regular. Family names rather than a numeric weight, which the platform only takes from API 28.
+	private static final String VALUE_FONT_FAMILY = "sans-serif-medium";
+	private static final String REGULAR_FONT_FAMILY = "sans-serif";
+
+	// #417: a value that arrives while the table is open starts in the accent teal and settles into its own colour over this long.
+	private static final long ARRIVAL_FADE_MS = 1000L;
 
 	// The value TextView is the third cell of every row (label, separator, value).
 	private static final int VALUE_CELL_INDEX = 2;
@@ -178,8 +189,12 @@ public class BatteryDetailsFragment extends Fragment {
 			@Override
 			public void bindValue(final TableRow row, final String label, final CharSequence value) {
 				final TextView valueView = (TextView) row.getChildAt(VALUE_CELL_INDEX);
+				final boolean arrived = isHint(valueView.getText()) && !isHint(value);
 				valueView.setText(value);
 				applyValueDecorations(valueView, isUnreliableRow(label), valueColorFor(label), infoFor(label));
+				if (arrived) {
+					fadeIn(valueView);
+				}
 			}
 		});
 	}
@@ -274,8 +289,7 @@ public class BatteryDetailsFragment extends Fragment {
 			return;
 		}
 		// Respect the accessibility "remove animations" setting.
-		final float animScale = Settings.Global.getFloat(root.getContext().getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
-		if (animScale == 0f) {
+		if (animationsOff(root.getContext())) {
 			return;
 		}
 		// Delay so the screen settles first, then the bob reads as intentional (not a load glitch).
@@ -413,6 +427,7 @@ public class BatteryDetailsFragment extends Fragment {
 	                                     final int[] info) {
 		final TextView textView = new TextView(view.getContext());
 		textView.setTextAppearance(R.style.DefaultTextStyle);
+		textView.setTypeface(Typeface.create(VALUE_FONT_FAMILY, Typeface.NORMAL));
 		textView.setText(text);
 		// Start-align + relative padding + locale text direction so numeric (Latin) values sit right after
 		// the colon like the Arabic text values do, instead of flying to the far edge in RTL (#96).
@@ -438,6 +453,10 @@ public class BatteryDetailsFragment extends Fragment {
 	 */
 	private void applyValueDecorations(final TextView textView, final boolean unreliable, final int valueColor,
 	                                   final int[] info) {
+		// A fade still running from an arrival (#417) would paint over the colour set here.
+		if (textView.getTag(R.id.details_value_arrival_fade) instanceof Animator fade) {
+			fade.cancel();
+		}
 		textView.setTextColor(valueColor != 0
 		                      ? valueColor
 		                      : GeneralHelper.getColor(getResources(), R.color.battery_details_value_color));
@@ -679,10 +698,9 @@ public class BatteryDetailsFragment extends Fragment {
 	}
 
 	/**
-	 * Styles a worded placeholder hint (#216) so it reads as transient state rather than data: rendered
-	 * at {@link #HINT_SIZE_RATIO} of the value size in the dimmer label colour — the same quiet treatment
-	 * as the avg-current second line (#173). Deliberately not italic: Arabic has no true italics, and the
-	 * synthetic slant looks off.
+	 * Styles a worded placeholder hint (#216) so it reads as transient state rather than data: rendered at {@link #HINT_SIZE_RATIO} of the value size, in
+	 * the regular weight and the hint colour (#417), quieter than a value in both themes. Deliberately not italic: Arabic has no true italics, and the
+	 * synthetic slant looks off. A {@link HintMarker} rides along, so a refresh can tell a row that was waiting from one that already had its number.
 	 *
 	 * @param text the hint text
 	 *
@@ -691,9 +709,45 @@ public class BatteryDetailsFragment extends Fragment {
 	private CharSequence hintValue(String text) {
 		final SpannableString styled = new SpannableString(text);
 		styled.setSpan(new RelativeSizeSpan(HINT_SIZE_RATIO), 0, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-		styled.setSpan(new ForegroundColorSpan(GeneralHelper.getColor(getResources(), R.color.battery_details_label_color)),
+		styled.setSpan(new ForegroundColorSpan(GeneralHelper.getColor(getResources(), R.color.battery_details_hint_color)),
 				0, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		styled.setSpan(new TypefaceSpan(REGULAR_FONT_FAMILY), 0, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		styled.setSpan(new HintMarker(), 0, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 		return styled;
+	}
+
+	/** Whether a value cell's text is a worded hint ({@link #hintValue}) rather than a value. */
+	private static boolean isHint(CharSequence text) {
+		return text instanceof Spanned spanned && spanned.getSpans(0, spanned.length(), HintMarker.class).length > 0;
+	}
+
+	/**
+	 * Lets a value that has just arrived while the table is open settle in (#417): it starts in the accent teal and fades into the colour the row has just
+	 * set, over {@link #ARRIVAL_FADE_MS}. Skipped when animations are turned off, like the scroll hint. The fade rides on the cell's tag, so the next
+	 * rebind can stop it before setting its own colour.
+	 *
+	 * @param textView the value cell, its text and colour already set
+	 */
+	private void fadeIn(TextView textView) {
+		if (animationsOff(textView.getContext())) {
+			return;
+		}
+		final ValueAnimator fade = ValueAnimator.ofArgb(GeneralHelper.getColor(getResources(), R.color.accent_teal), textView.getCurrentTextColor());
+		fade.setDuration(ARRIVAL_FADE_MS);
+		fade.addUpdateListener(animation -> textView.setTextColor((int) animation.getAnimatedValue()));
+		fade.addListener(new AnimatorListenerAdapter() {
+			@Override
+			public void onAnimationEnd(Animator animation) {
+				textView.setTag(R.id.details_value_arrival_fade, null);
+			}
+		});
+		textView.setTag(R.id.details_value_arrival_fade, fade);
+		fade.start();
+	}
+
+	/** Whether the accessibility "remove animations" setting is on, which the scroll hint and the arrival fade both respect. */
+	private static boolean animationsOff(Context context) {
+		return Settings.Global.getFloat(context.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
 	}
 
 	/**
@@ -719,6 +773,7 @@ public class BatteryDetailsFragment extends Fragment {
 		styled.setSpan(new RelativeSizeSpan(AVG_LINE_SIZE_RATIO), avgStart, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 		styled.setSpan(new ForegroundColorSpan(GeneralHelper.getColor(getResources(), R.color.battery_details_label_color)),
 				avgStart, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		styled.setSpan(new TypefaceSpan(REGULAR_FONT_FAMILY), avgStart, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 		return styled;
 	}
 
@@ -773,5 +828,9 @@ public class BatteryDetailsFragment extends Fragment {
 				.setMessage(messageRes)
 				.setPositiveButton(android.R.string.ok, null)
 				.show();
+	}
+
+	/** Marks a value cell's text as a worded hint (#216), which draws nothing; see {@link #isHint}. */
+	private static final class HintMarker {
 	}
 }
