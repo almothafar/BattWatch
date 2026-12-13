@@ -13,6 +13,7 @@ import java.util.List;
 import static com.almothafar.simplebatterynotifier.service.BatteryRateTracker.MIN_CURRENT_SAMPLES;
 import static com.almothafar.simplebatterynotifier.service.BatteryRateTracker.MIN_SAMPLE_SPACING_MS;
 import static com.almothafar.simplebatterynotifier.service.BatteryRateTracker.PROPERTY_UNSUPPORTED;
+import static com.almothafar.simplebatterynotifier.util.BidiText.isolate;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 
@@ -66,6 +67,9 @@ public final class ScreenDrainTracker {
 	// The overall drain waits an hour, as the screen-off drain does: by then one level tick moves it by 1 %/h at most. Until then the time remaining projects
 	// from the 10-minute drain rate.
 	static final long OVERALL_WARM_UP_MS = 60L * 60 * 1000;
+
+	// What is left of a warm-up is shown in whole minutes, rounded up, so a state a few seconds short never reads ~0m.
+	private static final long MINUTE_MS = 60L * 1000;
 
 	private ScreenDrainTracker() {
 		// Utility class - prevent instantiation
@@ -151,6 +155,24 @@ public final class ScreenDrainTracker {
 			}
 		}
 		return figures.isEmpty() ? null : String.join(OngoingStatusContent.DETAIL_SEPARATOR, figures);
+	}
+
+	/**
+	 * Formats how long a state still short of its warm-up needs before it shows its drain, for the details table (#395): {@code "Ready in ~12m"}. It is
+	 * time spent in that state, not on the clock, so the table names the state on a line of its own under it. Rounded up to whole minutes, so it never
+	 * reads ~0m, and isolated so the Latin duration keeps its order inside right-to-left copy.
+	 *
+	 * @param context Application context
+	 * @param drain   one state's drain
+	 *
+	 * @return the text, or null when no warm-up is left to report: the state is past it, or no session is open
+	 */
+	public static String formatReadyIn(Context context, ScreenDrain drain) {
+		if (drain.warmUpLeftMillis() <= 0) {
+			return null;
+		}
+		final int minutes = (int) ((drain.warmUpLeftMillis() + MINUTE_MS - 1) / MINUTE_MS);
+		return context.getString(R.string.screen_drain_ready_in, isolate(BatteryRateTracker.formatDuration(context, minutes)));
 	}
 
 	/**
@@ -413,10 +435,13 @@ public final class ScreenDrainTracker {
 					currentSamples + other.currentSamples);
 		}
 
-		/** What the tally shows once past the state's warm-up; the window's display floor hides deep-sleep noise and misreads (#152). */
+		/**
+		 * What the tally shows once past the state's warm-up, and until then how much of the warm-up is left (#395). The window's display floor hides
+		 * deep-sleep noise and misreads (#152).
+		 */
 		ScreenDrain toDrain(long warmUpMillis) {
 			if (millis < warmUpMillis) {
-				return ScreenDrain.NONE;
+				return ScreenDrain.warmingUp(warmUpMillis - millis);
 			}
 			final double hours = millis / 3_600_000.0;
 			final int tenths = (int) Math.round(levelDrop * 10 / hours);
@@ -471,15 +496,31 @@ public final class ScreenDrainTracker {
 	}
 
 	/**
-	 * One screen state's drain since the last unplug, each figure flagged by whether it is ready to show.
+	 * One screen state's drain since the last unplug, each figure flagged by whether it is ready to show, and how much of the state's warm-up is left
+	 * until it is past it (#395).
 	 *
 	 * @param hasCurrent           whether an average current is available
 	 * @param avgCurrentMilliAmps  the average current in mA, negative (valid only when {@code hasCurrent})
 	 * @param hasRate              whether a %/h is available
 	 * @param tenthsPercentPerHour the drain in tenths of a %/h, so 15 is 1.5 %/h (valid only when {@code hasRate})
+	 * @param warmUpLeftMillis     how much more time in this state the warm-up needs; 0 once past it, and when no session is open
 	 */
-	public record ScreenDrain(boolean hasCurrent, int avgCurrentMilliAmps, boolean hasRate, int tenthsPercentPerHour) {
+	public record ScreenDrain(boolean hasCurrent,
+	                          int avgCurrentMilliAmps,
+	                          boolean hasRate,
+	                          int tenthsPercentPerHour,
+	                          long warmUpLeftMillis) {
 		static final ScreenDrain NONE = new ScreenDrain(false, 0, false, 0);
+
+		/** A drain with no warm-up left to report, showing whichever figures are ready. */
+		ScreenDrain(boolean hasCurrent, int avgCurrentMilliAmps, boolean hasRate, int tenthsPercentPerHour) {
+			this(hasCurrent, avgCurrentMilliAmps, hasRate, tenthsPercentPerHour, 0);
+		}
+
+		/** A state still short of its warm-up by {@code leftMillis}, with no figure yet. */
+		static ScreenDrain warmingUp(long leftMillis) {
+			return new ScreenDrain(false, 0, false, 0, leftMillis);
+		}
 	}
 
 	/**

@@ -31,8 +31,9 @@ import static org.robolectric.Shadows.shadowOf;
 
 /**
  * The details table's screen-on and screen-off drain rows (#193), and the time remaining they bracket (#354). Like the other live rows (#188), they are
- * always there on battery: a state still gathering time shows the small "calculating" hint with an info icon instead of the row appearing later and pushing
- * the table down. On the charger there is no split to show, so neither row is there.
+ * always there on battery: a state still gathering time says when it will be ready (#395), or shows the small "calculating" hint where no such time is
+ * known, with an info icon either way, instead of the row appearing later and pushing the table down. On the charger there is no split to show, so
+ * neither row is there.
  * <p>
  * The table only reads the split; the monitoring service's receivers are what feed it. Robolectric leaves the wall clock real for app code, so the past
  * stretches a test needs are recorded through {@link ScreenDrainTestSupport} at times of its choosing.
@@ -77,7 +78,10 @@ public class BatteryDetailsScreenDrainRowsTest {
 
 		assertEquals("2% in 119 minutes off; 78% lasts 78 h", "1.0%/\u2060h · ~78h\u00A00m", valueOf(table, R.string.screen_off_drain).getText().toString());
 		assertNull("a ready row has no info icon", valueOf(table, R.string.screen_off_drain).getContentDescription());
-		assertEquals(context.getString(R.string.battery_value_calculating), valueOf(table, R.string.screen_on_drain).getText().toString());
+		assertEquals("no screen-on time is in yet, so all fifteen minutes are left", readyIn("~15m", R.string.screen_on_drain_counts),
+				valueOf(table, R.string.screen_on_drain).getText().toString());
+		assertEquals("a waiting row keeps the info icon", infoDescription(readyIn("~15m", R.string.screen_on_drain_counts)),
+				valueOf(table, R.string.screen_on_drain).getContentDescription());
 	}
 
 	@Test
@@ -155,6 +159,20 @@ public class BatteryDetailsScreenDrainRowsTest {
 		setScreenOn(true);
 		final TableLayout table = showDetails();
 
+		assertEquals("none of the unwatched time counts, so the whole hour is still to come", readyIn("~1h 0m", R.string.screen_off_drain_counts),
+				valueOf(table, R.string.screen_off_drain).getText().toString());
+	}
+
+	@Test
+	public void aStatePastItsWarmUpWithNoDropYet_keepsTheCalculatingHint() {
+		// Two hours with the screen off and the level never moved: the warm-up is over, but there is no drain to show and no time left to wait for.
+		final long now = System.currentTimeMillis();
+		publishBattery(80, false);
+		ScreenDrainTestSupport.recordAt(context, now - 120 * MINUTE, SystemService.getBatteryInfo(context), false);
+		ScreenDrainTestSupport.recordAt(context, now - MINUTE, SystemService.getBatteryInfo(context), true);
+		setScreenOn(true);
+		final TableLayout table = showDetails();
+
 		assertEquals(context.getString(R.string.battery_value_calculating), valueOf(table, R.string.screen_off_drain).getText().toString());
 	}
 
@@ -198,6 +216,11 @@ public class BatteryDetailsScreenDrainRowsTest {
 		battery.putExtra(BatteryManager.EXTRA_TEMPERATURE, 300);
 		battery.putExtra(BatteryManager.EXTRA_PRESENT, true);
 		context.sendStickyBroadcast(battery);
+	}
+
+	/** A waiting Screen on / Screen off row: when it will be ready, over the line naming the state that counts. */
+	private String readyIn(String duration, int countsRes) {
+		return context.getString(R.string.screen_drain_ready_in, duration) + "\n" + context.getString(countsRes);
 	}
 
 	/** What TalkBack reads for a value cell with the info icon: its own words, then that more is a tap away. */

@@ -6,6 +6,7 @@ import android.os.BatteryManager;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.almothafar.simplebatterynotifier.BidiVisualOrder;
 import com.almothafar.simplebatterynotifier.model.BatteryDO;
 import com.almothafar.simplebatterynotifier.service.ScreenDrainTracker.ScreenState;
 
@@ -21,6 +22,7 @@ import static com.almothafar.simplebatterynotifier.service.ScreenDrainTracker.Sc
 import static com.almothafar.simplebatterynotifier.service.ScreenDrainTracker.ScreenState.ON;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -295,6 +297,53 @@ public class ScreenDrainTrackerTest {
 		final ScreenDrainTracker.ScreenSplit split = observe(T0 + 40 * MINUTE, unplugged(79, -100), OFF);
 
 		assertTrue("the readings stamped before the start still count, so there are three", split.off().hasCurrent());
+	}
+
+	@Test
+	public void aStateShortOfItsWarmUp_saysHowMuchOfItIsLeft() {
+		observe(T0, unplugged(80), ON);
+		final ScreenDrainTracker.ScreenSplit split = observe(T0 + 5 * MINUTE, unplugged(80), ON);
+
+		assertEquals("five of the fifteen screen-on minutes are in", 10 * MINUTE, split.on().warmUpLeftMillis());
+		assertEquals("no screen-off time yet, so the whole hour is left", 60 * MINUTE, split.off().warmUpLeftMillis());
+		assertFalse("still no figure to show", split.on().hasRate() || split.on().hasCurrent());
+	}
+
+	@Test
+	public void aStatePastItsWarmUp_hasNoneLeft() {
+		observe(T0, unplugged(80), ON);
+		final ScreenDrainTracker.ScreenSplit split = observe(T0 + 15 * MINUTE, unplugged(80), ON);
+
+		assertEquals(0, split.on().warmUpLeftMillis());
+	}
+
+	@Test
+	public void withNoSessionOpen_noWarmUpIsReported() {
+		final ScreenDrainTracker.ScreenSplit split = read(unplugged(80));
+
+		assertEquals("nothing observed since the unplug, so there is no honest time to give", 0, split.on().warmUpLeftMillis());
+		assertEquals(0, split.off().warmUpLeftMillis());
+	}
+
+	@Test
+	public void theReadyIn_roundsUp_soItNeverReadsZeroMinutes() {
+		assertEquals("Ready in ~11m", ScreenDrainTracker.formatReadyIn(context, ScreenDrainTracker.ScreenDrain.warmingUp(10 * MINUTE + 1)));
+		assertEquals("Ready in ~1m", ScreenDrainTracker.formatReadyIn(context, ScreenDrainTracker.ScreenDrain.warmingUp(1)));
+		assertEquals("Ready in ~1h 0m", ScreenDrainTracker.formatReadyIn(context, ScreenDrainTracker.ScreenDrain.warmingUp(60 * MINUTE)));
+		assertNull("with no warm-up left there is nothing to wait for", ScreenDrainTracker.formatReadyIn(context, ScreenDrainTracker.ScreenDrain.NONE));
+	}
+
+	@Test
+	@Config(qualifiers = "ar-rJO")
+	public void theReadyIn_keepsWesternDigits_onAnArabicPhone() {
+		// Premise: this locale really does pick Eastern Arabic digits for a plain %d (#96, #273).
+		assertEquals("٤٠", String.format(Locale.getDefault(), "%d", 40));
+
+		final String readyIn = ScreenDrainTracker.formatReadyIn(context, ScreenDrainTracker.ScreenDrain.warmingUp(12 * MINUTE));
+		assertTrue(readyIn, readyIn.contains("جاهز"));
+		// Read as laid out: without the isolation the tilde, a neutral beside Arabic, moves to the far side and the row reads "12m~" (#275).
+		final String seen = BidiVisualOrder.inRtlParagraph(readyIn);
+		assertTrue(seen, seen.contains("~12m"));
 	}
 
 	@Test

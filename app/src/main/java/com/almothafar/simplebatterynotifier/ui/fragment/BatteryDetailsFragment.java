@@ -593,28 +593,32 @@ public class BatteryDetailsFragment extends Fragment {
 	 */
 	private void addScreenDrainRows(View view, BatteryRateTracker.BatteryRate rate) {
 		if (ScreenDrainTracker.appliesTo(batteryDO)) {
-			addScreenDrainRow(view, R.string.screen_on_drain, rate.screenSplit().on());
-			addScreenDrainRow(view, R.string.screen_off_drain, rate.screenSplit().off());
+			addScreenDrainRow(view, R.string.screen_on_drain, R.string.screen_on_drain_counts, rate.screenSplit().on());
+			addScreenDrainRow(view, R.string.screen_off_drain, R.string.screen_off_drain_counts, rate.screenSplit().off());
 		}
 	}
 
 	/**
-	 * Adds one screen state's row (#193): its average current, %/h and the time the battery would last in that state (#354), or the "calculating" hint until
-	 * that state has run long enough since the last unplug.
+	 * Adds one screen state's row (#193): its average current, %/h and the time the battery would last in that state (#354). Until that state has run long
+	 * enough since the last unplug, the row says when it will be ready, over a line naming the state that counts (#395): only time in that state moves it,
+	 * so the Screen off row stands still while anyone is looking. Where no such time is known, past the warm-up with no drop yet or before the first
+	 * observation, it keeps the "calculating" hint.
 	 *
-	 * @param view     The fragment view
-	 * @param labelRes The row label, screen-on or screen-off drain
-	 * @param drain    That state's drain from this refresh's rate
+	 * @param view      The fragment view
+	 * @param labelRes  The row label, Screen on or Screen off
+	 * @param countsRes The line naming the state that counts towards it
+	 * @param drain     That state's drain from this refresh's rate
 	 */
-	private void addScreenDrainRow(View view, int labelRes, ScreenDrainTracker.ScreenDrain drain) {
+	private void addScreenDrainRow(View view, int labelRes, int countsRes, ScreenDrainTracker.ScreenDrain drain) {
 		final String label = getString(labelRes);
 		final String value = ScreenDrainTracker.formatValue(view.getContext(), drain, batteryDO.getBatteryPercentageInt());
 		if (nonNull(value)) {
 			valuesMap.put(label, value);
-		} else {
-			putHintRow(label, R.string.battery_value_calculating,
-					R.string.battery_screen_drain_pending_dialog_title, R.string.battery_screen_drain_pending_dialog_message);
+			return;
 		}
+		final String readyIn = ScreenDrainTracker.formatReadyIn(view.getContext(), drain);
+		final String hint = nonNull(readyIn) ? readyIn + "\n" + getString(countsRes) : getString(R.string.battery_value_calculating);
+		putHintRow(label, hint, R.string.battery_screen_drain_pending_dialog_title, R.string.battery_screen_drain_pending_dialog_message);
 	}
 
 	/**
@@ -660,7 +664,12 @@ public class BatteryDetailsFragment extends Fragment {
 	 * @param messageRes the info dialog's message resource
 	 */
 	private void putHintRow(String label, int hintRes, int titleRes, int messageRes) {
-		valuesMap.put(label, hintValue(getString(hintRes)));
+		putHintRow(label, getString(hintRes), titleRes, messageRes);
+	}
+
+	/** {@link #putHintRow(String, int, int, int)} with hint text built in code, such as a screen-drain row's time to ready (#395). */
+	private void putHintRow(String label, String hint, int titleRes, int messageRes) {
+		valuesMap.put(label, hintValue(hint));
 		infoByLabel.put(label, new int[]{titleRes, messageRes});
 	}
 
