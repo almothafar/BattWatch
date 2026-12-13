@@ -113,6 +113,16 @@ public class BatteryDetailsValueStyleTest {
 	}
 
 	@Test
+	public void anUnknownCapacity_staysRegular() {
+		publishBattery(80);
+		final TableLayout table = showDetails();
+
+		final CharSequence capacity = valueOf(table, R.string.capacity).getText();
+		assertEquals("premise: no charge counter, so no capacity", context.getString(R.string.unknown), capacity.toString());
+		assertEquals("an answer, not a reading", "sans-serif", spanOver((Spanned) capacity, TypefaceSpan.class).getFamily());
+	}
+
+	@Test
 	public void aRowThatTurnsReady_whileTheTableIsOpen_fadesIntoItsOwnColour() {
 		final TextView screenOn = openWithScreenOnWaiting();
 

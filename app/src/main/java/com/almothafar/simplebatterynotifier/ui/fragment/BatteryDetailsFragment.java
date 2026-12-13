@@ -64,8 +64,8 @@ public class BatteryDetailsFragment extends Fragment {
 	// number the ones that stood out.
 	private static final float HINT_SIZE_RATIO = 0.8f;
 
-	// #417: a ready value renders in the medium weight, so a reading leads over its label and over a row still waiting; labels, the avg line and worded
-	// hints stay regular. Family names rather than a numeric weight, which the platform only takes from API 28.
+	// #417: a ready value renders in the medium weight, so a reading leads over its label and over a row still waiting; labels, the avg line, worded
+	// hints and the capacity's "Unknown" stay regular. Family names rather than a numeric weight, which the platform only takes from API 28.
 	private static final String VALUE_FONT_FAMILY = "sans-serif-medium";
 	private static final String REGULAR_FONT_FAMILY = "sans-serif";
 
@@ -532,9 +532,7 @@ public class BatteryDetailsFragment extends Fragment {
 		final int stableCapacity = batteryDO.getStableCapacityMah();
 		final int capacity = stableCapacity > 0 ? stableCapacity : batteryDO.getCapacity();
 		capacityUnreliable = BatteryHealthTracker.isBatteryReadingUnreliable(view.getContext(), capacity);
-		final String capacityText = (capacity > 0 && !capacityUnreliable)
-		                            ? capacity + " mAh"
-		                            : getResources().getString(R.string.unknown);
+		final CharSequence capacityText = (capacity > 0 && !capacityUnreliable) ? capacity + " mAh" : inRegularWeight(getString(R.string.unknown));
 		capacityLabel = getResources().getString(R.string.capacity);
 		valuesMap.put(capacityLabel, capacityText);
 
@@ -739,6 +737,13 @@ public class BatteryDetailsFragment extends Fragment {
 		styled.setSpan(new RelativeSizeSpan(sizeRatio), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 		styled.setSpan(new ForegroundColorSpan(GeneralHelper.getColor(getResources(), colorRes)), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 		styled.setSpan(new TypefaceSpan(REGULAR_FONT_FAMILY), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+	}
+
+	/** A word that answers without measuring, the capacity's "Unknown" (#417): in the regular weight, so only a reading draws in the medium. */
+	private static CharSequence inRegularWeight(String text) {
+		final SpannableString styled = new SpannableString(text);
+		styled.setSpan(new TypefaceSpan(REGULAR_FONT_FAMILY), 0, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		return styled;
 	}
 
 	/** Whether a value cell's text is a worded hint ({@link #hintValue}) rather than a value. */
