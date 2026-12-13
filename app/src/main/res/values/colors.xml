@@ -54,6 +54,9 @@
     <!-- Details-table and insight-card text. Sits on the page, not the header, so it inverts for dark. -->
     <color name="battery_details_label_color">#004A5B</color>
     <color name="battery_details_value_color">#01708A</color>
+    <!-- #417: a row with no number yet ("Calculating…", "Tap to set"), quieter than a value. The label colour is darker than the values here, so the
+         hint has its own: 4.8:1 on the page, above the 4.5:1 small text needs. -->
+    <color name="battery_details_hint_color">#4F7680</color>
     <color name="default_text_color">#004A5B</color>
 
     <!-- The on-surface twins of the gauge's warning/alert hues: the same signal drawn as text on a page
