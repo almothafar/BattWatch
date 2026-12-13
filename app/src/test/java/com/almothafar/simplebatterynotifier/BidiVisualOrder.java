@@ -40,7 +40,25 @@ public final class BidiVisualOrder {
 	 * @return its characters in the order they are drawn, left to right
 	 */
 	public static String inRtlParagraph(String logical) {
-		final Bidi bidi = new Bidi(logical, Bidi.DIRECTION_DEFAULT_RIGHT_TO_LEFT);
+		return laidOut(logical, Bidi.DIRECTION_DEFAULT_RIGHT_TO_LEFT);
+	}
+
+	/**
+	 * The left-to-right sequence the characters of {@code logical} are drawn in, laid out right to left whatever its first letter: a line of a details table
+	 * value cell, which takes its direction from the locale (#96) rather than from its text. {@link #inRtlParagraph} would lay {@code "−245 mA"} out left to
+	 * right, as a notification does, and miss the {@code "mA 245−"} a cell draws (#422). One line at a time: a cell's second line is a paragraph of its own.
+	 *
+	 * @param logical one line of the cell, as the production code assembled it
+	 *
+	 * @return its characters in the order they are drawn, left to right
+	 */
+	public static String inRtlCell(String logical) {
+		return laidOut(logical, Bidi.DIRECTION_RIGHT_TO_LEFT);
+	}
+
+	/** {@code logical} laid out as a paragraph in {@code direction}, one of {@link Bidi}'s direction flags, its invisible controls dropped. */
+	private static String laidOut(String logical, int direction) {
+		final Bidi bidi = new Bidi(logical, direction);
 		final int runCount = bidi.getRunCount();
 		final Run[] runs = new Run[runCount];
 		final byte[] levels = new byte[runCount];
