@@ -17,18 +17,21 @@ import static java.util.Objects.isNull;
  */
 public enum SoundBucket {
 	/** Critical battery and high temperature. */
-	CRITICAL(R.string._pref_key_notifications_alert_sound_ringtone, BundledSound.CLASHING_STRIKES),
+	CRITICAL(R.string._pref_key_notifications_alert_sound_ringtone, R.string.notifications_alert_sound_ringtone, BundledSound.CLASHING_STRIKES),
 	/** Low battery, fast drain and slow charging. */
-	WARNING(R.string._pref_key_notifications_warning_sound_ringtone, BundledSound.KNOCK_KNOCK),
+	WARNING(R.string._pref_key_notifications_warning_sound_ringtone, R.string.notifications_warning_sound_ringtone, BundledSound.KNOCK_KNOCK),
 	/** Full charge, the plug-in ding, and any alert without a sound of its own. */
-	DEFAULT(R.string._pref_key_notifications_full_sound_ringtone, BundledSound.DING_DONG_UP);
+	DEFAULT(R.string._pref_key_notifications_full_sound_ringtone, R.string.notifications_default_sound_ringtone, BundledSound.DING_DONG_UP);
 
 	@StringRes
 	private final int keyRes;
+	@StringRes
+	private final int titleRes;
 	private final BundledSound defaultSound;
 
-	SoundBucket(@StringRes int keyRes, BundledSound defaultSound) {
+	SoundBucket(@StringRes int keyRes, @StringRes int titleRes, BundledSound defaultSound) {
 		this.keyRes = keyRes;
+		this.titleRes = titleRes;
 		this.defaultSound = defaultSound;
 	}
 
@@ -40,6 +43,16 @@ public enum SoundBucket {
 	@StringRes
 	public int keyRes() {
 		return keyRes;
+	}
+
+	/**
+	 * The bucket's name, as its sound row and its sound list are titled.
+	 *
+	 * @return the title's string resource
+	 */
+	@StringRes
+	public int titleRes() {
+		return titleRes;
 	}
 
 	/**

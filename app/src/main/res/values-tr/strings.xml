@@ -118,6 +118,15 @@
     <string name="sound_name_ding_dong_up">Yükselen ding-dong</string>
     <string name="sound_name_sparkle">Pırıltı</string>
     <string name="sound_name_confirm_chime">Onay zili</string>
+    <!-- #427: uygulama içindeki ses listesi -->
+    <string name="sound_group_critical">Kritik</string>
+    <string name="sound_group_warning">Uyarı</string>
+    <string name="sound_group_positive">Olumlu</string>
+    <string name="sound_group_other">Diğer</string>
+    <string name="sound_choice_phone_default">Telefonun varsayılan sesi</string>
+    <string name="sound_choice_from_phone">Telefondan seç…</string>
+    <string name="sound_choice_default">Varsayılan</string>
+    <string name="sound_choice_phone_sound">Telefonunuzdan bir ses</string>
     <string name="pref_ringtone_summary_with_bucket">%1$s · %2$s</string>
     <string name="notify_for_warning_level">Uyarı seviyesinde bildir</string>
     <string name="notify_for_warning_level_summary_on">Uyarı sesi açık</string>

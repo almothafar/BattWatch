@@ -140,6 +140,15 @@
     <string name="sound_name_ding_dong_up">رنّتان صاعدتان</string>
     <string name="sound_name_sparkle">بريق</string>
     <string name="sound_name_confirm_chime">رنّة تأكيد</string>
+    <!-- #427: قائمة الأصوات داخل التطبيق -->
+    <string name="sound_group_critical">حرج</string>
+    <string name="sound_group_warning">تنبيه</string>
+    <string name="sound_group_positive">إيجابي</string>
+    <string name="sound_group_other">أخرى</string>
+    <string name="sound_choice_phone_default">صوت الهاتف الافتراضي</string>
+    <string name="sound_choice_from_phone">اختيار من الهاتف…</string>
+    <string name="sound_choice_default">الافتراضي</string>
+    <string name="sound_choice_phone_sound">صوت من هاتفك</string>
     <string name="pref_ringtone_summary_with_bucket">%1$s · %2$s</string>
     <string name="notify_for_warning_level">التنبيه لمستوى التحذير</string>
     <string name="notify_for_warning_level_summary_on">مستوى التحذير مفعل</string>
