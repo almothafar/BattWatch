@@ -108,6 +108,16 @@
     <string name="notifications_critical_sound_bucket">Kritik pil, yüksek sıcaklık</string>
     <string name="notifications_warning_sound_bucket">Düşük pil, hızlı boşalma, yavaş şarj</string>
     <string name="notifications_default_sound_bucket">Tam şarj ve kendine ait sesi olmayan uyarılar</string>
+    <!-- #426: uygulamayla gelen uyarı seslerinin adları -->
+    <string name="sound_name_clashing_strikes">Uyumsuz vuruşlar</string>
+    <string name="sound_name_error_blips">Hata bipleri</string>
+    <string name="sound_name_three_tone_zap">Üç tonlu vızıltı</string>
+    <string name="sound_name_knock_knock">Tak tak</string>
+    <string name="sound_name_glass_clinks">Cam şıngırtısı</string>
+    <string name="sound_name_stepping_down">Basamak basamak iniş</string>
+    <string name="sound_name_ding_dong_up">Yükselen ding-dong</string>
+    <string name="sound_name_sparkle">Pırıltı</string>
+    <string name="sound_name_confirm_chime">Onay zili</string>
     <string name="pref_ringtone_summary_with_bucket">%1$s · %2$s</string>
     <string name="notify_for_warning_level">Uyarı seviyesinde bildir</string>
     <string name="notify_for_warning_level_summary_on">Uyarı sesi açık</string>

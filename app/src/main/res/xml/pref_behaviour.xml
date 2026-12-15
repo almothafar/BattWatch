@@ -48,13 +48,14 @@
 
          The warning and default pickers dropped the android:dependency they carried on the Alerts screen. It could not
          survive the move (a dependency only resolves inside one hierarchy, and the toggles stayed behind), and it was
-         already wrong: switching off the low-battery alert greyed out the sound fast-drain and slow-charge still use. -->
+         already wrong: switching off the low-battery alert greyed out the sound fast-drain and slow-charge still use.
+
+         No android:defaultValue: an unpicked row plays its bucket's bundled sound (SoundBucket), and nothing is stored until the user picks (#426). -->
     <PreferenceCategory
         android:title="@string/pref_cat_title_alert_sounds"
         app:iconSpaceReserved="false">
 
         <com.almothafar.simplebatterynotifier.ui.preference.RingtonePreference
-            android:defaultValue="content://settings/system/notification_sound"
             android:key="@string/_pref_key_notifications_alert_sound_ringtone"
             android:ringtoneType="notification"
             android:title="@string/notifications_alert_sound_ringtone"
@@ -62,7 +63,6 @@
             app:bucketSummary="@string/notifications_critical_sound_bucket" />
 
         <com.almothafar.simplebatterynotifier.ui.preference.RingtonePreference
-            android:defaultValue="content://settings/system/notification_sound"
             android:key="@string/_pref_key_notifications_warning_sound_ringtone"
             android:ringtoneType="notification"
             android:title="@string/notifications_warning_sound_ringtone"
@@ -70,7 +70,6 @@
             app:bucketSummary="@string/notifications_warning_sound_bucket" />
 
         <com.almothafar.simplebatterynotifier.ui.preference.RingtonePreference
-            android:defaultValue="content://settings/system/notification_sound"
             android:key="@string/_pref_key_notifications_full_sound_ringtone"
             android:ringtoneType="notification"
             android:title="@string/notifications_default_sound_ringtone"
