@@ -11,6 +11,8 @@ import android.util.Log;
 import androidx.preference.Preference;
 
 import com.almothafar.simplebatterynotifier.R;
+import com.almothafar.simplebatterynotifier.service.BundledSound;
+import com.almothafar.simplebatterynotifier.service.SoundBucket;
 
 import static com.almothafar.simplebatterynotifier.util.BidiText.isolate;
 import static java.util.Objects.isNull;
@@ -24,6 +26,7 @@ public class RingtonePreference extends Preference {
 	private static final String TAG = "RingtonePreference";
 
 	private int ringtoneType = RingtoneManager.TYPE_NOTIFICATION;
+	/** The stored pick, empty for Silent, or null while the user has never picked: the row then plays its bucket's default (#426). */
 	private String currentRingtoneUri;
 
 	/** The alerts this picker's severity bucket drives, shown after the sound name — see {@code R.styleable.RingtonePreference_bucketSummary} (#307). */
@@ -91,8 +94,9 @@ public class RingtonePreference extends Preference {
 		intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true);
 
 		// Set the current ringtone
-		if (nonNull(currentRingtoneUri) && !currentRingtoneUri.isEmpty()) {
-			intent.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(currentRingtoneUri));
+		final String current = effectiveUri();
+		if (!current.isEmpty()) {
+			intent.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(current));
 		}
 
 		return intent;
@@ -108,15 +112,6 @@ public class RingtonePreference extends Preference {
 	}
 
 	/**
-	 * Get the current ringtone URI
-	 *
-	 * @return Current ringtone URI string
-	 */
-	public String getRingtoneUri() {
-		return currentRingtoneUri;
-	}
-
-	/**
 	 * Set the ringtone URI and persist it
 	 *
 	 * @param uri The ringtone URI to set
@@ -128,19 +123,6 @@ public class RingtonePreference extends Preference {
 	}
 
 	/**
-	 * Get the default value from XML attributes
-	 *
-	 * @param a     TypedArray containing the attribute values
-	 * @param index Index of the default value
-	 *
-	 * @return The default ringtone URI string
-	 */
-	@Override
-	protected Object onGetDefaultValue(final TypedArray a, final int index) {
-		return a.getString(index);
-	}
-
-	/**
 	 * Called when preference is attached to the preference hierarchy
 	 * Ensures summary is updated when the preference is displayed
 	 */
@@ -148,35 +130,22 @@ public class RingtonePreference extends Preference {
 	public void onAttached() {
 		super.onAttached();
 		// Ensure the summary is updated when a preference is attached
-		if (currentRingtoneUri == null) {
-			currentRingtoneUri = getPersistedString("");
+		if (isNull(currentRingtoneUri)) {
+			currentRingtoneUri = getPersistedString(null);
 		}
 		updateSummary();
 	}
 
 	/**
-	 * Set the initial value from preferences
+	 * Read the stored pick without storing anything. Until #426 this saved a default the first time the screen was shown, which then looked like a pick:
+	 * the default the row showed got pinned, and a later change of default never reached anyone who had opened the screen.
 	 *
-	 * @param defaultValue The default value if no persisted value exists
+	 * @param defaultValue ignored: an unpicked row's default comes from its {@link SoundBucket}, never from XML
 	 */
 	@Override
 	protected void onSetInitialValue(final Object defaultValue) {
-		String uri = getPersistedString(null);
-
-		// Only apply default if preference has never been set (first install)
-		// If uri is null, preference has never been set
-		// If uri is "", user explicitly selected "None" - respect their choice
-		if (uri == null) {
-			if (nonNull(defaultValue) && !defaultValue.toString().isEmpty()) {
-				uri = defaultValue.toString();
-			} else {
-				// Use the actual system default notification sound
-				final Uri defaultNotificationUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-				uri = nonNull(defaultNotificationUri) ? defaultNotificationUri.toString() : "";
-			}
-		}
-
-		setRingtoneUri(uri);
+		currentRingtoneUri = getPersistedString(null);
+		updateSummary();
 	}
 
 	/**
@@ -211,20 +180,39 @@ public class RingtonePreference extends Preference {
 	}
 
 	/**
+	 * The sound this row plays: the stored pick, or its bucket's bundled default while nothing was picked.
+	 *
+	 * @return the sound's URI, empty for Silent
+	 */
+	private String effectiveUri() {
+		if (nonNull(currentRingtoneUri)) {
+			return currentRingtoneUri;
+		}
+		// Only the three sound settings use this row, so the key always names a bucket.
+		final Context context = getContext();
+		return SoundBucket.forKey(context, getKey()).defaultSound().uri(context).toString();
+	}
+
+	/**
 	 * The selected sound as the user would name it.
 	 *
-	 * @return the ringtone's title, or the "Silent" label when nothing is selected or it cannot be resolved
+	 * @return a bundled sound's name, the phone sound's title, or the "Silent" label when nothing is selected or it cannot be resolved
 	 */
 	private String selectedSoundName() {
-		if (nonNull(currentRingtoneUri) && !currentRingtoneUri.isEmpty()) {
+		final String uri = effectiveUri();
+		final BundledSound bundled = BundledSound.fromUri(getContext(), uri);
+		if (nonNull(bundled)) {
+			return getContext().getString(bundled.nameRes());
+		}
+		if (!uri.isEmpty()) {
 			try {
-				final Ringtone ringtone = RingtoneManager.getRingtone(getContext(), Uri.parse(currentRingtoneUri));
+				final Ringtone ringtone = RingtoneManager.getRingtone(getContext(), Uri.parse(uri));
 				if (nonNull(ringtone)) {
 					return ringtone.getTitle(getContext());
 				}
 			} catch (RuntimeException e) {
 				// Resolving the ringtone can fail (e.g. SecurityException on a revoked media URI).
-				Log.e(TAG, "Error loading ringtone for " + currentRingtoneUri, e);
+				Log.e(TAG, "Error loading ringtone for " + uri, e);
 			}
 		}
 		// Empty or null URI means no ringtone selected — matches the picker's own "Silent" option (#165)

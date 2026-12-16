@@ -3,6 +3,7 @@ package com.almothafar.simplebatterynotifier.service;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.net.Uri;
 
@@ -41,6 +42,17 @@ public class NotificationChannelsTest {
 	private static final String PICKED_CRITICAL = "content://media/internal/audio/media/101";
 	private static final String PICKED_WARNING = "content://media/internal/audio/media/202";
 	private static final String PICKED_FULL = "content://media/internal/audio/media/303";
+
+	/**
+	 * The bundled defaults (#426), spelled out as stored: a URI naming the file, so a stored pick survives an update that renumbers the resources. Restated
+	 * rather than built from {@code BundledSound}, which would make a renamed file pass here and break every stored pick in the field.
+	 */
+	private static final String FALLING_ZAPS = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_falling_zaps";
+	private static final String LOW_QUESTION = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_low_question";
+	private static final String CONFIRM_RISE = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_confirm_rise";
+
+	/** What the settings screen used to store the first time it was shown, and what the phone's own picker stores for "Default". */
+	private static final String PHONE_DEFAULT = "content://settings/system/notification_sound";
 
 	/**
 	 * The six alert channels, restated rather than read from the production table on purpose: a test that enumerated the
@@ -164,13 +176,17 @@ public class NotificationChannelsTest {
 		}
 
 		@Test
-		public void unpickedSound_fallsBackToTheDeviceDefault() {
+		public void unpickedSounds_playTheirBucketsBundledDefault() {
 			clearSounds(context);
 
 			NotificationChannels.ensureChannels(context);
 
-			final Uri deviceDefault = Uri.parse(context.getString(R.string._default_notification_sound_uri));
-			assertEquals(deviceDefault, soundOf(NotificationChannels.CHANNEL_ID_CRITICAL));
+			assertEquals(Uri.parse(FALLING_ZAPS), soundOf(NotificationChannels.CHANNEL_ID_CRITICAL));
+			assertEquals(Uri.parse(FALLING_ZAPS), soundOf(NotificationChannels.CHANNEL_ID_TEMPERATURE));
+			assertEquals(Uri.parse(LOW_QUESTION), soundOf(NotificationChannels.CHANNEL_ID_WARNING));
+			assertEquals(Uri.parse(LOW_QUESTION), soundOf(NotificationChannels.CHANNEL_ID_FAST_DRAIN));
+			assertEquals(Uri.parse(LOW_QUESTION), soundOf(NotificationChannels.CHANNEL_ID_SLOW_CHARGE));
+			assertEquals(Uri.parse(CONFIRM_RISE), soundOf(NotificationChannels.CHANNEL_ID_FULL));
 		}
 
 		@Test
@@ -385,6 +401,112 @@ public class NotificationChannelsTest {
 			manager.createNotificationChannel(new NotificationChannel(
 					NotificationChannels.versionedChannelId(NotificationChannels.CHANNEL_ID_CRITICAL, version),
 					"Critical", NotificationManager.IMPORTANCE_HIGH));
+		}
+	}
+
+	/**
+	 * Generation 3 (#426): the bundled defaults reach installs that already have channels, including the ones whose settings screen stored the phone's
+	 * default without the user picking anything.
+	 */
+	@RunWith(RobolectricTestRunner.class)
+	@Config(sdk = 34)
+	public static class BundledDefaultsMigration {
+
+		private Context context;
+		private NotificationManager manager;
+
+		@Before
+		public void setUp() {
+			context = ApplicationProvider.getApplicationContext();
+			manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+		}
+
+		@Test
+		public void aStoredPhoneDefault_fallsToTheBundledDefault() {
+			pickSounds(context, PHONE_DEFAULT, PHONE_DEFAULT, PHONE_DEFAULT);
+			seedGeneration2Install();
+
+			NotificationChannels.ensureChannels(context);
+
+			assertEquals(Uri.parse(FALLING_ZAPS), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_CRITICAL).getSound());
+			assertEquals(Uri.parse(LOW_QUESTION), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_WARNING).getSound());
+			assertEquals(Uri.parse(CONFIRM_RISE), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_FULL).getSound());
+			assertFalse("the stored phone default is still there, so it would read as a pick",
+					prefs().contains(context.getString(R.string._pref_key_notifications_alert_sound_ringtone)));
+		}
+
+		@Test
+		public void anUnpickedInstall_movesItsChannelsToo() {
+			clearSounds(context);
+			seedGeneration2Install();
+
+			NotificationChannels.ensureChannels(context);
+
+			// The old channel was made with the phone's default, and a channel keeps the sound it was made with.
+			assertEquals(Uri.parse(FALLING_ZAPS), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_CRITICAL).getSound());
+		}
+
+		@Test
+		public void realPicks_andSilent_survive() {
+			pickSounds(context, PICKED_CRITICAL, "", PHONE_DEFAULT);
+			seedGeneration2Install();
+
+			NotificationChannels.ensureChannels(context);
+
+			assertEquals(Uri.parse(PICKED_CRITICAL), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_CRITICAL).getSound());
+			assertNull("Silent was a pick and has to stay one", currentChannel(context, manager, NotificationChannels.CHANNEL_ID_WARNING).getSound());
+		}
+
+		/**
+		 * After the one-time pass, the phone's default is a real pick again: the user chose it in the phone's own list. A pass that ran on every
+		 * {@code ensureChannels} would take it away at the next alert.
+		 */
+		@Test
+		public void aPhoneDefaultPickedAfterTheUpgrade_stays() {
+			seedGeneration2Install();
+			NotificationChannels.ensureChannels(context);
+
+			pickSound(context, R.string._pref_key_notifications_alert_sound_ringtone, PHONE_DEFAULT);
+			NotificationService.refreshAlertChannelsIfAffected(context, context.getString(R.string._pref_key_notifications_alert_sound_ringtone));
+			NotificationChannels.ensureChannels(context);
+
+			assertEquals(Uri.parse(PHONE_DEFAULT), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_CRITICAL).getSound());
+		}
+
+		/**
+		 * A sound change records the generation as well, and the migration never fires after that. If an upgraded install's first re-version comes from
+		 * the settings screen, the phone defaults the old screen saved still have to go, while the sound just picked stays, even when it is the phone's
+		 * default.
+		 */
+		@Test
+		public void aSoundChangeBeforeTheMigration_forgetsSavedPhoneDefaults_butKeepsThePick() {
+			pickSounds(context, PICKED_CRITICAL, PHONE_DEFAULT, PHONE_DEFAULT);
+			seedGeneration2Install();
+
+			pickSound(context, R.string._pref_key_notifications_alert_sound_ringtone, PHONE_DEFAULT);
+			NotificationService.refreshAlertChannelsIfAffected(context, context.getString(R.string._pref_key_notifications_alert_sound_ringtone));
+
+			assertEquals("the phone default was just picked, so it is the user's choice",
+					Uri.parse(PHONE_DEFAULT), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_CRITICAL).getSound());
+			assertEquals(Uri.parse(LOW_QUESTION), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_WARNING).getSound());
+			assertFalse("the saved phone default outlived the upgrade, so it would read as a pick",
+					prefs().contains(context.getString(R.string._pref_key_notifications_warning_sound_ringtone)));
+		}
+
+		/**
+		 * An install as generation 2 left it: channels made with the phone's default sound at some settings version, recorded as generation 2.
+		 */
+		private void seedGeneration2Install() {
+			setChannelVersion(context, 3);
+			prefs().edit().putInt("alert_channel_definition", 2).commit();
+			final NotificationChannel old = new NotificationChannel(NotificationChannels.versionedChannelId(NotificationChannels.CHANNEL_ID_CRITICAL, 3),
+					"Critical", NotificationManager.IMPORTANCE_HIGH);
+			old.setSound(Uri.parse(PHONE_DEFAULT), null);
+			manager.createNotificationChannel(old);
+		}
+
+		private SharedPreferences prefs() {
+			return PreferenceManager.getDefaultSharedPreferences(context);
 		}
 	}
 

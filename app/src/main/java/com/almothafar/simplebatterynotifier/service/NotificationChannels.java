@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.media.AudioAttributes;
+import android.provider.Settings;
 
 import androidx.preference.PreferenceManager;
 
@@ -13,6 +14,7 @@ import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.util.AppPrefs;
 
 import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 
 /**
  * The notification-channel registry (issue #166): creates, updates, refreshes and resolves the app's
@@ -71,8 +73,13 @@ final class NotificationChannels {
 	 * relies on never fired for a sound pick, so those installs recorded the pick in preferences and built their channels
 	 * from the default anyway. Their stored value is already correct, and a re-version is only ever triggered by a
 	 * <em>change</em>, so without a second generation the fix would reach only users who happen to pick a new sound.
+	 * <p>
+	 * Generation 3 is #426: an unpicked sound became a bundled one instead of the phone's default, and a channel only takes a sound when it is created.
 	 */
-	private static final int ALERT_CHANNEL_DEFINITION = 2;
+	private static final int ALERT_CHANNEL_DEFINITION = 3;
+
+	/** The generation whose first re-version also forgets saved phone defaults — see {@link #reVersionAlertChannels}. */
+	private static final int GENERATION_BUNDLED_SOUNDS = 3;
 
 	private NotificationChannels() {
 		// Utility class - prevent instantiation
@@ -91,7 +98,7 @@ final class NotificationChannels {
 		}
 
 		final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		migrateAlertChannels(manager, prefs);
+		migrateAlertChannels(context, manager, prefs);
 
 		final int version = alertChannelVersion(prefs);
 		final boolean vibrate = AppPrefs.vibrateEnabled(context);
@@ -116,28 +123,27 @@ final class NotificationChannels {
 	 * the system treats as brand-new channels with the new settings. The silent channels are
 	 * untouched.
 	 *
-	 * @param context The application context
+	 * @param context    The application context
+	 * @param changedKey the preference that changed
 	 */
-	static void refreshAlertChannels(Context context) {
+	static void refreshAlertChannels(Context context, String changedKey) {
 		final NotificationManager manager = getManager(context);
 		if (isNull(manager)) {
 			return;
 		}
 
 		final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		reVersionAlertChannels(manager, prefs);
+		reVersionAlertChannels(context, manager, prefs, changedKey);
 		ensureChannels(context);
 	}
 
 	/**
-	 * Whether a changed preference is one the alert channels are built from, so the channels have to be re-created
-	 * for it to take effect: the "Vibrate" toggle (issue #153) and the per-severity sound picks (issue #286).
+	 * Whether a changed preference is one the alert channels are built from, so the channels have to be re-created for it to take effect: the "Vibrate"
+	 * toggle (issue #153) and the per-severity sound picks (issue #286).
 	 * <p>
-	 * Android freezes a channel's sound and vibration at creation, so a setting that never reaches
-	 * {@link #refreshAlertChannels} is simply ignored — which is what made both of these look like they worked and
-	 * not. The sound keys come from {@link #alertChannels()} rather than being listed again here: a picker added
-	 * without a matching entry in the membership test would save a choice that never re-versions anything, which is
-	 * #286 all over again.
+	 * Android freezes a channel's sound and vibration at creation, so a setting that never reaches {@link #refreshAlertChannels} is simply ignored — which is
+	 * what made both of these look like they worked and not. The sound keys come from {@link SoundBucket}, the one list of sound settings, rather than being
+	 * listed again here: a sound setting missing from the membership test would save a choice that never re-versions anything, which is #286 all over again.
 	 *
 	 * @param context The application context
 	 * @param prefKey the preference key that changed, or null
@@ -145,18 +151,7 @@ final class NotificationChannels {
 	 * @return true when the alert channels have to be re-created under a new version
 	 */
 	static boolean affectsAlertChannels(Context context, String prefKey) {
-		if (isNull(prefKey)) {
-			return false;
-		}
-		if (prefKey.equals(context.getString(R.string._pref_key_notifications_vibrate))) {
-			return true;
-		}
-		for (AlertChannel definition : alertChannels()) {
-			if (prefKey.equals(context.getString(definition.soundKeyRes()))) {
-				return true;
-			}
-		}
-		return false;
+		return context.getString(R.string._pref_key_notifications_vibrate).equals(prefKey) || nonNull(SoundBucket.forKey(context, prefKey));
 	}
 
 	/**
@@ -176,10 +171,10 @@ final class NotificationChannels {
 	 * @param prefs         the default SharedPreferences, already held by every caller
 	 * @param baseChannelId the unversioned channel ID whose sound is wanted
 	 *
-	 * @return the picked sound URI, empty when the user chose Silent, or the device's default notification sound
+	 * @return the picked sound URI, empty when the user chose Silent, or the bucket's bundled default when nothing was picked (#426)
 	 */
 	static String alertSoundUri(Context context, SharedPreferences prefs, String baseChannelId) {
-		return prefs.getString(context.getString(soundKeyFor(baseChannelId)), context.getString(R.string._default_notification_sound_uri));
+		return soundBucketFor(baseChannelId).soundUri(context, prefs);
 	}
 
 	/**
@@ -231,53 +226,53 @@ final class NotificationChannels {
 						R.string.notification_critical_channel_name,
 						R.string.notification_critical_channel_description,
 						Color.RED,
-						R.string._pref_key_notifications_alert_sound_ringtone),
+						SoundBucket.CRITICAL),
 				new AlertChannel(CHANNEL_ID_WARNING,
 						R.string.notification_warning_channel_name,
 						R.string.notification_warning_channel_description,
 						amber,
-						R.string._pref_key_notifications_warning_sound_ringtone),
+						SoundBucket.WARNING),
 				new AlertChannel(CHANNEL_ID_FULL,
 						R.string.notification_full_channel_name,
 						R.string.notification_full_channel_description,
 						Color.GREEN,
-						R.string._pref_key_notifications_full_sound_ringtone),
+						SoundBucket.DEFAULT),
 				new AlertChannel(CHANNEL_ID_TEMPERATURE,
 						R.string.notification_temperature_channel_name,
 						R.string.notification_temperature_channel_description,
 						Color.RED,
-						R.string._pref_key_notifications_alert_sound_ringtone),
+						SoundBucket.CRITICAL),
 				new AlertChannel(CHANNEL_ID_FAST_DRAIN,
 						R.string.notification_fast_drain_channel_name,
 						R.string.notification_fast_drain_channel_description,
 						amber,
-						R.string._pref_key_notifications_warning_sound_ringtone),
+						SoundBucket.WARNING),
 				new AlertChannel(CHANNEL_ID_SLOW_CHARGE,
 						R.string.notification_slow_charge_channel_name,
 						R.string.notification_slow_charge_channel_description,
 						amber,
-						R.string._pref_key_notifications_warning_sound_ringtone),
+						SoundBucket.WARNING),
 		};
 	}
 
 	/**
-	 * The sound preference a base channel ID takes its pick from.
+	 * The sound bucket a base channel ID takes its sound from.
 	 *
 	 * @param baseChannelId the unversioned channel ID
 	 *
-	 * @return that channel's sound preference key resource
+	 * @return that channel's sound bucket
 	 */
-	private static int soundKeyFor(String baseChannelId) {
+	private static SoundBucket soundBucketFor(String baseChannelId) {
 		for (AlertChannel definition : alertChannels()) {
 			if (definition.baseId().equals(baseChannelId)) {
-				return definition.soundKeyRes();
+				return definition.soundBucket();
 			}
 		}
 		// Deliberately a real bucket rather than nothing, for a channel added without an entry above: an alert on a neighbouring
 		// severity's sound is a far smaller failure than one that loses its sound. The default bucket rather than the critical one
 		// since #307, which is what its name now promises the user — an unmapped alert is of unknown severity, so borrowing the
 		// critical sound overstates it, and the pick the user made for "alerts without a sound of their own" is the honest answer.
-		return R.string._pref_key_notifications_full_sound_ringtone;
+		return SoundBucket.DEFAULT;
 	}
 
 	/**
@@ -293,14 +288,36 @@ final class NotificationChannels {
 	 * nothing — the version only names the channel IDs — and it beats testing "is this install new?", which the version
 	 * preference cannot answer: an install that never changed a setting has never written it either.
 	 *
+	 * @param context The application context
 	 * @param manager The NotificationManager
 	 * @param prefs   the default SharedPreferences
 	 */
-	private static void migrateAlertChannels(NotificationManager manager, SharedPreferences prefs) {
+	private static void migrateAlertChannels(Context context, NotificationManager manager, SharedPreferences prefs) {
 		if (prefs.getInt(PREF_ALERT_CHANNEL_DEFINITION, 0) >= ALERT_CHANNEL_DEFINITION) {
 			return;
 		}
-		reVersionAlertChannels(manager, prefs);
+		reVersionAlertChannels(context, manager, prefs, null);
+	}
+
+	/**
+	 * Forget a sound setting that holds the phone's default sound, so it plays its bucket's bundled default instead (#426).
+	 * <p>
+	 * Before generation 3 the settings screen stored the phone's default in each sound setting the first time it was shown, so that value nearly always
+	 * means "never picked". The few who did pick the phone's default get the bundled sound and can pick theirs again. Runs once, never after: from then on,
+	 * a stored phone default really is a pick.
+	 *
+	 * @param context The application context
+	 * @param prefs   the default SharedPreferences
+	 * @param keepKey a sound setting to leave alone because the user has just picked it, or null
+	 */
+	private static void forgetSavedPhoneDefaults(Context context, SharedPreferences prefs, String keepKey) {
+		final String phoneDefault = Settings.System.DEFAULT_NOTIFICATION_URI.toString();
+		for (SoundBucket bucket : SoundBucket.values()) {
+			// An unpicked bucket reads as its bundled default, never as the phone's, so only a stored phone default matches.
+			if (!bucket.key(context).equals(keepKey) && phoneDefault.equals(bucket.soundUri(context, prefs))) {
+				bucket.forgetSound(context, prefs);
+			}
+		}
 	}
 
 	/**
@@ -311,11 +328,20 @@ final class NotificationChannels {
 	 * The single home of the re-version, shared by the user-driven {@link #refreshAlertChannels} and the one-time
 	 * definition migration, so the two can't disagree about what re-versioning means. Recording the definition
 	 * generation here is what stops the migration re-firing on every alert.
+	 * <p>
+	 * That is also why the move to generation 3 forgets saved phone defaults here, whichever of the two paths makes it. A sound change records the
+	 * generation too, and the migration never fires after that, so forgetting only in the migration would skip it for good on an install whose first
+	 * re-version came from the settings screen. The setting that change was made in keeps its value: the user has just picked it.
 	 *
-	 * @param manager The NotificationManager
-	 * @param prefs   the default SharedPreferences
+	 * @param context    The application context
+	 * @param manager    The NotificationManager
+	 * @param prefs      the default SharedPreferences
+	 * @param changedKey the preference whose change asked for this re-version, or null for the migration
 	 */
-	private static void reVersionAlertChannels(NotificationManager manager, SharedPreferences prefs) {
+	private static void reVersionAlertChannels(Context context, NotificationManager manager, SharedPreferences prefs, String changedKey) {
+		if (prefs.getInt(PREF_ALERT_CHANNEL_DEFINITION, 0) < GENERATION_BUNDLED_SOUNDS) {
+			forgetSavedPhoneDefaults(context, prefs, changedKey);
+		}
 		final int oldVersion = alertChannelVersion(prefs);
 		for (AlertChannel definition : alertChannels()) {
 			manager.deleteNotificationChannel(versionedChannelId(definition.baseId(), oldVersion));
@@ -327,7 +353,7 @@ final class NotificationChannels {
 	}
 
 	/**
-	 * The current alert-channel settings version, bumped by {@link #refreshAlertChannels(Context)}
+	 * The current alert-channel settings version, bumped by {@link #refreshAlertChannels(Context, String)}
 	 * whenever one of the {@link #affectsAlertChannels} preferences changes, and once more when this build's
 	 * {@link #ALERT_CHANNEL_DEFINITION} is newer than the one the install's channels were created from.
 	 *
@@ -392,9 +418,14 @@ final class NotificationChannels {
 	 * @param nameRes        the translated channel name
 	 * @param descriptionRes the translated channel description
 	 * @param ledColor       the LED colour for this channel's notifications
-	 * @param soundKeyRes    the preference key holding the sound pick for this channel's severity bucket (#286)
+	 * @param soundBucket    the severity bucket this channel takes its sound from (#286)
 	 */
-	private record AlertChannel(String baseId, int nameRes, int descriptionRes, int ledColor, int soundKeyRes) {
+	private record AlertChannel(
+			String baseId,
+			int nameRes,
+			int descriptionRes,
+			int ledColor,
+			SoundBucket soundBucket) {
 
 		/**
 		 * This channel as the system object to create, at a given settings version.

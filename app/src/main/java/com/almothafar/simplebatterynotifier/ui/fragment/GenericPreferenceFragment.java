@@ -4,13 +4,11 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Log;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -52,8 +50,6 @@ import static java.util.Objects.nonNull;
  */
 public class GenericPreferenceFragment extends CardPreferenceFragment
 		implements SharedPreferences.OnSharedPreferenceChangeListener {
-
-	private static final String TAG = "GenericPreferenceFrag";
 
 	/** Saved-state key holding {@link #pendingRingtoneKey} across a recreation — see {@link #onSaveInstanceState}. */
 	private static final String PENDING_RINGTONE_KEY = "pendingRingtoneKey";
@@ -391,10 +387,10 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 			case EditTextPreference editTextPref -> updateEditTextPreferenceSummary(editTextPref);
 			case SeekBarPreference seekBarPref -> updateSeekBarPreferenceSummary(seekBarPref);
 			case MultiSelectListPreference mlistPref -> updateMultiSelectListPreferenceSummary(mlistPref);
-			case RingtonePreference ringtonePref -> updateRingtonePreferenceSummary(sharedPreferences, ringtonePref);
 			case TimePickerPreference timePickerPref -> updateTimePickerPreferenceSummary(sharedPreferences, timePickerPref);
 			default -> {
-				// No summary update needed for other preference types
+				// Other types keep their own summary. RingtonePreference does too: overwriting it here dropped the alerts it drives and named a bundled sound
+				// by its file name (#426).
 			}
 		}
 	}
@@ -535,28 +531,6 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 			}
 		}
 		mlistPref.setSummary(summaryBuilder.toString());
-	}
-
-	/**
-	 * Update summary for RingtonePreference
-	 * <p>
-	 * Shows the ringtone title, or the URI if title cannot be retrieved.
-	 */
-	private void updateRingtonePreferenceSummary(SharedPreferences sharedPreferences, RingtonePreference ringtonePref) {
-		final String uri = sharedPreferences.getString(ringtonePref.getKey(), null);
-		if (nonNull(uri) && !uri.isEmpty()) {
-			try {
-				final Ringtone ringtone = RingtoneManager.getRingtone(ringtonePref.getContext(), Uri.parse(uri));
-				if (nonNull(ringtone)) {
-					ringtonePref.setSummary(ringtone.getTitle(ringtonePref.getContext()));
-				}
-			} catch (RuntimeException e) {
-				// Resolving the ringtone can fail (e.g. SecurityException on a revoked media URI):
-				// fall back to showing the raw URI, but don't swallow it silently.
-				Log.w(TAG, "Could not resolve ringtone title for " + uri + "; showing URI", e);
-				ringtonePref.setSummary(uri);
-			}
-		}
 	}
 
 	/**
