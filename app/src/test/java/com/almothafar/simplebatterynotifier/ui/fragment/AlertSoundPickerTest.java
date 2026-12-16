@@ -52,11 +52,30 @@ import static org.robolectric.Shadows.shadowOf;
 @Config(sdk = 34, shadows = PhoneRingtones.class)
 public class AlertSoundPickerTest {
 
-	private static final String CLASHING_STRIKES = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_clashing_strikes";
+	private static final String FALLING_ZAPS = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_falling_zaps";
 	private static final String GLASS_CLINKS = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_glass_clinks";
 	private static final String PHONE_DEFAULT = "content://settings/system/notification_sound";
 	/** A phone sound, nothing like any default, so "the pick applied" cannot pass by coincidence. */
 	private static final String PHONE_SOUND = "content://media/internal/audio/media/63";
+	/** The owner's picks under each heading, in list order (#426). */
+	private static final List<BundledSound> CRITICAL_SOUNDS = List.of(
+			BundledSound.CLASHING_STRIKES,
+			BundledSound.ERROR_BLIPS,
+			BundledSound.HI_LO_ALARM,
+			BundledSound.FALLING_ZAPS,
+			BundledSound.THREE_TONE_ZAP);
+	private static final List<BundledSound> WARNING_SOUNDS = List.of(
+			BundledSound.KNOCK_KNOCK,
+			BundledSound.GLASS_CLINKS,
+			BundledSound.LOW_QUESTION,
+			BundledSound.PIZZICATO_FALL,
+			BundledSound.DOUBLE_POP);
+	private static final List<BundledSound> POSITIVE_SOUNDS = List.of(
+			BundledSound.DING_DONG_UP,
+			BundledSound.SPARKLE,
+			BundledSound.CONFIRM_RISE,
+			BundledSound.CONFIRM_CHIME,
+			BundledSound.PIZZICATO_CLIMB);
 	/** Restated rather than read from {@code NotificationChannels}, which is package-private to the service package. */
 	private static final String CRITICAL_BASE_ID = "battery_critical";
 
@@ -83,13 +102,13 @@ public class AlertSoundPickerTest {
 
 		final PreferenceScreen screen = list.getPreferenceScreen();
 		assertEquals(4, screen.getPreferenceCount());
-		assertHeading(screen, 0, R.string.sound_group_critical, BundledSound.CLASHING_STRIKES, BundledSound.ERROR_BLIPS, BundledSound.THREE_TONE_ZAP);
-		assertHeading(screen, 1, R.string.sound_group_warning, BundledSound.KNOCK_KNOCK, BundledSound.GLASS_CLINKS, BundledSound.STEPPING_DOWN);
-		assertHeading(screen, 2, R.string.sound_group_positive, BundledSound.DING_DONG_UP, BundledSound.SPARKLE, BundledSound.CONFIRM_CHIME);
+		assertHeading(screen, 0, R.string.sound_group_critical, CRITICAL_SOUNDS);
+		assertHeading(screen, 1, R.string.sound_group_warning, WARNING_SOUNDS);
+		assertHeading(screen, 2, R.string.sound_group_positive, POSITIVE_SOUNDS);
 		assertEquals(context.getString(R.string.sound_group_other), screen.getPreference(3).getTitle().toString());
 
-		assertEquals(List.of(BundledSound.CLASHING_STRIKES.name()), tickedKeys(list));
-		assertEquals(context.getString(R.string.sound_choice_default), row(list, BundledSound.CLASHING_STRIKES.name()).getSummary().toString());
+		assertEquals(List.of(BundledSound.FALLING_ZAPS.name()), tickedKeys(list));
+		assertEquals(context.getString(R.string.sound_choice_default), row(list, BundledSound.FALLING_ZAPS.name()).getSummary().toString());
 	}
 
 	@Test
@@ -129,7 +148,7 @@ public class AlertSoundPickerTest {
 		final AlertSoundPickerFragment list = openCriticalList();
 		final String channelBefore = liveCriticalChannel().getId();
 
-		row(list, BundledSound.CLASHING_STRIKES.name()).performClick();
+		row(list, BundledSound.FALLING_ZAPS.name()).performClick();
 		leave();
 
 		assertEquals(channelBefore, liveCriticalChannel().getId());
@@ -182,7 +201,7 @@ public class AlertSoundPickerTest {
 		final ShadowActivity.IntentForResult request = shadowOf(controller.get()).getNextStartedActivityForResult();
 		assertNotNull("Choose from phone opened nothing", request);
 		assertEquals(RingtoneManager.ACTION_RINGTONE_PICKER, request.intent.getAction());
-		assertEquals(Uri.parse(CLASHING_STRIKES), request.intent.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.class));
+		assertEquals(Uri.parse(FALLING_ZAPS), request.intent.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.class));
 
 		// As on a phone: the list is behind the phone's list when the answer comes, and comes back to the front after it.
 		controller.pause().stop();
@@ -253,13 +272,13 @@ public class AlertSoundPickerTest {
 		shadowOf(Looper.getMainLooper()).idle();
 	}
 
-	private void assertHeading(PreferenceScreen screen, int index, int titleRes, BundledSound... sounds) {
+	private void assertHeading(PreferenceScreen screen, int index, int titleRes, List<BundledSound> sounds) {
 		final PreferenceCategory category = (PreferenceCategory) screen.getPreference(index);
 		assertEquals(context.getString(titleRes), category.getTitle().toString());
-		assertEquals(sounds.length, category.getPreferenceCount());
-		for (int i = 0; i < sounds.length; i++) {
-			assertEquals(sounds[i].name(), category.getPreference(i).getKey());
-			assertEquals(context.getString(sounds[i].nameRes()), category.getPreference(i).getTitle().toString());
+		assertEquals(sounds.size(), category.getPreferenceCount());
+		for (int i = 0; i < sounds.size(); i++) {
+			assertEquals(sounds.get(i).name(), category.getPreference(i).getKey());
+			assertEquals(context.getString(sounds.get(i).nameRes()), category.getPreference(i).getTitle().toString());
 		}
 	}
 

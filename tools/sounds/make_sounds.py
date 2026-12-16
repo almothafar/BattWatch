@@ -4,9 +4,9 @@
 # ///
 """Makes BattWatch's bundled alert sounds into app/src/main/res/raw (#223).
 
-Four sounds are made here from scratch. Five come from Kenney's CC0 packs: unzip Interface Sounds and Digital Audio from kenney.nl into one folder and pass
-it with --kenney. Without it, only the four made sounds are rebuilt. Every sound ends up mono, 44.1 kHz, at most 2 s, at -16 LUFS with peaks under -1 dBFS,
-so no sound in the list is louder than the others.
+Six sounds are made here from scratch. Nine come from Kenney's CC0 packs: unzip Interface Sounds, Digital Audio and Music Jingles from kenney.nl into one
+folder and pass it with --kenney. Without it, only the six made sounds are rebuilt. Every sound ends up mono, 44.1 kHz, at most 2 s, at -16 LUFS with peaks
+under -1 dBFS, so no sound in the list is louder than the others.
 
 Usage: uv run tools/sounds/make_sounds.py [--kenney DIR] [--out DIR]
 """
@@ -53,6 +53,22 @@ def fm_bell(freq, seconds, ratio=1.4, index=2.2, tau=0.7, index_tau=0.25):
     return np.sin(2 * np.pi * freq * t + mod) * np.exp(-t / tau) * np.clip(t / 0.001, 0, 1)
 
 
+def beep(freq, seconds, harmonics=(1, 3, 5, 7), attack=0.004, release=0.012):
+    """A gated tone. Odd harmonics give it the square-ish edge of an alarm beeper."""
+    t = axis(seconds)
+    out = sum(np.sin(2 * np.pi * freq * h * t) / h for h in harmonics if freq * h < SAMPLE_RATE * 0.45)
+    gate = np.minimum(np.clip(t / attack, 0, 1), np.clip((seconds - t) / release, 0, 1))
+    return out * gate
+
+
+def pop(freq, seconds=0.09, glide=0.7):
+    """A bubble pop: a sine that jumps up in pitch as it dies away."""
+    t = axis(seconds)
+    f = freq * (1 + glide * (1 - np.exp(-t / 0.012)))
+    phase = 2 * np.pi * np.cumsum(f) / SAMPLE_RATE
+    return np.sin(phase) * np.exp(-t / 0.03) * np.clip(t / 0.001, 0, 1)
+
+
 def mix(events, seconds):
     """Lay (start in seconds, signal, gain) notes on one track. Each note fades over its last 40 ms: one cut off while still ringing clicks."""
     out = np.zeros(int(seconds * SAMPLE_RATE))
@@ -80,9 +96,18 @@ def clashing_strikes(rng):
     return room(rng, mix([(0, a, 1), (0.16, b, 1), (0.42, a, 1), (0.58, b, 1)], 1.3))
 
 
+def hi_lo_alarm(_rng):
+    high, low = beep(midi(95), 0.11, (1, 3)), beep(midi(88), 0.11, (1, 3))
+    return mix([(i * 0.12, high if i % 2 == 0 else low, 1) for i in range(8)], 1.05)
+
+
 def knock_knock(rng):
     knock = struck(rng, midi(81), WOOD, 0.3)
     return room(rng, mix([(0, knock, 1), (0.14, knock, 0.85)], 0.6), wet=0.1)
+
+
+def double_pop(rng):
+    return room(rng, mix([(0, pop(midi(84)), 1), (0.12, pop(midi(79)), 1)], 0.4), wet=0.1)
 
 
 def ding_dong_up(rng):
@@ -94,21 +119,27 @@ def sparkle(rng):
     return room(rng, mix([(i * 0.055, struck(rng, f, GLASS, 1.0), 0.8) for i, f in enumerate(notes)], 1.4), wet=0.22)
 
 
-# The four made sounds. The seed fixes the random partial phases and room, so a rebuild gives the same sound.
+# The six made sounds. The seed fixes the random partial phases and room, so a rebuild gives the same sound.
 SYNTHESISED_SOUNDS = [
     ("sound_clashing_strikes", 1, clashing_strikes),
     ("sound_knock_knock", 2, knock_knock),
     ("sound_ding_dong_up", 3, ding_dong_up),
     ("sound_sparkle", 4, sparkle),
+    ("sound_hi_lo_alarm", 5, hi_lo_alarm),
+    ("sound_double_pop", 6, double_pop),
 ]
 
-# The five Kenney sounds: (raw name, the pack's file name, times played, seconds between starts). The tiny blips play more than once to be noticed.
+# The nine Kenney sounds: (raw name, the pack's file name, times played, seconds between starts). The tiny ones play more than once to be noticed.
 KENNEY_SOUNDS = [
     ("sound_error_blips", "error_001", 3, 0.22),
+    ("sound_falling_zaps", "highDown", 2, 0.45),
     ("sound_three_tone_zap", "zapThreeToneDown", 1, 0),
     ("sound_glass_clinks", "glass_001", 2, 0.2),
-    ("sound_stepping_down", "powerUp3", 1, 0),
+    ("sound_low_question", "question_002", 1, 0),
+    ("sound_pizzicato_fall", "jingles_PIZZI05", 1, 0),
+    ("sound_confirm_rise", "confirmation_002", 1, 0),
     ("sound_confirm_chime", "confirmation_004", 1, 0),
+    ("sound_pizzicato_climb", "jingles_PIZZI02", 1, 0),
 ]
 
 

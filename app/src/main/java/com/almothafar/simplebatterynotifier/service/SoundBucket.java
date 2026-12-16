@@ -17,11 +17,11 @@ import static java.util.Objects.isNull;
  */
 public enum SoundBucket {
 	/** Critical battery and high temperature. */
-	CRITICAL(R.string._pref_key_notifications_alert_sound_ringtone, R.string.notifications_alert_sound_ringtone, BundledSound.CLASHING_STRIKES),
+	CRITICAL(R.string._pref_key_notifications_alert_sound_ringtone, R.string.notifications_alert_sound_ringtone, BundledSound.FALLING_ZAPS),
 	/** Low battery, fast drain and slow charging. */
-	WARNING(R.string._pref_key_notifications_warning_sound_ringtone, R.string.notifications_warning_sound_ringtone, BundledSound.KNOCK_KNOCK),
+	WARNING(R.string._pref_key_notifications_warning_sound_ringtone, R.string.notifications_warning_sound_ringtone, BundledSound.LOW_QUESTION),
 	/** Full charge, the plug-in ding, and any alert without a sound of its own. */
-	DEFAULT(R.string._pref_key_notifications_full_sound_ringtone, R.string.notifications_default_sound_ringtone, BundledSound.DING_DONG_UP);
+	DEFAULT(R.string._pref_key_notifications_full_sound_ringtone, R.string.notifications_default_sound_ringtone, BundledSound.CONFIRM_RISE);
 
 	@StringRes
 	private final int keyRes;

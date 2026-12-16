@@ -58,9 +58,9 @@ public class AlertSoundDefaultsTest {
 	public void unpickedRows_nameTheirBundledDefault() {
 		showBehaviourScreen();
 
-		assertSummaryNames(R.string._pref_key_notifications_alert_sound_ringtone, R.string.sound_name_clashing_strikes);
-		assertSummaryNames(R.string._pref_key_notifications_warning_sound_ringtone, R.string.sound_name_knock_knock);
-		assertSummaryNames(R.string._pref_key_notifications_full_sound_ringtone, R.string.sound_name_ding_dong_up);
+		assertSummaryNames(R.string._pref_key_notifications_alert_sound_ringtone, R.string.sound_name_falling_zaps);
+		assertSummaryNames(R.string._pref_key_notifications_warning_sound_ringtone, R.string.sound_name_low_question);
+		assertSummaryNames(R.string._pref_key_notifications_full_sound_ringtone, R.string.sound_name_confirm_rise);
 	}
 
 	/**
