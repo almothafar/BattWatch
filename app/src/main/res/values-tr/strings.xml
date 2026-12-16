@@ -63,8 +63,6 @@
     <string name="screen_drain_ready_in">%1$s içinde hazır</string>
     <string name="screen_on_drain_counts">ekran açıkken sayılır</string>
     <string name="screen_off_drain_counts">ekran kapalıyken sayılır</string>
-    <string name="battery_design_capacity_unset_dialog_title">Tasarım kapasitesi ayarlanmadı</string>
-    <string name="battery_design_capacity_unset_dialog_message">Bu, pilinizin üretici tarafından belirtilen orijinal kapasitesidir (mAh). Ölçüme dayalı bir pil sağlığı değeri için bunu Pil analizi ekranında ayarlayın — o zamana kadar sağlık, şarj döngülerinden tahmin edilir.</string>
 
     <string name="battery">Pil</string>
     <string name="charger_ac">AC şarj cihazı</string>

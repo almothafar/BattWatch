@@ -18,7 +18,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * {@link BatteryInsightsActivity#capacityRangeMessage(Context)} — the Toast shown when a typed design capacity falls outside the accepted bounds.
+ * {@link DesignCapacityDialog#capacityRangeMessage(Context)} — the Toast shown when a typed design capacity falls outside the accepted bounds.
  * <p>
  * The bounds are the one place in the app where a Latin unit follows a number in translated prose, and they were the case #275 got wrong twice: first by not
  * isolating at all, then by isolating the bare number and leaving the {@code "mAh"} behind in the resource, where it still reordered to the far side of the
@@ -33,7 +33,7 @@ public class CapacityRangeMessageTest {
 
 		@Test
 		public void namesBothBoundsWithTheirUnit() {
-			final String message = BatteryInsightsActivity.capacityRangeMessage(ApplicationProvider.getApplicationContext());
+			final String message = DesignCapacityDialog.capacityRangeMessage(ApplicationProvider.getApplicationContext());
 
 			// The unit now arrives with each bound rather than once at the end of the sentence, so it is named twice.
 			assertEquals("Enter a capacity between 500 mAh and 15000 mAh", message);
@@ -50,7 +50,7 @@ public class CapacityRangeMessageTest {
 			assertEquals("ar-rJO should select Eastern Arabic digits", "٥٠٠", String.format(Locale.getDefault(), "%d", 500));
 
 			final Context context = ApplicationProvider.getApplicationContext();
-			final String message = BatteryInsightsActivity.capacityRangeMessage(context);
+			final String message = DesignCapacityDialog.capacityRangeMessage(context);
 
 			assertTrue(message, message.contains("أدخل سعة"));
 			assertTrue("Eastern digits leaked into the range message: " + message, !message.contains("٥٠٠"));

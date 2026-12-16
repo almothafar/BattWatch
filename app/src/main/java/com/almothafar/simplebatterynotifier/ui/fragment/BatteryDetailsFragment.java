@@ -32,6 +32,7 @@ import com.almothafar.simplebatterynotifier.service.BatteryHealthTracker;
 import com.almothafar.simplebatterynotifier.service.BatteryRateTracker;
 import com.almothafar.simplebatterynotifier.service.ScreenDrainTracker;
 import com.almothafar.simplebatterynotifier.service.SystemService;
+import com.almothafar.simplebatterynotifier.ui.DesignCapacityDialog;
 import com.almothafar.simplebatterynotifier.util.AppPrefs;
 import com.almothafar.simplebatterynotifier.util.GeneralHelper;
 import com.almothafar.simplebatterynotifier.util.TemperatureUtils;
@@ -94,13 +95,18 @@ public class BatteryDetailsFragment extends Fragment {
 	private boolean capacityUnreliable;
 	private String capacityLabel;
 
+	// #437: with no design capacity entered, the row's "tap to set" hint opens the design-capacity dialog right here. Computed in fillBatteryInfo like the
+	// capacity pair above, applied by the row binder to just that row.
+	private boolean designCapacityUnset;
+	private String designCapacityLabel;
+
 	// Per-label value-cell decorations for this refresh, applied by the row binder (#161/#188). Keyed by
 	// the row's current label (unique per row), so a row can be re-bound in place while its decoration
 	// still tracks its live state.
 	//   - valueColorByLabel: the drain-rate colour, amber near the user's limit / red at-or-above it while
 	//     discharging (#108); absent = the default value colour.
 	//   - infoByLabel: the rate/time/current rows stay present even when their value isn't ready yet
-	//     (#188); such a row shows a placeholder — a small worded hint ("calculating", "tap to set") or the
+	//     (#188); such a row shows a placeholder — a small worded hint ("calculating") or the
 	//     "—" dash when genuinely unavailable (#216) — plus a tappable info icon, and this maps the label
 	//     to its {dialogTitleRes, dialogMessageRes}. The time remaining keeps its icon with a figure too (#354).
 	private final Map<String, Integer> valueColorByLabel = new LinkedHashMap<>();
@@ -184,7 +190,7 @@ public class BatteryDetailsFragment extends Fragment {
 			@Override
 			public TableRow createRow(final String label, final CharSequence value) {
 				return createTableRow(view, label, value, cellPadding, cellPaddingTop,
-						isUnreliableRow(label), valueColorFor(label), infoFor(label));
+						isUnreliableRow(label), isSettableRow(label), valueColorFor(label), infoFor(label));
 			}
 
 			@Override
@@ -193,7 +199,7 @@ public class BatteryDetailsFragment extends Fragment {
 				// Only a number earns the arrival fade (#417): the "—" dash is an answer too, but there is nothing in it to welcome.
 				final boolean arrived = isHint(valueView.getText()) && !isHint(value) && !isUnavailable(value);
 				valueView.setText(value);
-				applyValueDecorations(valueView, isUnreliableRow(label), valueColorFor(label), infoFor(label));
+				applyValueDecorations(valueView, isUnreliableRow(label), isSettableRow(label), valueColorFor(label), infoFor(label));
 				if (arrived) {
 					playArrivalFade(valueView);
 				}
@@ -204,6 +210,11 @@ public class BatteryDetailsFragment extends Fragment {
 	/** Only the capacity row gets the amber "unreliable reading" affordance (#94). */
 	private boolean isUnreliableRow(final String label) {
 		return capacityUnreliable && label.equals(capacityLabel);
+	}
+
+	/** Only the design-capacity row, and only while no value is entered, opens the dialog that sets it (#437). */
+	private boolean isSettableRow(String label) {
+		return designCapacityUnset && label.equals(designCapacityLabel);
 	}
 
 	/** The drain-rate row's amber/red colour near the limit while discharging (#108); 0 = default. */
@@ -334,14 +345,21 @@ public class BatteryDetailsFragment extends Fragment {
 	 * @param cellPadding     The horizontal cell padding
 	 * @param cellPaddingTop  The top cell padding
 	 * @param valueUnreliable When true, decorate the value cell with a tappable amber "unreliable reading" icon
+	 * @param settable        When true, a tap on the value cell opens the design-capacity dialog (#437)
 	 * @param valueColor      Colour for the value text, or 0 to keep the default value colour (#108)
 	 * @param info            {dialogTitleRes, dialogMessageRes} for the row's info icon, or null (#188)
 	 *
 	 * @return The created table row
 	 */
-	private TableRow createTableRow(final View view, final String label, final CharSequence value,
-	                                final int cellPadding, final int cellPaddingTop,
-	                                final boolean valueUnreliable, final int valueColor, final int[] info) {
+	private TableRow createTableRow(View view,
+	                                String label,
+	                                CharSequence value,
+	                                int cellPadding,
+	                                int cellPaddingTop,
+	                                boolean valueUnreliable,
+	                                boolean settable,
+	                                int valueColor,
+	                                int[] info) {
 		final TableRow row = new TableRow(view.getContext());
 		final TableRow.LayoutParams layoutParams = new TableRow.LayoutParams(
 				TableRow.LayoutParams.MATCH_PARENT, TableRow.LayoutParams.WRAP_CONTENT, 1.0f);
@@ -353,7 +371,7 @@ public class BatteryDetailsFragment extends Fragment {
 
 		final TextView textViewLabel = createLabelTextView(view, label, cellPadding, cellPaddingTop);
 		final TextView textViewSep = createSeparatorTextView(view);
-		final TextView textViewValue = createValueTextView(view, value, cellPadding, cellPaddingTop, valueUnreliable, valueColor, info);
+		final TextView textViewValue = createValueTextView(view, value, cellPadding, cellPaddingTop, valueUnreliable, settable, valueColor, info);
 
 		// Add views in logical order (label -> separator -> value)
 		// RTL languages will automatically reverse the visual order
@@ -414,6 +432,7 @@ public class BatteryDetailsFragment extends Fragment {
 	 * @param cellPaddingTop The top cell padding
 	 * @param unreliable     When true, append a tappable amber info icon that opens the "unreliable
 	 *                       reading" explanation (#94)
+	 * @param settable       When true, a tap opens the design-capacity dialog (#437)
 	 * @param valueColor     Colour for the value text, or 0 to keep the default value colour (#108)
 	 * @param info           {dialogTitleRes, dialogMessageRes} for the row's info icon, or null (#188)
 	 *
@@ -424,6 +443,7 @@ public class BatteryDetailsFragment extends Fragment {
 	                                     int cellPadding,
 	                                     int cellPaddingTop,
 	                                     boolean unreliable,
+	                                     boolean settable,
 	                                     int valueColor,
 	                                     int[] info) {
 		final TextView textView = new TextView(view.getContext());
@@ -436,7 +456,7 @@ public class BatteryDetailsFragment extends Fragment {
 		textView.setGravity(Gravity.START);
 		textView.setTextDirection(View.TEXT_DIRECTION_LOCALE);
 		textView.setPaddingRelative(cellPadding, 0, 0, cellPaddingTop);
-		applyValueDecorations(textView, unreliable, valueColor, info);
+		applyValueDecorations(textView, unreliable, settable, valueColor, info);
 		return textView;
 	}
 
@@ -444,16 +464,21 @@ public class BatteryDetailsFragment extends Fragment {
 	 * (Re-)apply the per-refresh decorations of a value cell: the rate colour (#108), the capacity row's
 	 * amber "unreliable reading" affordance (#94), and the neutral info affordance on a rate/time/current
 	 * row that is showing a placeholder because its value isn't ready yet (#188/#216), or on the time
-	 * remaining, which keeps it with a figure (#354). Called at creation and on every in-place rebind (#161),
+	 * remaining, which keeps it with a figure (#354), and the design capacity's "tap to set" (#437). Called at creation and on every in-place rebind (#161),
 	 * after the text is set, so it also has to <em>clear</em> all of them when a row's state changes back
 	 * (e.g. the rate finishes warming up and the placeholder becomes a real number).
 	 *
 	 * @param textView   the value cell, its text already set
 	 * @param unreliable when true, decorate with the tappable amber warning icon (capacity, #94)
+	 * @param settable   when true, a tap opens the design-capacity dialog (#437)
 	 * @param valueColor colour for the value text, or 0 for the default value colour
 	 * @param info       {dialogTitleRes, dialogMessageRes} for the neutral info icon (#188), or null
 	 */
-	private void applyValueDecorations(TextView textView, boolean unreliable, int valueColor, int[] info) {
+	private void applyValueDecorations(TextView textView,
+	                                   boolean unreliable,
+	                                   boolean settable,
+	                                   int valueColor,
+	                                   int[] info) {
 		setValueColor(textView, valueColor != 0 ? valueColor : GeneralHelper.getColor(getResources(), R.color.battery_details_value_color));
 		final int iconPadding = GeneralHelper.dpToPixel(getResources(), 6);
 		if (unreliable) {
@@ -463,6 +488,11 @@ public class BatteryDetailsFragment extends Fragment {
 			textView.setCompoundDrawablePadding(iconPadding);
 			textView.setContentDescription(getString(R.string.battery_reading_unreliable_cd));
 			textView.setOnClickListener(v -> showCapacityUnreliableDialog());
+		} else if (settable) {
+			// #437: the hint says "tap to set", so the tap sets. No icon: the hint is the affordance, and the dialog explains the value itself.
+			textView.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0);
+			textView.setContentDescription(null);
+			textView.setOnClickListener(v -> DesignCapacityDialog.show(requireContext(), () -> updateBatteryDetails(batteryDO)));
 		} else if (nonNull(info)) {
 			// #188: neutral info affordance after the value; tap to learn why it isn't ready, or what it means (#354). The description keeps the cell's
 			// own words, which it would otherwise replace for TalkBack.
@@ -539,17 +569,14 @@ public class BatteryDetailsFragment extends Fragment {
 		valuesMap.put(capacityLabel, capacityText);
 
 		// Design (rated) capacity (issue #32). Always present (#188): when the user hasn't entered one it
-		// shows a small "tap to set" hint + info icon pointing to Battery Insights (#216), rather than the
-		// row appearing only once a value is set.
-		final String designCapacityLabel = getString(R.string.design_capacity);
+		// shows a small "tap to set" hint (#216), rather than the row appearing only once a value is set.
+		designCapacityLabel = getString(R.string.design_capacity);
 		final int designCapacity = BatteryHealthTracker.getDesignCapacity(view.getContext());
-		if (designCapacity > 0) {
-			// Western digits (0-9) in every locale — see design_capacity_value / #96.
-			valuesMap.put(designCapacityLabel, isolate(getString(R.string.design_capacity_value, String.valueOf(designCapacity))));
-		} else {
-			putHintRow(designCapacityLabel, R.string.battery_value_tap_to_set,
-					R.string.battery_design_capacity_unset_dialog_title, R.string.battery_design_capacity_unset_dialog_message);
-		}
+		designCapacityUnset = designCapacity <= 0;
+		// Western digits (0-9) in every locale — see design_capacity_value / #96. Unset, the hint's tap opens the design-capacity dialog (#437).
+		valuesMap.put(designCapacityLabel, designCapacityUnset
+		                                   ? hintValue(getString(R.string.battery_value_tap_to_set))
+		                                   : isolate(getString(R.string.design_capacity_value, String.valueOf(designCapacity))));
 
 		// Add charge cycles from the battery health tracker - positioned right after capacity. The
 		// snapshot already carries the OS cycle count, so this triggers no extra sticky read (#161).
@@ -683,12 +710,12 @@ public class BatteryDetailsFragment extends Fragment {
 
 	/**
 	 * Places a row in a transient no-value state (#188/#216): a small dimmed worded hint ("calculating"
-	 * while a live value warms up, "ready in ~12m" for a screen row (#395), "tap to set" for unset config) plus a tappable info icon whose dialog
+	 * while a live value warms up, "ready in ~12m" for a screen row (#395)) plus a tappable info icon whose dialog
 	 * explains why. Keeps the row present so the table doesn't reflow, and reads differently from the
 	 * "—" dash of {@link #putUnavailableRow} so warming-up is never mistaken for not-available.
 	 *
 	 * @param label      the row label
-	 * @param hintRes    the hint text resource (battery_value_calculating / battery_value_tap_to_set)
+	 * @param hintRes    the hint text resource (battery_value_calculating)
 	 * @param titleRes   the info dialog's title resource
 	 * @param messageRes the info dialog's message resource
 	 */
