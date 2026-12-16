@@ -8,7 +8,7 @@ import androidx.preference.Preference;
 
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.service.SoundBucket;
-import com.almothafar.simplebatterynotifier.service.SoundKind;
+import com.almothafar.simplebatterynotifier.service.SoundPick;
 
 import static com.almothafar.simplebatterynotifier.util.BidiText.isolate;
 import static java.util.Objects.isNull;
@@ -104,8 +104,8 @@ public class AlertSoundPreference extends Preference {
 	private void updateSummary() {
 		final Context context = getContext();
 		// Only the three sound settings use this row, so the key always names a bucket.
-		final String uri = SoundBucket.forKey(context, getKey()).soundUri(context, getSharedPreferences());
-		setSummary(withBucketSummary(SoundKind.nameOf(context, uri)));
+		final SoundPick sound = SoundBucket.forKey(context, getKey()).sound(context);
+		setSummary(withBucketSummary(sound.name(context)));
 	}
 
 	/**

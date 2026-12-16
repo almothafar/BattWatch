@@ -492,7 +492,7 @@ public final class NotificationService {
 	 * alert and missed on another.
 	 * <p>
 	 * None of the three has a sound picker of its own, so the sound comes from the severity bucket its channel belongs to
-	 * ({@link NotificationChannels#alertSoundUri}) — the same resolution the channel itself was created with, rather than
+	 * ({@link NotificationChannels#alertSound}) — the same resolution the channel itself was created with, rather than
 	 * the critical pref all three used to reach for regardless of severity (#286).
 	 *
 	 * @param context The application context
@@ -508,7 +508,7 @@ public final class NotificationService {
 
 		if (routing.withinWindow()) {
 			final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-			final String sound = NotificationChannels.alertSoundUri(context, prefs, spec.audibleChannelId());
+			final SoundPick sound = NotificationChannels.alertSound(context, spec.audibleChannelId());
 			AlertSounds.playAlarm(context, sound, QuietHours.shouldIgnoreSilentMode(context, prefs), AppPrefs.vibrateEnabled(context));
 		}
 	}
