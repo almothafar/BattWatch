@@ -102,7 +102,7 @@ final class NotificationChannels {
 		final int version = alertChannelVersion(prefs);
 		final boolean vibrate = AppPrefs.vibrateEnabled(context);
 		for (AlertChannel definition : alertChannels()) {
-			manager.createNotificationChannel(definition.toNotificationChannel(context, prefs, version, vibrate));
+			manager.createNotificationChannel(definition.toNotificationChannel(context, version, vibrate));
 		}
 
 		createOrUpdateSilentChannel(manager, CHANNEL_ID_STATUS,
@@ -154,26 +154,23 @@ final class NotificationChannels {
 	}
 
 	/**
-	 * The sound an alert channel plays: the URI the user picked for the severity bucket that channel belongs to.
+	 * The sound an alert channel plays: what the user picked for the severity bucket that channel belongs to, or the bucket's bundled default.
 	 * <p>
-	 * Three pickers cover six channels, so the two rate alerts and the overheat alert — which have no picker of their
-	 * own — take a bucket that is chosen rather than the critical pref they reached by accident (issue #286). The
-	 * buckets are the ones #223 designs its bundled sounds around and are recorded per channel in
-	 * {@link #alertChannels()}: the critical level and overheating are the same "act now" severity, while low battery,
-	 * fast drain and slow charge are all "something is off, look at it".
+	 * Three pickers cover six channels, so the two rate alerts and the overheat alert — which have no picker of their own — take a bucket that is chosen rather
+	 * than the critical pref they reached by accident (issue #286). The buckets are the ones #223 designs its bundled sounds around and are recorded per
+	 * channel in {@link #alertChannels()}: the critical level and overheating are the same "act now" severity, while low battery, fast drain and slow charge
+	 * are all "something is off, look at it".
 	 * <p>
-	 * The same resolution feeds the channel and {@link AlertSounds#playAlarm}, so the sound a user hears can't depend on
-	 * which of the two paths delivered the alert. An empty result is a real answer, not a missing one: it is what the
-	 * picker's "Silent" option persists, and {@link AlertSounds#soundUriOrSilent} is how both paths read it.
+	 * The same resolution feeds the channel and {@link AlertSounds#playAlarm}, so the sound a user hears can't depend on which of the two paths delivered the
+	 * alert. Silent is a real answer, not a missing one, and both paths read it through {@link SoundPick#uri()}.
 	 *
 	 * @param context       The application context
-	 * @param prefs         the default SharedPreferences, already held by every caller
 	 * @param baseChannelId the unversioned channel ID whose sound is wanted
 	 *
-	 * @return the picked sound URI, empty when the user chose Silent, or the bucket's bundled default when nothing was picked (#426)
+	 * @return the picked sound, or the bucket's bundled default when nothing was picked (#426)
 	 */
-	static String alertSoundUri(Context context, SharedPreferences prefs, String baseChannelId) {
-		return soundBucketFor(baseChannelId).soundUri(context, prefs);
+	static SoundPick alertSound(Context context, String baseChannelId) {
+		return soundBucketFor(baseChannelId).sound(context);
 	}
 
 	/**
@@ -306,15 +303,12 @@ final class NotificationChannels {
 	 * a stored phone default really is a pick.
 	 *
 	 * @param context The application context
-	 * @param prefs   the default SharedPreferences
 	 * @param keepKey a sound setting to leave alone because the user has just picked it, or null
 	 */
-	private static void forgetSavedPhoneDefaults(Context context, SharedPreferences prefs, String keepKey) {
-		final String phoneDefault = SoundKind.phoneDefaultUri();
+	private static void forgetSavedPhoneDefaults(Context context, String keepKey) {
 		for (SoundBucket bucket : SoundBucket.values()) {
-			// An unpicked bucket reads as its bundled default, never as the phone's, so only a stored phone default matches.
-			if (!bucket.key(context).equals(keepKey) && phoneDefault.equals(bucket.soundUri(context, prefs))) {
-				bucket.forgetSound(context, prefs);
+			if (!bucket.key(context).equals(keepKey)) {
+				bucket.forgetPhoneDefault(context);
 			}
 		}
 	}
@@ -339,7 +333,7 @@ final class NotificationChannels {
 	 */
 	private static void reVersionAlertChannels(Context context, NotificationManager manager, SharedPreferences prefs, String changedKey) {
 		if (prefs.getInt(PREF_ALERT_CHANNEL_DEFINITION, 0) < GENERATION_BUNDLED_SOUNDS) {
-			forgetSavedPhoneDefaults(context, prefs, changedKey);
+			forgetSavedPhoneDefaults(context, changedKey);
 		}
 		final int oldVersion = alertChannelVersion(prefs);
 		for (AlertChannel definition : alertChannels()) {
@@ -436,13 +430,12 @@ final class NotificationChannels {
 		 * instead of being re-applied here on the next alert.
 		 *
 		 * @param context The application context
-		 * @param prefs   the default SharedPreferences
 		 * @param version the alert-channel settings version to create at
 		 * @param vibrate whether the channel should vibrate (from the user's Vibrate preference)
 		 *
 		 * @return the channel to hand to {@code NotificationManager.createNotificationChannel}
 		 */
-		NotificationChannel toNotificationChannel(Context context, SharedPreferences prefs, int version, boolean vibrate) {
+		NotificationChannel toNotificationChannel(Context context, int version, boolean vibrate) {
 			final NotificationChannel channel = new NotificationChannel(versionedChannelId(baseId, version),
 					context.getString(nameRes), NotificationManager.IMPORTANCE_HIGH);
 			channel.setDescription(context.getString(descriptionRes));
@@ -452,7 +445,7 @@ final class NotificationChannels {
 			if (vibrate) {
 				channel.setVibrationPattern(SystemService.VIBRATION_PATTERN);
 			}
-			channel.setSound(AlertSounds.soundUriOrSilent(alertSoundUri(context, prefs, baseId)), alertAudioAttributes());
+			channel.setSound(alertSound(context, baseId).uri(), alertAudioAttributes());
 			return channel;
 		}
 	}

@@ -83,16 +83,16 @@ public enum BundledSound {
 	}
 
 	/**
-	 * The bundled sound a stored URI names.
+	 * The bundled sound a URI names.
 	 *
 	 * @param context any context of this app
-	 * @param uri     a stored sound URI, possibly empty or null
+	 * @param uri     a sound's URI, or null for Silent
 	 *
 	 * @return that sound, or null when the URI names anything else, such as one of the phone's own sounds
 	 */
-	public static BundledSound fromUri(Context context, String uri) {
+	static BundledSound fromUri(Context context, Uri uri) {
 		for (BundledSound sound : values()) {
-			if (sound.uri(context).toString().equals(uri)) {
+			if (sound.uri(context).equals(uri)) {
 				return sound;
 			}
 		}

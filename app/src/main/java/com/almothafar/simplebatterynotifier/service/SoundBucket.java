@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import androidx.annotation.StringRes;
+import androidx.preference.PreferenceManager;
 
 import com.almothafar.simplebatterynotifier.R;
 
@@ -69,33 +70,34 @@ public enum SoundBucket {
 	 * The sound this bucket plays now.
 	 *
 	 * @param context any context of this app
-	 * @param prefs   the default SharedPreferences
 	 *
-	 * @return the stored pick, empty when the user chose Silent, or the default sound's URI when nothing was picked
+	 * @return the user's pick, or the default sound when nothing was picked
 	 */
-	public String soundUri(Context context, SharedPreferences prefs) {
-		return prefs.getString(key(context), defaultSound.uri(context).toString());
+	public SoundPick sound(Context context) {
+		final String stored = prefs(context).getString(key(context), null);
+		return isNull(stored) ? SoundPick.of(defaultSound.uri(context)) : SoundPick.fromStored(stored);
 	}
 
 	/**
 	 * Store the user's pick.
 	 *
 	 * @param context any context of this app
-	 * @param prefs   the default SharedPreferences
-	 * @param uri     the picked sound's URI, empty for Silent
+	 * @param sound   the picked sound
 	 */
-	public void storeSound(Context context, SharedPreferences prefs, String uri) {
-		prefs.edit().putString(key(context), uri).apply();
+	public void storeSound(Context context, SoundPick sound) {
+		prefs(context).edit().putString(key(context), sound.stored()).apply();
 	}
 
 	/**
-	 * Forget the user's pick, so the bucket plays its default again.
+	 * Forget the user's pick if it is Phone default, so the bucket plays its bundled default instead (#426).
 	 *
 	 * @param context any context of this app
-	 * @param prefs   the default SharedPreferences
 	 */
-	void forgetSound(Context context, SharedPreferences prefs) {
-		prefs.edit().remove(key(context)).apply();
+	void forgetPhoneDefault(Context context) {
+		// An unpicked bucket reads as its bundled default, never as the phone's, so only a stored Phone default matches.
+		if (SoundPick.phoneDefault().equals(sound(context))) {
+			prefs(context).edit().remove(key(context)).apply();
+		}
 	}
 
 	/**
@@ -116,5 +118,9 @@ public enum SoundBucket {
 			}
 		}
 		return null;
+	}
+
+	private static SharedPreferences prefs(Context context) {
+		return PreferenceManager.getDefaultSharedPreferences(context);
 	}
 }
