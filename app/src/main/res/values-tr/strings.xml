@@ -111,13 +111,19 @@
     <!-- #426: uygulamayla gelen uyarı seslerinin adları -->
     <string name="sound_name_clashing_strikes">Uyumsuz vuruşlar</string>
     <string name="sound_name_error_blips">Hata bipleri</string>
+    <string name="sound_name_hi_lo_alarm">Tiz-pes alarm</string>
+    <string name="sound_name_falling_zaps">Düşen vızıltılar</string>
     <string name="sound_name_three_tone_zap">Üç tonlu vızıltı</string>
     <string name="sound_name_knock_knock">Tak tak</string>
     <string name="sound_name_glass_clinks">Cam şıngırtısı</string>
-    <string name="sound_name_stepping_down">Basamak basamak iniş</string>
+    <string name="sound_name_low_question">Pes soru tonu</string>
+    <string name="sound_name_pizzicato_fall">Pizzicato iniş</string>
+    <string name="sound_name_double_pop">Çift patlama</string>
     <string name="sound_name_ding_dong_up">Yükselen ding-dong</string>
     <string name="sound_name_sparkle">Pırıltı</string>
+    <string name="sound_name_confirm_rise">Yükselen onay</string>
     <string name="sound_name_confirm_chime">Onay zili</string>
+    <string name="sound_name_pizzicato_climb">Pizzicato tırmanış</string>
     <string name="pref_ringtone_summary_with_bucket">%1$s · %2$s</string>
     <string name="notify_for_warning_level">Uyarı seviyesinde bildir</string>
     <string name="notify_for_warning_level_summary_on">Uyarı sesi açık</string>

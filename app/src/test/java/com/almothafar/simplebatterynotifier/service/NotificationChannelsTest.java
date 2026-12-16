@@ -47,9 +47,9 @@ public class NotificationChannelsTest {
 	 * The bundled defaults (#426), spelled out as stored: a URI naming the file, so a stored pick survives an update that renumbers the resources. Restated
 	 * rather than built from {@code BundledSound}, which would make a renamed file pass here and break every stored pick in the field.
 	 */
-	private static final String CLASHING_STRIKES = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_clashing_strikes";
-	private static final String KNOCK_KNOCK = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_knock_knock";
-	private static final String DING_DONG_UP = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_ding_dong_up";
+	private static final String FALLING_ZAPS = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_falling_zaps";
+	private static final String LOW_QUESTION = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_low_question";
+	private static final String CONFIRM_RISE = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_confirm_rise";
 
 	/** What the settings screen used to store the first time it was shown, and what the phone's own picker stores for "Default". */
 	private static final String PHONE_DEFAULT = "content://settings/system/notification_sound";
@@ -181,12 +181,12 @@ public class NotificationChannelsTest {
 
 			NotificationChannels.ensureChannels(context);
 
-			assertEquals(Uri.parse(CLASHING_STRIKES), soundOf(NotificationChannels.CHANNEL_ID_CRITICAL));
-			assertEquals(Uri.parse(CLASHING_STRIKES), soundOf(NotificationChannels.CHANNEL_ID_TEMPERATURE));
-			assertEquals(Uri.parse(KNOCK_KNOCK), soundOf(NotificationChannels.CHANNEL_ID_WARNING));
-			assertEquals(Uri.parse(KNOCK_KNOCK), soundOf(NotificationChannels.CHANNEL_ID_FAST_DRAIN));
-			assertEquals(Uri.parse(KNOCK_KNOCK), soundOf(NotificationChannels.CHANNEL_ID_SLOW_CHARGE));
-			assertEquals(Uri.parse(DING_DONG_UP), soundOf(NotificationChannels.CHANNEL_ID_FULL));
+			assertEquals(Uri.parse(FALLING_ZAPS), soundOf(NotificationChannels.CHANNEL_ID_CRITICAL));
+			assertEquals(Uri.parse(FALLING_ZAPS), soundOf(NotificationChannels.CHANNEL_ID_TEMPERATURE));
+			assertEquals(Uri.parse(LOW_QUESTION), soundOf(NotificationChannels.CHANNEL_ID_WARNING));
+			assertEquals(Uri.parse(LOW_QUESTION), soundOf(NotificationChannels.CHANNEL_ID_FAST_DRAIN));
+			assertEquals(Uri.parse(LOW_QUESTION), soundOf(NotificationChannels.CHANNEL_ID_SLOW_CHARGE));
+			assertEquals(Uri.parse(CONFIRM_RISE), soundOf(NotificationChannels.CHANNEL_ID_FULL));
 		}
 
 		@Test
@@ -428,9 +428,9 @@ public class NotificationChannelsTest {
 
 			NotificationChannels.ensureChannels(context);
 
-			assertEquals(Uri.parse(CLASHING_STRIKES), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_CRITICAL).getSound());
-			assertEquals(Uri.parse(KNOCK_KNOCK), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_WARNING).getSound());
-			assertEquals(Uri.parse(DING_DONG_UP), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_FULL).getSound());
+			assertEquals(Uri.parse(FALLING_ZAPS), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_CRITICAL).getSound());
+			assertEquals(Uri.parse(LOW_QUESTION), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_WARNING).getSound());
+			assertEquals(Uri.parse(CONFIRM_RISE), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_FULL).getSound());
 			assertFalse("the stored phone default is still there, so it would read as a pick",
 					prefs().contains(context.getString(R.string._pref_key_notifications_alert_sound_ringtone)));
 		}
@@ -443,7 +443,7 @@ public class NotificationChannelsTest {
 			NotificationChannels.ensureChannels(context);
 
 			// The old channel was made with the phone's default, and a channel keeps the sound it was made with.
-			assertEquals(Uri.parse(CLASHING_STRIKES), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_CRITICAL).getSound());
+			assertEquals(Uri.parse(FALLING_ZAPS), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_CRITICAL).getSound());
 		}
 
 		@Test
@@ -488,7 +488,7 @@ public class NotificationChannelsTest {
 
 			assertEquals("the phone default was just picked, so it is the user's choice",
 					Uri.parse(PHONE_DEFAULT), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_CRITICAL).getSound());
-			assertEquals(Uri.parse(KNOCK_KNOCK), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_WARNING).getSound());
+			assertEquals(Uri.parse(LOW_QUESTION), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_WARNING).getSound());
 			assertFalse("the saved phone default outlived the upgrade, so it would read as a pick",
 					prefs().contains(context.getString(R.string._pref_key_notifications_warning_sound_ringtone)));
 		}

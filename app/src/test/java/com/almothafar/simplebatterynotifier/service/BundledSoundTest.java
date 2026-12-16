@@ -84,9 +84,9 @@ public class BundledSoundTest {
 
 	@Test
 	public void eachBucket_startsOnTheSoundPickedForIt() {
-		assertSame(BundledSound.CLASHING_STRIKES, SoundBucket.CRITICAL.defaultSound());
-		assertSame(BundledSound.KNOCK_KNOCK, SoundBucket.WARNING.defaultSound());
-		assertSame(BundledSound.DING_DONG_UP, SoundBucket.DEFAULT.defaultSound());
+		assertSame(BundledSound.FALLING_ZAPS, SoundBucket.CRITICAL.defaultSound());
+		assertSame(BundledSound.LOW_QUESTION, SoundBucket.WARNING.defaultSound());
+		assertSame(BundledSound.CONFIRM_RISE, SoundBucket.DEFAULT.defaultSound());
 	}
 
 	@Test
