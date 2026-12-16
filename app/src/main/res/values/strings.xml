@@ -156,6 +156,15 @@
     <string name="sound_name_confirm_rise">Confirm rise</string>
     <string name="sound_name_confirm_chime">Confirm chime</string>
     <string name="sound_name_pizzicato_climb">Pizzicato climb</string>
+    <!-- The sound list a sound row opens (#427): headings, then the choices that are not bundled sounds -->
+    <string name="sound_group_critical">Critical</string>
+    <string name="sound_group_warning">Warning</string>
+    <string name="sound_group_positive">Positive</string>
+    <string name="sound_group_other">Other</string>
+    <string name="sound_choice_phone_default">Phone default</string>
+    <string name="sound_choice_from_phone">Choose from phone…</string>
+    <string name="sound_choice_default">Default</string>
+    <string name="sound_choice_phone_sound">Sound from your phone</string>
     <!-- Sound name, then the alerts it covers -->
     <string name="pref_ringtone_summary_with_bucket">%1$s · %2$s</string>
     <string name="notify_for_warning_level">Notify for warning level</string>

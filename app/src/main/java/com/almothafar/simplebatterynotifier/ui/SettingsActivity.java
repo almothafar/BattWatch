@@ -8,6 +8,8 @@ import androidx.fragment.app.Fragment;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import com.almothafar.simplebatterynotifier.R;
+import com.almothafar.simplebatterynotifier.service.SoundBucket;
+import com.almothafar.simplebatterynotifier.ui.fragment.AlertSoundPickerFragment;
 import com.almothafar.simplebatterynotifier.ui.fragment.CardPreferenceFragment;
 import com.almothafar.simplebatterynotifier.ui.fragment.GenericPreferenceFragment;
 import com.almothafar.simplebatterynotifier.ui.fragment.NotificationDetailsFragment;
@@ -66,8 +68,8 @@ public class SettingsActivity extends BaseActivity implements PreferenceFragment
 	 * The {@code android:fragment} attribute still has to stay in the XML: {@code PreferenceFragmentCompat} only
 	 * routes a click here when {@code getFragment()} is non-null. Its value is no longer read.
 	 * <p>
-	 * The one that opens something else — Status Notification, which opens the notification-details picker (#357, #384) — is told apart by its key, for the
-	 * same reason.
+	 * The rows that open something else are told apart by their key, for the same reason: Status Notification, which opens the notification-details picker
+	 * (#357, #384), and the three sound rows on Notification behaviour, which open the sound list for their bucket (#427).
 	 * <p>
 	 * The title is not set here: the screen sets its own when it resumes (see the class doc).
 	 *
@@ -77,15 +79,8 @@ public class SettingsActivity extends BaseActivity implements PreferenceFragment
 	 */
 	@Override
 	public boolean onPreferenceStartFragment(@NonNull PreferenceFragmentCompat caller, Preference pref) {
-		final Fragment fragment = getString(R.string._pref_key_status_notification).equals(pref.getKey())
-		                          ? new NotificationDetailsFragment()
-		                          : new GenericPreferenceFragment();
-		// For a GenericPreferenceFragment, the category extra picks which preference screen it loads.
-		fragment.setArguments(pref.getExtras());
-		// setTargetFragment() removed - deprecated API, no longer needed for fragment navigation
-
 		// Replace the existing Fragment with the new Fragment
-		getSupportFragmentManager().beginTransaction().replace(R.id.settings_container, fragment).addToBackStack(null).commit();
+		getSupportFragmentManager().beginTransaction().replace(R.id.settings_container, fragmentFor(pref)).addToBackStack(null).commit();
 		return true;
 	}
 
@@ -118,6 +113,26 @@ public class SettingsActivity extends BaseActivity implements PreferenceFragment
 					.replace(R.id.settings_container, new HeaderFragment())
 					.commit();
 		}
+	}
+
+	/**
+	 * The screen a settings row opens.
+	 *
+	 * @param pref the row that was clicked
+	 *
+	 * @return a sound row's sound list, the notification-details picker, or the preference screen the row's category extra names
+	 */
+	private Fragment fragmentFor(Preference pref) {
+		final SoundBucket bucket = SoundBucket.forKey(this, pref.getKey());
+		if (nonNull(bucket)) {
+			return AlertSoundPickerFragment.forBucket(bucket);
+		}
+		final Fragment fragment = getString(R.string._pref_key_status_notification).equals(pref.getKey())
+		                          ? new NotificationDetailsFragment()
+		                          : new GenericPreferenceFragment();
+		// For a GenericPreferenceFragment, the category extra picks which preference screen it loads.
+		fragment.setArguments(pref.getExtras());
+		return fragment;
 	}
 
 	/**

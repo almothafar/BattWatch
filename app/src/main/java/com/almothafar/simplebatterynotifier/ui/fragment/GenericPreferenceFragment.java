@@ -1,17 +1,10 @@
 package com.almothafar.simplebatterynotifier.ui.fragment;
 
-import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.media.RingtoneManager;
-import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -28,7 +21,6 @@ import androidx.preference.TwoStatePreference;
 
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.service.NotificationService;
-import com.almothafar.simplebatterynotifier.ui.preference.RingtonePreference;
 import com.almothafar.simplebatterynotifier.util.AppPrefs;
 import com.almothafar.simplebatterynotifier.util.BatteryPercentFormatter;
 import com.almothafar.simplebatterynotifier.util.TemperatureUtils;
@@ -44,15 +36,10 @@ import static java.util.Objects.nonNull;
 /**
  * Modern preference fragment using AndroidX Preferences
  * <p>
- * Handles preference UI, validation, and summary updates for all app settings.
- * Uses modern Activity Result API for ringtone picker and provides accessible
- * error feedback via Snackbar.
+ * Handles preference UI, validation, and summary updates for all app settings, and provides accessible error feedback via Snackbar.
  */
 public class GenericPreferenceFragment extends CardPreferenceFragment
 		implements SharedPreferences.OnSharedPreferenceChangeListener {
-
-	/** Saved-state key holding {@link #pendingRingtoneKey} across a recreation — see {@link #onSaveInstanceState}. */
-	private static final String PENDING_RINGTONE_KEY = "pendingRingtoneKey";
 
 	/**
 	 * Fragment argument naming which preference screen to inflate. Set in production from the {@code <extra android:name="category">} on each row of
@@ -60,102 +47,12 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 	 */
 	static final String ARG_CATEGORY = "category";
 
-	private String pendingRingtoneKey;
-	private ActivityResultLauncher<Intent> ringtonePickerLauncher;
 	/**
 	 * The toolbar title this screen sets each time it comes on top: its header row's title, picked with the screen itself in {@link #onCreatePreferences}.
 	 * Re-read from resources on every resume rather than kept as text, so it follows an in-app language switch.
 	 */
 	@StringRes
 	private int titleRes = R.string.title_activity_settings;
-
-	/**
-	 * Called when the fragment is first created
-	 * <p>
-	 * Registers the ActivityResultLauncher for handling ringtone picker results
-	 * using modern Activity Result API instead of deprecated startActivityForResult.
-	 *
-	 * @param savedInstanceState Saved state from previous instance
-	 */
-	@Override
-	public void onCreate(final Bundle savedInstanceState) {
-		super.onCreate(savedInstanceState);
-
-		if (nonNull(savedInstanceState)) {
-			pendingRingtoneKey = savedInstanceState.getString(PENDING_RINGTONE_KEY);
-		}
-
-		// Register the activity result launcher for the ringtone picker
-		ringtonePickerLauncher = registerForActivityResult(
-				new ActivityResultContracts.StartActivityForResult(),
-				result -> {
-					if (result.getResultCode() == Activity.RESULT_OK) {
-						final Intent data = result.getData();
-						if (nonNull(data)) {
-							final Uri uri = extractRingtoneUri(data);
-							applyPendingRingtonePick(nonNull(uri) ? uri.toString() : "");
-						}
-					}
-				}
-		);
-	}
-
-	/**
-	 * Remember which sound picker is waiting on the system ringtone picker, so the answer still has somewhere to go if this screen does not survive it.
-	 * <p>
-	 * The picker is a separate activity, and while it is in front this fragment can be destroyed and rebuilt — a rotation, a font-size change, or the
-	 * process being reclaimed, which is routine on the OEMs this app is most used on. Held only in a field, the waiting preference came back null, the
-	 * result was dropped, and the user returned to a screen still showing the old sound with nothing to explain it (#305).
-	 * <p>
-	 * The key is saved rather than the {@link RingtonePreference} itself, and not only because a {@code Preference} cannot be parcelled: the hierarchy is
-	 * re-inflated on the way back, so the object that was clicked no longer exists. A key survives that and re-resolves to the new instance.
-	 *
-	 * @param outState Bundle to save state into
-	 */
-	@Override
-	public void onSaveInstanceState(@NonNull final Bundle outState) {
-		super.onSaveInstanceState(outState);
-		outState.putString(PENDING_RINGTONE_KEY, pendingRingtoneKey);
-	}
-
-	/**
-	 * Hand a sound the user just chose to whichever picker opened the system ringtone picker, resolved by key against the current hierarchy.
-	 * <p>
-	 * Resolving here rather than holding the clicked {@code Preference} is what makes the result survive a recreation (#305): after one, the saved key
-	 * still names a preference on the rebuilt screen, while any retained reference points at a discarded object.
-	 * <p>
-	 * A result with nothing pending is dropped rather than guessed at — there is no safe default, and applying a sound to the wrong severity would be
-	 * worse than the pick being lost.
-	 *
-	 * @param pickedUri the chosen sound URI, empty when the user chose "Silent"
-	 */
-	void applyPendingRingtonePick(String pickedUri) {
-		final Preference pending = nonNull(pendingRingtoneKey) ? findPreference(pendingRingtoneKey) : null;
-		pendingRingtoneKey = null;
-		if (pending instanceof final RingtonePreference ringtone) {
-			applyRingtonePick(requireContext(), ringtone, pickedUri);
-		}
-	}
-
-	/**
-	 * Extract ringtone URI from intent data using type-safe API for API 33+
-	 * <p>
-	 * Uses modern getParcelableExtra(String, Class) for API 33+ with fallback
-	 * to deprecated method for API 26-32 (minSdk is 26).
-	 *
-	 * @param data Intent containing ringtone picker result
-	 * @return Selected ringtone URI, or null if not available
-	 */
-	private Uri extractRingtoneUri(final Intent data) {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-			return data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri.class);
-		} else {
-			// Suppress deprecation warning - this is required for API < 33 compatibility (minSdk is 26)
-			@SuppressWarnings("deprecation")
-			final Uri fallbackUri = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
-			return fallbackUri;
-		}
-	}
 
 	/**
 	 * Called when preferences should be created from XML resource
@@ -389,7 +286,7 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 			case MultiSelectListPreference mlistPref -> updateMultiSelectListPreferenceSummary(mlistPref);
 			case TimePickerPreference timePickerPref -> updateTimePickerPreferenceSummary(sharedPreferences, timePickerPref);
 			default -> {
-				// Other types keep their own summary. RingtonePreference does too: overwriting it here dropped the alerts it drives and named a bundled sound
+				// Other types keep their own summary. AlertSoundPreference does too: overwriting it here dropped the alerts it drives and named a bundled sound
 				// by its file name (#426).
 			}
 		}
@@ -434,29 +331,6 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 		} else if (key.equals(getString(R.string._pref_key_charge_target))) {
 			applyChargeTargetWording(seekBarPref);
 		}
-	}
-
-	/**
-	 * Apply a sound the user just chose in the system ringtone picker: persist it on the preference, and re-create the alert channels so it becomes
-	 * audible.
-	 * <p>
-	 * The refresh is reported from here rather than left to {@link #onSharedPreferenceChanged}, which is where every other channel setting reports its
-	 * change from. The Activity Result API delivers a picker result once the fragment reaches STARTED, and this screen only registers its
-	 * preference-change listener in {@code onResume} — so the write below lands in the one window where nothing is listening, and the pick was saved to
-	 * preferences without ever reaching a channel (#303). Since Android freezes a channel's sound at creation and only a <em>change</em> re-versions the
-	 * channels, that made the pick permanently inaudible rather than merely late.
-	 * <p>
-	 * Reported unconditionally, exactly as {@link #onSharedPreferenceChanged} reports the Vibrate toggle. Whether a setting is worth re-creating the
-	 * channels for is decided by key, in {@code NotificationChannels.affectsAlertChannels}, and never by comparing values at a call site — a second
-	 * opinion here would be the two report sites disagreeing about what a refresh means.
-	 *
-	 * @param context    context to resolve the channel settings against
-	 * @param preference the picker that was clicked
-	 * @param pickedUri  the chosen sound URI, empty when the user chose "Silent"
-	 */
-	static void applyRingtonePick(Context context, RingtonePreference preference, String pickedUri) {
-		preference.setRingtoneUri(pickedUri);
-		NotificationService.refreshAlertChannelsIfAffected(context, preference.getKey());
 	}
 
 	/**
@@ -577,28 +451,7 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 			}
 		} else {
 			updatePreferencesSummary(sharedPreferences, p);
-
-			// Set up click listener for ringtone preferences
-			if (p instanceof final RingtonePreference ringtonePref) {
-				setupRingtonePreferenceListener(ringtonePref);
-			}
 		}
-	}
-
-	/**
-	 * Set up click listener for ringtone preference
-	 * <p>
-	 * Launches the ringtone picker when the preference is clicked.
-	 *
-	 * @param ringtonePref The ringtone preference to configure
-	 */
-	private void setupRingtonePreferenceListener(final RingtonePreference ringtonePref) {
-		ringtonePref.setOnPreferenceClickListener(pref -> {
-			pendingRingtoneKey = pref.getKey();
-			final Intent intent = ringtonePref.createRingtonePickerIntent();
-			ringtonePickerLauncher.launch(intent);
-			return true;
-		});
 	}
 
 }
