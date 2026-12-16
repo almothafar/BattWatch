@@ -139,7 +139,7 @@ public class AlertSoundPickerFragment extends CardPreferenceFragment {
 		final String pick = current();
 		if (!pick.equals(applied)) {
 			applied = pick;
-			NotificationService.refreshAlertChannelsIfAffected(requireContext(), getString(bucket.keyRes()));
+			NotificationService.refreshAlertChannelsIfAffected(requireContext(), bucket.key(requireContext()));
 		}
 	}
 
@@ -151,7 +151,7 @@ public class AlertSoundPickerFragment extends CardPreferenceFragment {
 	 */
 	private void choose(String uri, boolean play) {
 		if (!uri.equals(current())) {
-			PreferenceManager.getDefaultSharedPreferences(requireContext()).edit().putString(getString(bucket.keyRes()), uri).apply();
+			PreferenceManager.getDefaultSharedPreferences(requireContext()).edit().putString(bucket.key(requireContext()), uri).apply();
 		}
 		showPick();
 		if (play) {

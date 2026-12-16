@@ -582,8 +582,6 @@
     <string name="_pref_value_notifications_time_range_end" translatable="false">23:30</string>
     <string name="_pref_value_notifications_time_range_start" translatable="false">06:30</string>
 
-    <!-- Notification service -->
-
     <!-- External endpoints — single source of truth for the links/emails used in code -->
     <string name="feedback_github_url" translatable="false">https://github.com/almothafar/BattWatch/issues/new/choose</string>
     <string name="feedback_support_email" translatable="false">support@almothafar.com</string>

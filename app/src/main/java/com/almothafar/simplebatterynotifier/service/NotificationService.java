@@ -325,7 +325,7 @@ public final class NotificationService {
 		if (!NotificationChannels.affectsAlertChannels(context, prefKey)) {
 			return false;
 		}
-		NotificationChannels.refreshAlertChannels(context);
+		NotificationChannels.refreshAlertChannels(context, prefKey);
 		return true;
 	}
 

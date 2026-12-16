@@ -38,11 +38,12 @@ public enum SoundBucket {
 	/**
 	 * The preference this bucket's pick is stored under.
 	 *
-	 * @return the preference key's string resource
+	 * @param context any context of this app
+	 *
+	 * @return the preference key
 	 */
-	@StringRes
-	public int keyRes() {
-		return keyRes;
+	public String key(Context context) {
+		return context.getString(keyRes);
 	}
 
 	/**
@@ -73,7 +74,17 @@ public enum SoundBucket {
 	 * @return the stored pick, empty when the user chose Silent, or the default sound's URI when nothing was picked
 	 */
 	public String soundUri(Context context, SharedPreferences prefs) {
-		return prefs.getString(context.getString(keyRes), defaultSound.uri(context).toString());
+		return prefs.getString(key(context), defaultSound.uri(context).toString());
+	}
+
+	/**
+	 * Forget the user's pick, so the bucket plays its default again.
+	 *
+	 * @param context any context of this app
+	 * @param prefs   the default SharedPreferences
+	 */
+	void forgetSound(Context context, SharedPreferences prefs) {
+		prefs.edit().remove(key(context)).apply();
 	}
 
 	/**
@@ -89,7 +100,7 @@ public enum SoundBucket {
 			return null;
 		}
 		for (SoundBucket bucket : values()) {
-			if (key.equals(context.getString(bucket.keyRes))) {
+			if (key.equals(bucket.key(context))) {
 				return bucket;
 			}
 		}
