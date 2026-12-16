@@ -18,7 +18,7 @@ import pyloudnorm as pyln
 import soundfile as sf
 from scipy.signal import fftconvolve
 
-SR = 44100
+SAMPLE_RATE = 44100
 TARGET_LUFS = -16.0
 PEAK_CEILING_DB = -1.0
 MAX_SECONDS = 2.0
@@ -35,14 +35,14 @@ def midi(note):
 
 
 def axis(seconds):
-    return np.arange(int(seconds * SR)) / SR
+    return np.arange(int(seconds * SAMPLE_RATE)) / SAMPLE_RATE
 
 
 def struck(rng, freq, partials, seconds, attack=0.0015):
     t = axis(seconds)
     out = np.zeros_like(t)
     for ratio, amp, tau in partials:
-        if freq * ratio < SR * 0.45:
+        if freq * ratio < SAMPLE_RATE * 0.45:
             out += amp * np.sin(2 * np.pi * freq * ratio * t + rng.uniform(0, 2 * np.pi)) * np.exp(-t / tau)
     return out * np.clip(t / attack, 0, 1)
 
@@ -55,12 +55,12 @@ def fm_bell(freq, seconds, ratio=1.4, index=2.2, tau=0.7, index_tau=0.25):
 
 def mix(events, seconds):
     """Lay (start in seconds, signal, gain) notes on one track. Each note fades over its last 40 ms: one cut off while still ringing clicks."""
-    out = np.zeros(int(seconds * SR))
+    out = np.zeros(int(seconds * SAMPLE_RATE))
     for start, signal, gain in events:
-        i = int(start * SR)
+        i = int(start * SAMPLE_RATE)
         end = min(len(out), i + len(signal))
         piece = signal[: end - i].copy()
-        fade = min(len(piece), int(0.04 * SR))
+        fade = min(len(piece), int(0.04 * SAMPLE_RATE))
         piece[-fade:] *= np.linspace(1, 0, fade) ** 2
         out[i:end] += gain * piece
     return out
@@ -95,7 +95,7 @@ def sparkle(rng):
 
 
 # The four made sounds. The seed fixes the random partial phases and room, so a rebuild gives the same sound.
-MADE = [
+SYNTHESISED_SOUNDS = [
     ("sound_clashing_strikes", 1, clashing_strikes),
     ("sound_knock_knock", 2, knock_knock),
     ("sound_ding_dong_up", 3, ding_dong_up),
@@ -103,7 +103,7 @@ MADE = [
 ]
 
 # The five Kenney sounds: (raw name, the pack's file name, times played, seconds between starts). The tiny blips play more than once to be noticed.
-KENNEY = [
+KENNEY_SOUNDS = [
     ("sound_error_blips", "error_001", 3, 0.22),
     ("sound_three_tone_zap", "zapThreeToneDown", 1, 0),
     ("sound_glass_clinks", "glass_001", 2, 0.2),
@@ -114,15 +114,15 @@ KENNEY = [
 
 def finish(signal):
     """Trim the silent tail, match loudness, and keep peaks under the ceiling."""
-    signal = signal[: int(MAX_SECONDS * SR)]
+    signal = signal[: int(MAX_SECONDS * SAMPLE_RATE)]
     signal = signal - np.mean(signal)
     loud = np.nonzero(np.abs(signal) > np.max(np.abs(signal)) * 10 ** (-60 / 20))[0]
     signal = signal[: loud[-1] + 1] if len(loud) else signal
-    fade = min(len(signal), int(0.03 * SR))
+    fade = min(len(signal), int(0.03 * SAMPLE_RATE))
     signal[-fade:] *= np.linspace(1, 0, fade)
     # Short sounds are padded to 0.5 s so the meter has enough blocks to measure them.
-    padded = np.concatenate([signal, np.zeros(max(0, int(0.5 * SR) - len(signal)))])
-    signal = signal * 10 ** ((TARGET_LUFS - pyln.Meter(SR, block_size=0.2).integrated_loudness(padded)) / 20)
+    padded = np.concatenate([signal, np.zeros(max(0, int(0.5 * SAMPLE_RATE) - len(signal)))])
+    signal = signal * 10 ** ((TARGET_LUFS - pyln.Meter(SAMPLE_RATE, block_size=0.2).integrated_loudness(padded)) / 20)
     if 20 * np.log10(np.max(np.abs(signal))) > PEAK_CEILING_DB:
         # Soft-limit rather than turn the whole sound down, so loudness stays matched.
         ceiling = 10 ** (PEAK_CEILING_DB / 20)
@@ -134,25 +134,25 @@ def kenney_sound(packs, stem, times, gap):
     hits = [p for p in packs.rglob("*") if p.stem == stem and p.suffix.lower() in (".ogg", ".wav")]
     if len(hits) != 1:
         raise SystemExit(f"{stem}: expected one file under {packs}, found {len(hits)}")
-    x, sr = sf.read(hits[0])
-    if x.ndim > 1:
-        x = x.mean(axis=1)
-    if sr != SR:
-        raise SystemExit(f"{hits[0]}: {sr} Hz, expected {SR}")
-    lead = np.nonzero(np.abs(x) > np.max(np.abs(x)) * 10 ** (-50 / 20))[0]
-    x = x[lead[0]:]
-    out = np.zeros(int(gap * (times - 1) * SR) + len(x))
+    samples, rate = sf.read(hits[0])
+    if samples.ndim > 1:
+        samples = samples.mean(axis=1)
+    if rate != SAMPLE_RATE:
+        raise SystemExit(f"{hits[0]}: {rate} Hz, expected {SAMPLE_RATE}")
+    lead = np.nonzero(np.abs(samples) > np.max(np.abs(samples)) * 10 ** (-50 / 20))[0]
+    samples = samples[lead[0]:]
+    out = np.zeros(int(gap * (times - 1) * SAMPLE_RATE) + len(samples))
     for i in range(times):
-        start = int(i * gap * SR)
-        out[start:start + len(x)] += x
+        start = int(i * gap * SAMPLE_RATE)
+        out[start:start + len(samples)] += samples
     return out
 
 
 def write(out_dir, name, signal):
     path = out_dir / f"{name}.ogg"
-    sf.write(path, signal.astype(np.float32), SR, format="OGG", subtype="VORBIS")
+    sf.write(path, signal.astype(np.float32), SAMPLE_RATE, format="OGG", subtype="VORBIS")
     decoded, _ = sf.read(path)
-    print(f"{name:24} {len(decoded) / SR:5.2f} s  peak {20 * np.log10(np.max(np.abs(decoded))):5.1f} dBFS  {path.stat().st_size:6} bytes")
+    print(f"{name:24} {len(decoded) / SAMPLE_RATE:5.2f} s  peak {20 * np.log10(np.max(np.abs(decoded))):5.1f} dBFS  {path.stat().st_size:6} bytes")
 
 
 def main():
@@ -161,10 +161,10 @@ def main():
     parser.add_argument("--out", type=Path, default=RAW_DIR, help="where the .ogg files go (default: the app's res/raw)")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    for name, seed, make in MADE:
+    for name, seed, make in SYNTHESISED_SOUNDS:
         write(args.out, name, finish(make(np.random.default_rng(seed))))
     if args.kenney:
-        for name, stem, times, gap in KENNEY:
+        for name, stem, times, gap in KENNEY_SOUNDS:
             write(args.out, name, finish(kenney_sound(args.kenney, stem, times, gap)))
 
 

@@ -467,10 +467,30 @@ public class NotificationChannelsTest {
 			NotificationChannels.ensureChannels(context);
 
 			pickSound(context, R.string._pref_key_notifications_alert_sound_ringtone, PHONE_DEFAULT);
-			NotificationChannels.refreshAlertChannels(context);
+			NotificationService.refreshAlertChannelsIfAffected(context, context.getString(R.string._pref_key_notifications_alert_sound_ringtone));
 			NotificationChannels.ensureChannels(context);
 
 			assertEquals(Uri.parse(PHONE_DEFAULT), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_CRITICAL).getSound());
+		}
+
+		/**
+		 * A sound change records the generation as well, and the migration never fires after that. If an upgraded install's first re-version comes from
+		 * the settings screen, the phone defaults the old screen saved still have to go, while the sound just picked stays, even when it is the phone's
+		 * default.
+		 */
+		@Test
+		public void aSoundChangeBeforeTheMigration_forgetsSavedPhoneDefaults_butKeepsThePick() {
+			pickSounds(context, PICKED_CRITICAL, PHONE_DEFAULT, PHONE_DEFAULT);
+			seedGeneration2Install();
+
+			pickSound(context, R.string._pref_key_notifications_alert_sound_ringtone, PHONE_DEFAULT);
+			NotificationService.refreshAlertChannelsIfAffected(context, context.getString(R.string._pref_key_notifications_alert_sound_ringtone));
+
+			assertEquals("the phone default was just picked, so it is the user's choice",
+					Uri.parse(PHONE_DEFAULT), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_CRITICAL).getSound());
+			assertEquals(Uri.parse(KNOCK_KNOCK), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_WARNING).getSound());
+			assertFalse("the saved phone default outlived the upgrade, so it would read as a pick",
+					prefs().contains(context.getString(R.string._pref_key_notifications_warning_sound_ringtone)));
 		}
 
 		/**

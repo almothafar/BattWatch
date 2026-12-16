@@ -188,9 +188,9 @@ public class RingtonePreference extends Preference {
 		if (nonNull(currentRingtoneUri)) {
 			return currentRingtoneUri;
 		}
-		// An unknown key falls to the default bucket, as an unmapped channel does in the channel registry.
-		final SoundBucket bucket = SoundBucket.forKey(getContext(), getKey());
-		return (nonNull(bucket) ? bucket : SoundBucket.DEFAULT).defaultSound().uri(getContext()).toString();
+		// Only the three sound settings use this row, so the key always names a bucket.
+		final Context context = getContext();
+		return SoundBucket.forKey(context, getKey()).defaultSound().uri(context).toString();
 	}
 
 	/**
