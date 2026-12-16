@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ master, main ]
 
+# Read-only: the job checks out, builds and uploads, and the Gradle cache and artifact uploads use the runner's own token, not GITHUB_TOKEN (#432).
+permissions:
+  contents: read
+
 # Cancel superseded runs on a PR branch when new commits are pushed (saves minutes),
 # but never cancel a master build — every commit on master should build.
 concurrency:
