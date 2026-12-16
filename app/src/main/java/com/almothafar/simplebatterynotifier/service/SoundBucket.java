@@ -78,6 +78,17 @@ public enum SoundBucket {
 	}
 
 	/**
+	 * Store the user's pick.
+	 *
+	 * @param context any context of this app
+	 * @param prefs   the default SharedPreferences
+	 * @param uri     the picked sound's URI, empty for Silent
+	 */
+	public void storeSound(Context context, SharedPreferences prefs, String uri) {
+		prefs.edit().putString(key(context), uri).apply();
+	}
+
+	/**
 	 * Forget the user's pick, so the bucket plays its default again.
 	 *
 	 * @param context any context of this app

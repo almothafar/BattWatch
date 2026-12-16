@@ -6,7 +6,6 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Looper;
@@ -32,8 +31,6 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
-import org.robolectric.annotation.Implementation;
-import org.robolectric.annotation.Implements;
 import org.robolectric.shadows.ShadowActivity;
 
 import java.util.ArrayList;
@@ -45,10 +42,6 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static org.robolectric.Shadows.shadowOf;
 
 /**
@@ -56,7 +49,7 @@ import static org.robolectric.Shadows.shadowOf;
  * including one answered by the phone's own list after the screen was rebuilt (#303, #305).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, shadows = AlertSoundPickerTest.RecordingRingtones.class)
+@Config(sdk = 34, shadows = PhoneRingtones.class)
 public class AlertSoundPickerTest {
 
 	private static final String CLASHING_STRIKES = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_clashing_strikes";
@@ -74,7 +67,7 @@ public class AlertSoundPickerTest {
 
 	@Before
 	public void setUp() {
-		RecordingRingtones.played.clear();
+		PhoneRingtones.played.clear();
 		// Build the channels a pick has to replace, so what follows is a sound changing rather than one appearing.
 		NotificationService.refreshAlertChannelsIfAffected(context, criticalKey());
 	}
@@ -107,7 +100,7 @@ public class AlertSoundPickerTest {
 		row(list, BundledSound.GLASS_CLINKS.name()).performClick();
 
 		assertEquals(GLASS_CLINKS, prefs.getString(criticalKey(), null));
-		assertEquals(List.of(Uri.parse(GLASS_CLINKS)), RecordingRingtones.played);
+		assertEquals(List.of(Uri.parse(GLASS_CLINKS)), PhoneRingtones.played);
 		assertEquals(List.of(BundledSound.GLASS_CLINKS.name()), tickedKeys(list));
 		assertEquals("the channels were re-created on a tap, not on leaving", channelBefore, liveCriticalChannel().getId());
 
@@ -314,20 +307,5 @@ public class AlertSoundPickerTest {
 			}
 		}
 		throw new AssertionError("there is no critical alert channel");
-	}
-
-	/** Robolectric resolves no ringtone at all; this one names a phone sound and records what the list plays. */
-	@Implements(RingtoneManager.class)
-	public static class RecordingRingtones {
-
-		static final List<Uri> played = new ArrayList<>();
-
-		@Implementation
-		protected static Ringtone getRingtone(Context context, Uri uri) {
-			final Ringtone ringtone = mock(Ringtone.class);
-			when(ringtone.getTitle(any())).thenReturn("Phone sound " + uri.getLastPathSegment());
-			doAnswer(invocation -> played.add(uri)).when(ringtone).play();
-			return ringtone;
-		}
 	}
 }

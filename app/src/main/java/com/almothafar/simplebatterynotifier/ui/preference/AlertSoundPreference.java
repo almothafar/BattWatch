@@ -2,18 +2,13 @@ package com.almothafar.simplebatterynotifier.ui.preference;
 
 import android.content.Context;
 import android.content.res.TypedArray;
-import android.media.Ringtone;
-import android.media.RingtoneManager;
-import android.net.Uri;
-import android.provider.Settings;
 import android.util.AttributeSet;
-import android.util.Log;
 
 import androidx.preference.Preference;
 
 import com.almothafar.simplebatterynotifier.R;
-import com.almothafar.simplebatterynotifier.service.BundledSound;
 import com.almothafar.simplebatterynotifier.service.SoundBucket;
+import com.almothafar.simplebatterynotifier.service.SoundKind;
 
 import static com.almothafar.simplebatterynotifier.util.BidiText.isolate;
 import static java.util.Objects.isNull;
@@ -26,7 +21,6 @@ import static java.util.Objects.nonNull;
  * The row stores nothing itself, so a bucket nobody picked for follows its bundled default (#426).
  */
 public class AlertSoundPreference extends Preference {
-	private static final String TAG = "AlertSoundPreference";
 
 	/** The alerts this row's bucket drives, shown after the sound name — see {@code R.styleable.AlertSoundPreference_bucketSummary} (#307). */
 	private String bucketSummary;
@@ -78,37 +72,6 @@ public class AlertSoundPreference extends Preference {
 	}
 
 	/**
-	 * A sound as the user would name it.
-	 *
-	 * @param context any context of this app
-	 * @param uri     a stored sound URI, empty for Silent
-	 *
-	 * @return Silent, a bundled sound's name, Phone default, the phone sound's own title, or a generic name when that title cannot be read
-	 */
-	public static String soundName(Context context, String uri) {
-		if (uri.isEmpty()) {
-			return context.getString(R.string.pref_ringtone_silent);
-		}
-		final BundledSound bundled = BundledSound.fromUri(context, uri);
-		if (nonNull(bundled)) {
-			return context.getString(bundled.nameRes());
-		}
-		if (Settings.System.DEFAULT_NOTIFICATION_URI.toString().equals(uri)) {
-			return context.getString(R.string.sound_choice_phone_default);
-		}
-		try {
-			final Ringtone ringtone = RingtoneManager.getRingtone(context, Uri.parse(uri));
-			if (nonNull(ringtone)) {
-				return ringtone.getTitle(context);
-			}
-		} catch (RuntimeException e) {
-			// Reading a phone sound's title can fail, e.g. SecurityException on a media URI whose permission was revoked. The row still needs a name.
-			Log.w(TAG, "Could not read the title of " + uri, e);
-		}
-		return context.getString(R.string.sound_choice_phone_sound);
-	}
-
-	/**
 	 * Name the bucket's sound on every attach: the sound list stores a pick while this screen sits behind it, and this same row comes back when it returns.
 	 */
 	@Override
@@ -124,8 +87,8 @@ public class AlertSoundPreference extends Preference {
 	 */
 	private void initialize(AttributeSet attrs) {
 		if (nonNull(attrs)) {
-			// Resolved through a TypedArray rather than read off the AttributeSet: bucketSummary is always a @string reference, and the raw attribute value for
-			// one is the unresolved "@2131…" rather than the text. Not try-with-resources — TypedArray only became AutoCloseable in API 31 and minSdk here is 26.
+			// Resolved through a TypedArray, not read off the AttributeSet: bucketSummary is always a @string reference, whose raw attribute value is the
+			// unresolved "@2131…" rather than the text. Not try-with-resources: TypedArray only became AutoCloseable in API 31, and minSdk here is 26.
 			final TypedArray styled = getContext().obtainStyledAttributes(attrs, R.styleable.AlertSoundPreference);
 			try {
 				bucketSummary = styled.getString(R.styleable.AlertSoundPreference_bucketSummary);
@@ -139,10 +102,10 @@ public class AlertSoundPreference extends Preference {
 	 * Show the bucket's sound, followed by the alerts the bucket drives when the row declares any.
 	 */
 	private void updateSummary() {
-		// An unknown key falls to the default bucket, as an unmapped channel does in the channel registry.
-		final SoundBucket bucket = SoundBucket.forKey(getContext(), getKey());
-		final String uri = (nonNull(bucket) ? bucket : SoundBucket.DEFAULT).soundUri(getContext(), getSharedPreferences());
-		setSummary(withBucketSummary(soundName(getContext(), uri)));
+		final Context context = getContext();
+		// Only the three sound settings use this row, so the key always names a bucket.
+		final String uri = SoundBucket.forKey(context, getKey()).soundUri(context, getSharedPreferences());
+		setSummary(withBucketSummary(SoundKind.nameOf(context, uri)));
 	}
 
 	/**

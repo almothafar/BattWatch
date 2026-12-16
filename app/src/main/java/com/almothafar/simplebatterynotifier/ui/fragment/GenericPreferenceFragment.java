@@ -21,8 +21,6 @@ import androidx.preference.TwoStatePreference;
 
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.service.NotificationService;
-import com.almothafar.simplebatterynotifier.service.SoundBucket;
-import com.almothafar.simplebatterynotifier.ui.preference.AlertSoundPreference;
 import com.almothafar.simplebatterynotifier.util.AppPrefs;
 import com.almothafar.simplebatterynotifier.util.BatteryPercentFormatter;
 import com.almothafar.simplebatterynotifier.util.TemperatureUtils;
@@ -38,8 +36,7 @@ import static java.util.Objects.nonNull;
 /**
  * Modern preference fragment using AndroidX Preferences
  * <p>
- * Handles preference UI, validation, and summary updates for all app settings,
- * and provides accessible error feedback via Snackbar.
+ * Handles preference UI, validation, and summary updates for all app settings, and provides accessible error feedback via Snackbar.
  */
 public class GenericPreferenceFragment extends CardPreferenceFragment
 		implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -454,27 +451,7 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 			}
 		} else {
 			updatePreferencesSummary(sharedPreferences, p);
-
-			if (p instanceof final AlertSoundPreference soundRow) {
-				soundRow.setOnPreferenceClickListener(row -> openSoundList(row.getKey()));
-			}
 		}
-	}
-
-	/**
-	 * Open the sound list for one of the three sound rows (#427), on top of this screen so Back returns to it.
-	 *
-	 * @param key the sound row's preference key
-	 *
-	 * @return whether the click was handled: false for a key that names no sound bucket
-	 */
-	private boolean openSoundList(String key) {
-		final SoundBucket bucket = SoundBucket.forKey(requireContext(), key);
-		if (isNull(bucket)) {
-			return false;
-		}
-		getParentFragmentManager().beginTransaction().replace(R.id.settings_container, AlertSoundPickerFragment.forBucket(bucket)).addToBackStack(null).commit();
-		return true;
 	}
 
 }

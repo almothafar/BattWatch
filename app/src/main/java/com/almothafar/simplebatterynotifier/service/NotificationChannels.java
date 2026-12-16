@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.media.AudioAttributes;
-import android.provider.Settings;
 
 import androidx.preference.PreferenceManager;
 
@@ -311,7 +310,7 @@ final class NotificationChannels {
 	 * @param keepKey a sound setting to leave alone because the user has just picked it, or null
 	 */
 	private static void forgetSavedPhoneDefaults(Context context, SharedPreferences prefs, String keepKey) {
-		final String phoneDefault = Settings.System.DEFAULT_NOTIFICATION_URI.toString();
+		final String phoneDefault = SoundKind.phoneDefaultUri();
 		for (SoundBucket bucket : SoundBucket.values()) {
 			// An unpicked bucket reads as its bundled default, never as the phone's, so only a stored phone default matches.
 			if (!bucket.key(context).equals(keepKey) && phoneDefault.equals(bucket.soundUri(context, prefs))) {
