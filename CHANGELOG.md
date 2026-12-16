@@ -1,5 +1,35 @@
 # Changelog
 
+## [3.4.0](https://github.com/almothafar/BattWatch/compare/v3.3.1...v3.4.0) (2026-12-16)
+
+
+### Features
+
+* add Turkish translation ([#400](https://github.com/almothafar/BattWatch/issues/400)) ([2626ecc](https://github.com/almothafar/BattWatch/commit/2626ecc3051c864e0eb92ebe06710137ee458f6a))
+* estimate time remaining over the whole charge, and per screen state ([#394](https://github.com/almothafar/BattWatch/issues/394)) ([925def9](https://github.com/almothafar/BattWatch/commit/925def9796524248523e297b90b95b34fbbd7832))
+* explain a monitoring outage in a popup when the app opens ([#412](https://github.com/almothafar/BattWatch/issues/412)) ([a827824](https://github.com/almothafar/BattWatch/commit/a8278247cd9491d5b259a73bd510d97c71dad273))
+* give the status notification its own settings entry ([#386](https://github.com/almothafar/BattWatch/issues/386)) ([20a64d9](https://github.com/almothafar/BattWatch/commit/20a64d9275b4f64fc74470ca78b0fe9230083275))
+* let users choose the status notification's details ([#379](https://github.com/almothafar/BattWatch/issues/379)) ([331ab8a](https://github.com/almothafar/BattWatch/commit/331ab8a96fb4da9e5dfd102201b5656bc3b6302c))
+* let users reorder the status notification's details ([#383](https://github.com/almothafar/BattWatch/issues/383)) ([165df0c](https://github.com/almothafar/BattWatch/commit/165df0c89845e015deae8e055a74baa3397c686c))
+* make ready values stand out in the details table ([#419](https://github.com/almothafar/BattWatch/issues/419)) ([7105f07](https://github.com/almothafar/BattWatch/commit/7105f079b3f3653317aaf8e6bfa169ec1d1f63f6))
+* order the expanded notification by the chosen details ([#414](https://github.com/almothafar/BattWatch/issues/414)) ([fb9550a](https://github.com/almothafar/BattWatch/commit/fb9550a0f1fbe7b972f6b5dbcd7f63f142d1c35f))
+* pick alert sounds from an in-app list ([#429](https://github.com/almothafar/BattWatch/issues/429)) ([8ef2cff](https://github.com/almothafar/BattWatch/commit/8ef2cff941b690b23c3ee8a062b9989ed52ba0e3))
+* play BattWatch's own alert sounds by default ([#428](https://github.com/almothafar/BattWatch/issues/428)) ([1ea0dee](https://github.com/almothafar/BattWatch/commit/1ea0dee45684bcfed119f84e82b05b6819da6bc1))
+* say when a warming-up screen drain row will be ready ([#418](https://github.com/almothafar/BattWatch/issues/418)) ([3bc8ac0](https://github.com/almothafar/BattWatch/commit/3bc8ac0f9f3ea114a454fb12513825b82db96c10))
+* show a personality message when no notification details are chosen ([#407](https://github.com/almothafar/BattWatch/issues/407)) ([2f9ff68](https://github.com/almothafar/BattWatch/commit/2f9ff68e8149984bd0ffc73e5761a38c212ff0e9))
+* show screen-on and screen-off drain since the last unplug ([#391](https://github.com/almothafar/BattWatch/issues/391)) ([1095310](https://github.com/almothafar/BattWatch/commit/1095310e7e1a22122f65462065bc05527b904347))
+* show when a status notification detail is still calculating or unavailable ([#390](https://github.com/almothafar/BattWatch/issues/390)) ([ed24836](https://github.com/almothafar/BattWatch/commit/ed24836f3fa62100a03a4e1152f93dce2d0aa980))
+* warn once after a fresh install that some phones stop background monitoring ([#413](https://github.com/almothafar/BattWatch/issues/413)) ([e4b9122](https://github.com/almothafar/BattWatch/commit/e4b9122b4af51f67628e2807028146baaa4aa9d5))
+
+
+### Bug Fixes
+
+* draw Latin quantities as written in the Arabic details table ([#424](https://github.com/almothafar/BattWatch/issues/424)) ([d94a3fd](https://github.com/almothafar/BattWatch/commit/d94a3fd2c17a6c4ce725f88a7829f4538ccea85c))
+* ship every language with every Play install ([#389](https://github.com/almothafar/BattWatch/issues/389)) ([cfd451a](https://github.com/almothafar/BattWatch/commit/cfd451a5b808d1695699682f0d2e84a34495fc4d))
+* use sentence case for every UI label ([#416](https://github.com/almothafar/BattWatch/issues/416)) ([7c61b39](https://github.com/almothafar/BattWatch/commit/7c61b39e61f8441de6c76ee742f126171565f018))
+* word notifications in the in-app language on Android 8–12 ([#387](https://github.com/almothafar/BattWatch/issues/387)) ([6efc48f](https://github.com/almothafar/BattWatch/commit/6efc48faf03084ad68cef2c6f4aeeef8d6204e81))
+* write Arabic durations with Arabic units ([#421](https://github.com/almothafar/BattWatch/issues/421)) ([4c4dc85](https://github.com/almothafar/BattWatch/commit/4c4dc8528e1d5806bc140009fef67bde536753cc))
+
 ## [3.3.1](https://github.com/almothafar/BattWatch/compare/v3.3.0...v3.3.1) (2026-09-19)
 
 
