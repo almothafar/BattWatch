@@ -108,7 +108,7 @@ public class AlertSoundPickerFragment extends CardPreferenceFragment {
 		}
 		other = addCategory(screen, R.string.sound_group_other);
 		addChoice(other, KEY_PHONE_DEFAULT, SoundPick.phoneDefault(), getString(R.string.sound_choice_phone_default)).setOrder(0);
-		addChoice(other, KEY_SILENT, SoundPick.silent(), getString(R.string.pref_ringtone_silent)).setOrder(1);
+		addChoice(other, KEY_SILENT, SoundPick.SILENT, getString(R.string.pref_ringtone_silent)).setOrder(1);
 		// Order 2 is left for the phone sound in use; see showPick.
 		final Preference fromPhone = new Preference(context);
 		fromPhone.setKey(KEY_CHOOSE_FROM_PHONE);
@@ -203,8 +203,11 @@ public class AlertSoundPickerFragment extends CardPreferenceFragment {
 		intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, getString(bucket.titleRes()));
 		intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
 		intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true);
-		// Null for Silent, which the phone's list reads as Silent too.
-		intent.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, current().uri());
+		final Uri currentUri = current().uri();
+		// Silent has no URI, so the extra is left out rather than sent as null, which a phone maker's own list might read differently.
+		if (nonNull(currentUri)) {
+			intent.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, currentUri);
+		}
 		stopPreview();
 		phoneList.launch(intent);
 		return true;

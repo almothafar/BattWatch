@@ -89,12 +89,15 @@ public enum SoundBucket {
 	}
 
 	/**
-	 * Forget the user's pick, so the bucket plays its default again.
+	 * Forget the user's pick if it is Phone default, so the bucket plays its bundled default instead (#426).
 	 *
 	 * @param context any context of this app
 	 */
-	void forgetSound(Context context) {
-		prefs(context).edit().remove(key(context)).apply();
+	void forgetPhoneDefault(Context context) {
+		// An unpicked bucket reads as its bundled default, never as the phone's, so only a stored Phone default matches.
+		if (SoundPick.phoneDefault().equals(sound(context))) {
+			prefs(context).edit().remove(key(context)).apply();
+		}
 	}
 
 	/**

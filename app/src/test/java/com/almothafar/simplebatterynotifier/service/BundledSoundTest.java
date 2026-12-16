@@ -62,15 +62,14 @@ public class BundledSoundTest {
 	@Test
 	public void everyUri_readsBackAsItsSound() {
 		for (BundledSound sound : BundledSound.values()) {
-			assertSame(sound, BundledSound.fromUri(context, sound.uri(context).toString()));
+			assertSame(sound, BundledSound.fromUri(context, sound.uri(context)));
 		}
 	}
 
 	@Test
 	public void phoneSounds_andSilent_areNotBundled() {
-		assertNull(BundledSound.fromUri(context, "content://settings/system/notification_sound"));
-		assertNull(BundledSound.fromUri(context, "content://media/internal/audio/media/63"));
-		assertNull(BundledSound.fromUri(context, ""));
+		assertNull(BundledSound.fromUri(context, Uri.parse("content://settings/system/notification_sound")));
+		assertNull(BundledSound.fromUri(context, Uri.parse("content://media/internal/audio/media/63")));
 		assertNull(BundledSound.fromUri(context, null));
 	}
 

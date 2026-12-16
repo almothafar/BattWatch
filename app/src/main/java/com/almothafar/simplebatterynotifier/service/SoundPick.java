@@ -21,23 +21,14 @@ import static java.util.Objects.nonNull;
  */
 public final class SoundPick {
 
-	/** Stored as the empty string, which is how Silent has always been stored, so a Silent picked before this class existed still reads as Silent. */
-	private static final SoundPick SILENT = new SoundPick("");
+	/** The user chose Silent. Stored as the empty string, as Silent always has been, so a Silent picked before this class existed still reads as Silent. */
+	public static final SoundPick SILENT = new SoundPick("");
 	private static final String TAG = "SoundPick";
 
 	private final String stored;
 
 	private SoundPick(String stored) {
 		this.stored = stored;
-	}
-
-	/**
-	 * The user chose Silent.
-	 *
-	 * @return the Silent pick
-	 */
-	public static SoundPick silent() {
-		return SILENT;
 	}
 
 	/**
@@ -68,13 +59,7 @@ public final class SoundPick {
 	 * @return its kind
 	 */
 	public Kind kind(Context context) {
-		if (stored.isEmpty()) {
-			return Kind.SILENT;
-		}
-		if (nonNull(BundledSound.fromUri(context, stored))) {
-			return Kind.BUNDLED;
-		}
-		return equals(phoneDefault()) ? Kind.PHONE_DEFAULT : Kind.PHONE_SOUND;
+		return kindOf(BundledSound.fromUri(context, uri()));
 	}
 
 	/**
@@ -85,9 +70,10 @@ public final class SoundPick {
 	 * @return Silent, a bundled sound's name, Phone default, or the phone sound's own title
 	 */
 	public String name(Context context) {
-		return switch (kind(context)) {
+		final BundledSound bundled = BundledSound.fromUri(context, uri());
+		return switch (kindOf(bundled)) {
 			case SILENT -> context.getString(R.string.pref_ringtone_silent);
-			case BUNDLED -> context.getString(BundledSound.fromUri(context, stored).nameRes());
+			case BUNDLED -> context.getString(bundled.nameRes());
 			case PHONE_DEFAULT -> context.getString(R.string.sound_choice_phone_default);
 			case PHONE_SOUND -> phoneSoundTitle(context);
 		};
@@ -138,6 +124,23 @@ public final class SoundPick {
 	}
 
 	/**
+	 * The kind of sound this is, given the bundled sound it names, which {@link #name} needs as well and so looks up only once.
+	 *
+	 * @param bundled the bundled sound this pick names, or null
+	 *
+	 * @return its kind
+	 */
+	private Kind kindOf(BundledSound bundled) {
+		if (stored.isEmpty()) {
+			return Kind.SILENT;
+		}
+		if (nonNull(bundled)) {
+			return Kind.BUNDLED;
+		}
+		return equals(phoneDefault()) ? Kind.PHONE_DEFAULT : Kind.PHONE_SOUND;
+	}
+
+	/**
 	 * A phone sound's own title, as the phone's list shows it.
 	 *
 	 * @param context any context of this app
@@ -157,7 +160,7 @@ public final class SoundPick {
 		return context.getString(R.string.sound_choice_phone_sound);
 	}
 
-	/** The four kinds of sound a setting can hold, which the sound rows, the sound list and the move to bundled sounds tell apart. */
+	/** The four kinds of sound a setting can hold. */
 	public enum Kind {
 		/** The user chose Silent. */
 		SILENT,

@@ -154,17 +154,15 @@ final class NotificationChannels {
 	}
 
 	/**
-	 * The sound an alert channel plays: the URI the user picked for the severity bucket that channel belongs to.
+	 * The sound an alert channel plays: what the user picked for the severity bucket that channel belongs to, or the bucket's bundled default.
 	 * <p>
-	 * Three pickers cover six channels, so the two rate alerts and the overheat alert — which have no picker of their
-	 * own — take a bucket that is chosen rather than the critical pref they reached by accident (issue #286). The
-	 * buckets are the ones #223 designs its bundled sounds around and are recorded per channel in
-	 * {@link #alertChannels()}: the critical level and overheating are the same "act now" severity, while low battery,
-	 * fast drain and slow charge are all "something is off, look at it".
+	 * Three pickers cover six channels, so the two rate alerts and the overheat alert — which have no picker of their own — take a bucket that is chosen rather
+	 * than the critical pref they reached by accident (issue #286). The buckets are the ones #223 designs its bundled sounds around and are recorded per
+	 * channel in {@link #alertChannels()}: the critical level and overheating are the same "act now" severity, while low battery, fast drain and slow charge
+	 * are all "something is off, look at it".
 	 * <p>
-	 * The same resolution feeds the channel and {@link AlertSounds#playAlarm}, so the sound a user hears can't depend on
-	 * which of the two paths delivered the alert. Silent is a real answer, not a missing one, and both paths read it
-	 * through {@link SoundPick#uri()}.
+	 * The same resolution feeds the channel and {@link AlertSounds#playAlarm}, so the sound a user hears can't depend on which of the two paths delivered the
+	 * alert. Silent is a real answer, not a missing one, and both paths read it through {@link SoundPick#uri()}.
 	 *
 	 * @param context       The application context
 	 * @param baseChannelId the unversioned channel ID whose sound is wanted
@@ -308,11 +306,9 @@ final class NotificationChannels {
 	 * @param keepKey a sound setting to leave alone because the user has just picked it, or null
 	 */
 	private static void forgetSavedPhoneDefaults(Context context, String keepKey) {
-		final SoundPick phoneDefault = SoundPick.phoneDefault();
 		for (SoundBucket bucket : SoundBucket.values()) {
-			// An unpicked bucket reads as its bundled default, never as the phone's, so only a stored phone default matches.
-			if (!bucket.key(context).equals(keepKey) && phoneDefault.equals(bucket.sound(context))) {
-				bucket.forgetSound(context);
+			if (!bucket.key(context).equals(keepKey)) {
+				bucket.forgetPhoneDefault(context);
 			}
 		}
 	}

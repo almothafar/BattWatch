@@ -32,7 +32,7 @@ public class SoundPickTest {
 
 	@Test
 	public void eachKind_isToldApart() {
-		assertEquals(SoundPick.Kind.SILENT, SoundPick.silent().kind(context));
+		assertEquals(SoundPick.Kind.SILENT, SoundPick.SILENT.kind(context));
 		assertEquals(SoundPick.Kind.BUNDLED, sparkle().kind(context));
 		assertEquals(SoundPick.Kind.PHONE_DEFAULT, SoundPick.phoneDefault().kind(context));
 		assertEquals(SoundPick.Kind.PHONE_SOUND, SoundPick.of(PHONE_SOUND).kind(context));
@@ -40,8 +40,8 @@ public class SoundPickTest {
 
 	@Test
 	public void silent_playsNothing_andIsWhatThePhoneListMeansByNoSound() {
-		assertNull(SoundPick.silent().uri());
-		assertEquals(SoundPick.silent(), SoundPick.of(null));
+		assertNull(SoundPick.SILENT.uri());
+		assertEquals(SoundPick.SILENT, SoundPick.of(null));
 	}
 
 	@Test
@@ -53,14 +53,14 @@ public class SoundPickTest {
 
 	@Test
 	public void silent_aBundledSound_andPhoneDefault_areNamedAsTheListNamesThem() {
-		assertEquals(context.getString(R.string.pref_ringtone_silent), SoundPick.silent().name(context));
+		assertEquals(context.getString(R.string.pref_ringtone_silent), SoundPick.SILENT.name(context));
 		assertEquals(context.getString(R.string.sound_name_sparkle), sparkle().name(context));
 		assertEquals(context.getString(R.string.sound_choice_phone_default), SoundPick.phoneDefault().name(context));
 	}
 
 	@Test
 	public void eachKind_readsBackAsItWasStored() {
-		for (SoundPick pick : List.of(SoundPick.silent(), sparkle(), SoundPick.phoneDefault(), SoundPick.of(PHONE_SOUND))) {
+		for (SoundPick pick : List.of(SoundPick.SILENT, sparkle(), SoundPick.phoneDefault(), SoundPick.of(PHONE_SOUND))) {
 			SoundBucket.WARNING.storeSound(context, pick);
 
 			assertEquals(pick, SoundBucket.WARNING.sound(context));

@@ -214,6 +214,18 @@ public class AlertSoundPickerTest {
 		assertEquals(Uri.parse(PHONE_SOUND), liveCriticalChannel().getSound());
 	}
 
+	/** Silent has no URI, so the phone's list opens with no current sound rather than a null one, as it did before #431. */
+	@Test
+	public void chooseFromPhone_withSilentPicked_sendsNoCurrentSound() {
+		prefs.edit().putString(criticalKey(), "").commit();
+		final AlertSoundPickerFragment list = openCriticalList();
+
+		row(list, AlertSoundPickerFragment.KEY_CHOOSE_FROM_PHONE).performClick();
+
+		final ShadowActivity.IntentForResult request = shadowOf(controller.get()).getNextStartedActivityForResult();
+		assertFalse(request.intent.hasExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI));
+	}
+
 	/**
 	 * The phone's list is another app's screen, so this one can be rebuilt while it is open: a rotation, a font-size change, or the process being reclaimed.
 	 * The answer has to land on the rebuilt list (#305).
