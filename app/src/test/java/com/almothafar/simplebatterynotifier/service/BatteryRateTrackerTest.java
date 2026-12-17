@@ -216,6 +216,36 @@ public class BatteryRateTrackerTest {
 		}
 
 		@Test
+		public void subFloorCurrentWithKnownCapacity_takesTheRateFromTheLevelDrop() {
+			// #440: the S23+ reports mA too, but unlike the Kirin its capacity is known. Source A divided the ~0.3 mA it read by that capacity, got 0%/h and
+			// never tried the level drop, so the drain rate sat on "Calculating…" for hours.
+			final List<Sample> window = Arrays.asList(
+					new Sample(0, 61, -316),
+					new Sample(180_000, 60, -316),
+					new Sample(360_000, 60, -316),
+					new Sample(540_000, 59, -316));
+			final BatteryRate rate = BatteryRateTracker.computeRate(window, 4400, false, 540_000, -316);
+
+			assertTrue(rate.hasRate());
+			assertEquals(13, rate.percentPerHour()); // 2% over 9 min
+			assertFalse(rate.hasCurrent());
+		}
+
+		@Test
+		public void subFloorCurrentWhileCharging_takesTheRateFromTheLevelRise() {
+			// #440 on the charger: a 2 A charge reported in mA reads as 2 mA, so the charge rate and time to full need the level rise just the same.
+			final List<Sample> window = Arrays.asList(
+					new Sample(0, 40, 2_000),
+					new Sample(180_000, 42, 2_000),
+					new Sample(360_000, 44, 2_000));
+			final BatteryRate rate = BatteryRateTracker.computeRate(window, 4400, true, 360_000, 2_000);
+
+			assertTrue(rate.hasRate());
+			assertEquals(40, rate.percentPerHour()); // 4% over 6 min
+			assertTrue(rate.charging());
+		}
+
+		@Test
 		public void currentJustBelowDisplayFloor_isHidden() {
 			// 9.4 mA rounds to 9, one below MIN_DISPLAY_CURRENT_MA (#152).
 			final List<Sample> window = Arrays.asList(
