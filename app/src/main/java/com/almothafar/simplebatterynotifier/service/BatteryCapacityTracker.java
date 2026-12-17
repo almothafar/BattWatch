@@ -3,6 +3,8 @@ package com.almothafar.simplebatterynotifier.service;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import static java.util.Objects.nonNull;
+
 /**
  * Learns a <b>stable</b> full-battery-capacity estimate (mAh) by averaging trusted per-tick estimates
  * over time — the denominator that gives the synthesized sub-percent battery display real movement
@@ -147,6 +149,19 @@ public final class BatteryCapacityTracker {
 	 */
 	public static CapacitySummary getCapacitySummary(Context context) {
 		return summarize(loadStats(TransientState.prefs(context)));
+	}
+
+	/**
+	 * The capacity figure to display and measure health from: the stable learned average once one has formed (#116), else this tick's live estimate while
+	 * the learner warms up (or on untrusted-counter devices, where no average forms).
+	 *
+	 * @param context Application context
+	 * @param summary the learned summary the caller already read, or null when none has formed yet
+	 *
+	 * @return a capacity in mAh, or 0 when neither the average nor a live estimate is available
+	 */
+	public static int stableOrLiveCapacityMah(Context context, CapacitySummary summary) {
+		return nonNull(summary) ? summary.averageMah() : SystemService.getBatteryCapacity(context);
 	}
 
 	/**

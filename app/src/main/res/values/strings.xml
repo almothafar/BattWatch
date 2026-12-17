@@ -78,9 +78,6 @@
     <!-- #395: the line under it. Only time in that state counts, which is why the Screen off row stands still while someone looks at it. -->
     <string name="screen_on_drain_counts">counts with the screen on</string>
     <string name="screen_off_drain_counts">counts with the screen off</string>
-    <!-- #188: shown on the always-present Design capacity row when the user hasn\'t entered one -->
-    <string name="battery_design_capacity_unset_dialog_title">Design capacity not set</string>
-    <string name="battery_design_capacity_unset_dialog_message">This is your battery\'s original rated capacity from the manufacturer, in mAh. Set it in Battery insights to unlock a measured battery-health figure — until then, health is estimated from charge cycles.</string>
 
     <string name="battery">On battery</string>
     <string name="charger_ac">AC charger</string>

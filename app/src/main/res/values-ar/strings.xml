@@ -78,9 +78,6 @@
     <string name="screen_drain_ready_in">جاهز بعد %1$s</string>
     <string name="screen_on_drain_counts">يُحتسب والشاشة مضاءة</string>
     <string name="screen_off_drain_counts">يُحتسب والشاشة مطفأة</string>
-    <!-- #188: يظهر في صف السعة التصميمية الدائم عندما لا يُدخل المستخدم قيمة -->
-    <string name="battery_design_capacity_unset_dialog_title">السعة التصميمية غير محددة</string>
-    <string name="battery_design_capacity_unset_dialog_message">هذه هي السعة الأصلية للبطارية حسب مواصفات الشركة المصنّعة، بالملّي أمبير-ساعة. حدّدها من شاشة تحليلات البطارية للحصول على قياس فعلي لصحة البطارية — وحتى ذلك الحين تُقدَّر الصحة من دورات الشحن.</string>
 
     <string name="battery">على البطارية</string>
     <string name="charger_ac">مقبس طاقة</string>
