@@ -121,6 +121,10 @@ This file carries the rules that apply to any edit. The rest live alongside it a
 - Because the branch is short-lived and its name never reaches `master`, the name is a convenience rather than a contract: `feature/<feature-name>`, `fix/<bug-description>`, or the `claude/<topic>` branch an agent session is assigned.
 - Never bump a version by editing a file — release-please owns the number. See [`../CLAUDE.md`](../CLAUDE.md).
 
+### Recorded Decisions
+- **Read the ADRs for an area before proposing a change to how it behaves**, and say so when a proposal contradicts one. [`../docs/adr/`](../docs/adr/) is short, one file per decision.
+- **A PR that settles a behaviour by turning down an alternative records it there**: a new ADR, or an edit to the one it changes. A decision left in an issue, a review or a chat gets proposed again, as #359's rule against a stand-in figure, the charge-connected sound (#288) and graphify labelling (#318) all were.
+
 ### Generated Files
 - **Never commit `graphify-out/` in a feature branch.** The `Graphify Refresh` workflow regenerates it weekly — and on demand, via *Run workflow* — and opens its own `chore:` pull request, so no feature branch has to carry it. One that does buries the change it is meant to show: #314 ("tell the user when the system stopped background monitoring") opened at +6,105/-5,432 for +167/-11 of real code, because a 91,455-line `graph.json` was rewritten beside it. `linguist-generated=true` in `.gitattributes` collapses those files in the diff view but never in the pull request's `+/-` header, so leaving them out of the branch is the only thing that actually helps.
 - Running `graphify update .` locally stays fine and useful — just leave the result out of the commit. This overrides the "After modifying code, run `graphify update .`" line in the graphify sections of [`../CLAUDE.md`](../CLAUDE.md) and [`../AGENTS.md`](../AGENTS.md): those blocks are written by graphify's own installer and are rewritten whenever it reinstalls, so the rule lives here, where an edit survives.
