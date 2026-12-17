@@ -21,6 +21,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import static com.almothafar.simplebatterynotifier.util.BidiText.isolate;
+import static java.util.Objects.isNull;
 
 /**
  * The dialog for setting, editing or clearing the battery's design (rated) capacity. Battery insights opens it from its design-capacity card, and the details
@@ -62,7 +63,7 @@ public final class DesignCapacityDialog {
 		// Override click handlers so invalid input (Save) and the lookup action (Neutral) don't dismiss.
 		dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
 			final CharSequence text = input.getText();
-			if (save(context, text == null ? "" : text.toString())) {
+			if (save(context, isNull(text) ? "" : text.toString())) {
 				onSaved.run();
 				dialog.dismiss();
 			}
@@ -148,8 +149,8 @@ public final class DesignCapacityDialog {
 			return true;
 		}
 
-		// Reject non-numeric / oversized input as a normal validation branch. Bounding it to 1–5
-		// digits here means the parse below provably can't overflow, so no exception handling needed.
+		// Reject non-numeric / oversized input as a normal validation branch. Bounding it to 1–5 digits here means the parse below provably can't overflow,
+		// so no exception handling needed.
 		if (!trimmed.matches("\\d{1," + MAX_DESIGN_CAPACITY_DIGITS + "}")) {
 			showCapacityRangeError(context);
 			return false;

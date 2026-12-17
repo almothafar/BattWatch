@@ -2,7 +2,9 @@ package com.almothafar.simplebatterynotifier.ui.fragment;
 
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.BatteryManager;
+import android.os.Build;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,17 +33,20 @@ import static java.util.Objects.nonNull;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 /**
  * The details table's Design capacity row (#437): with no value entered it says "tap to set", so a tap opens the dialog that sets it, not an info box about
- * where else it could be set. Once a value is in, the row shows it and is no longer a button.
+ * where else it could be set. That dialog is the one Battery insights opens, so its prefill and look-up are checked from here too. Once a value is in, the
+ * row shows it and is no longer a button, and the Capacity row can be checked against it.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public class BatteryDetailsDesignCapacityRowTest {
 
 	private Context context;
+	private AppCompatActivity activity;
 
 	@Before
 	public void setUp() {
@@ -51,7 +56,7 @@ public class BatteryDetailsDesignCapacityRowTest {
 
 	@Test
 	public void tapToSet_opensTheDesignCapacityDialog() {
-		final TextView designCapacity = valueOf(showDetails());
+		final TextView designCapacity = valueCellOf(showDetails(), R.string.design_capacity);
 		assertEquals("premise: nothing entered yet", context.getString(R.string.battery_value_tap_to_set), designCapacity.getText().toString());
 
 		designCapacity.performClick();
@@ -60,8 +65,42 @@ public class BatteryDetailsDesignCapacityRowTest {
 	}
 
 	@Test
+	public void theDialog_comesPrefilledWithTheMeasuredCapacity() {
+		measureA4421MahBattery();
+
+		valueCellOf(showDetails(), R.string.design_capacity).performClick();
+
+		assertEquals("4421", inputOf(latestDialog()).getText().toString());
+	}
+
+	@Test
+	public void aCapacityThatCantBeTrusted_stillExplainsItselfOnTap() {
+		// An entered design capacity is also what lets the Capacity row flag a reading: 4421 mAh is under 40% of 15000, too little to be believed (#94).
+		measureA4421MahBattery();
+		BatteryHealthTracker.setDesignCapacity(context, 15_000);
+		final TextView capacity = valueCellOf(showDetails(), R.string.capacity);
+		assertEquals("premise: the reading is hidden", context.getString(R.string.unknown), capacity.getText().toString());
+
+		capacity.performClick();
+
+		assertEquals(context.getString(R.string.battery_reading_unreliable_dialog_message), messageOf(latestDialog()));
+	}
+
+	@Test
+	public void lookUpMyModel_searchesTheWebForThisPhonesCapacity() {
+		valueCellOf(showDetails(), R.string.design_capacity).performClick();
+
+		latestDialog().getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+
+		final Intent search = shadowOf(activity).getNextStartedActivity();
+		assertNotNull("no browser was opened", search);
+		assertEquals(Intent.ACTION_VIEW, search.getAction());
+		assertTrue(search.getDataString(), search.getDataString().contains(Uri.encode(Build.MODEL + " battery capacity mAh")));
+	}
+
+	@Test
 	public void savingInTheDialog_putsTheValueInTheRow() {
-		final TextView designCapacity = valueOf(showDetails());
+		final TextView designCapacity = valueCellOf(showDetails(), R.string.design_capacity);
 		designCapacity.performClick();
 		final AlertDialog dialog = latestDialog();
 
@@ -79,7 +118,7 @@ public class BatteryDetailsDesignCapacityRowTest {
 	public void anEnteredValue_isShownAndNotTappable() {
 		BatteryHealthTracker.setDesignCapacity(context, 4500);
 
-		final TextView designCapacity = valueOf(showDetails());
+		final TextView designCapacity = valueCellOf(showDetails(), R.string.design_capacity);
 
 		assertEquals(context.getString(R.string.design_capacity_value, "4500"), designCapacity.getText().toString());
 		assertFalse(designCapacity.isClickable());
@@ -100,19 +139,26 @@ public class BatteryDetailsDesignCapacityRowTest {
 		context.sendStickyBroadcast(battery);
 	}
 
+	/** Has the charge counter report 3,536,800 µAh at 80%, which is a 4421 mAh battery. */
+	private void measureA4421MahBattery() {
+		final BatteryManager batteryManager = (BatteryManager) context.getSystemService(Context.BATTERY_SERVICE);
+		shadowOf(batteryManager).setIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER, 3_536_800);
+		shadowOf(batteryManager).setIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY, 80);
+	}
+
 	/** Hosts the fragment the way MainActivity does and returns its table. */
 	private TableLayout showDetails() {
 		final ActivityController<AppCompatActivity> controller = Robolectric.buildActivity(AppCompatActivity.class);
 		controller.get().setTheme(R.style.AppTheme_NoActionBar);
-		final AppCompatActivity activity = controller.setup().get();
+		activity = controller.setup().get();
 		final BatteryDetailsFragment fragment = new BatteryDetailsFragment();
 		activity.getSupportFragmentManager().beginTransaction().add(android.R.id.content, fragment).commitNow();
 		return fragment.requireView().findViewById(R.id.batteryDetailsTable);
 	}
 
-	/** The Design capacity row's value cell; the test fails when the table has no such row. */
-	private TextView valueOf(TableLayout table) {
-		final String label = context.getString(R.string.design_capacity);
+	/** The value cell of the row labelled {@code labelRes}; the test fails when the table has no such row. */
+	private TextView valueCellOf(TableLayout table, int labelRes) {
+		final String label = context.getString(labelRes);
 		for (int i = 0; i < table.getChildCount(); i++) {
 			final TableRow row = (TableRow) table.getChildAt(i);
 			if (label.equals(((TextView) row.getChildAt(0)).getText().toString())) {
