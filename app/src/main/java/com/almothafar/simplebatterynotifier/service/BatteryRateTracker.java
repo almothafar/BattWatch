@@ -57,10 +57,9 @@ public final class BatteryRateTracker {
 
 	// A phone never sources/sinks more than a few amps; anything past this is a bad/units-wrong reading.
 	static final int MAX_PLAUSIBLE_CURRENT_MA = 15000;
-	// Floor for the *displayed* current (#152): below this the reading is either glance-noise (a genuine
-	// sub-10 mA draw only happens in deep sleep) or a wrong-unit misread — Kirin/HiSilicon reports
-	// CURRENT_NOW in mA instead of µA, so a real ~800 mA draw arrives as raw -800 and would otherwise
-	// display as a nonsense "−1 mA". Hide rather than mislead, mirroring #94.
+	// Floor for a current the app trusts (#152): below it the Current row hides the reading and the rate takes the level drop instead (#440). Such a reading is
+	// either glance-noise (a genuine sub-10 mA current only happens in deep sleep) or a wrong-unit misread — Kirin/HiSilicon reports CURRENT_NOW in mA instead
+	// of µA, so a real ~800 mA current arrives as raw -800 and would otherwise display as a nonsense "−1 mA". Hide rather than mislead, mirroring #94.
 	static final int MIN_DISPLAY_CURRENT_MA = 10;
 	// Above this the derived %/h is garbage (e.g. a wrong-unit current); reject rather than display it.
 	static final int MAX_PLAUSIBLE_RATE_PPH = 500;
@@ -360,7 +359,7 @@ public final class BatteryRateTracker {
 	 *
 	 * @return rounded %/h magnitude, or 0 when unavailable
 	 */
-	private static int ratePercentPerHour(final List<Sample> window, final int capacityMah) {
+	private static int ratePercentPerHour(List<Sample> window, int capacityMah) {
 		if (window.size() < 2) {
 			return 0;
 		}
@@ -369,7 +368,7 @@ public final class BatteryRateTracker {
 		final long spanMs = last.timeMillis() - first.timeMillis();
 
 		// Source A: averaged current / capacity (average shared with the displayed avg current, #173). An average under the display floor is no reading to
-		// divide (#440): a phone that reports mA sends a real 316 mA draw as 316 µA, which reads 0%/h here and would hide the level drop below.
+		// divide (#440): a phone that reports mA sends a real 316 mA current as 316 µA, which reads 0%/h here and would hide the level drop below.
 		final int avgMicroAmps = averagedCurrentMicroAmps(window);
 		if (capacityMah > 0 && avgMicroAmps != PROPERTY_UNSUPPORTED && clearsDisplayFloor(avgMicroAmps)) {
 			return (int) Math.round(Math.abs(avgMicroAmps / 1000.0) / capacityMah * 100.0);
@@ -392,7 +391,7 @@ public final class BatteryRateTracker {
 	 *
 	 * @param microAmps current in µA, either sign
 	 *
-	 * @return true when the current is large enough to display
+	 * @return true when the current is large enough to trust
 	 */
 	static boolean clearsDisplayFloor(int microAmps) {
 		return Math.round(Math.abs(microAmps) / 1000f) >= MIN_DISPLAY_CURRENT_MA;

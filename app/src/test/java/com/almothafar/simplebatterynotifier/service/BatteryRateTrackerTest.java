@@ -229,15 +229,24 @@ public class BatteryRateTrackerTest {
 			assertTrue(rate.hasRate());
 			assertEquals(13, rate.percentPerHour()); // 2% over 9 min
 			assertFalse(rate.hasCurrent());
+			assertTrue(rate.hasEstimateRate());
+			assertEquals(272, rate.estimatedMinutes(59)); // 59% at 13 %/h
+		}
+
+		@Test
+		public void zeroCurrentWithKnownCapacity_takesTheRateFromTheLevelDrop() {
+			// #440's table: a current that reads 0 is under the floor as well, so it no longer keeps the rate from the level drop.
+			final List<Sample> window = Arrays.asList(new Sample(0, 61, 0), new Sample(270_000, 60, 0), new Sample(540_000, 59, 0));
+			final BatteryRate rate = BatteryRateTracker.computeRate(window, 4400, false, 540_000, 0);
+
+			assertTrue(rate.hasRate());
+			assertEquals(13, rate.percentPerHour()); // 2% over 9 min
 		}
 
 		@Test
 		public void subFloorCurrentWhileCharging_takesTheRateFromTheLevelRise() {
 			// #440 on the charger: a 2 A charge reported in mA reads as 2 mA, so the charge rate and time to full need the level rise just the same.
-			final List<Sample> window = Arrays.asList(
-					new Sample(0, 40, 2_000),
-					new Sample(180_000, 42, 2_000),
-					new Sample(360_000, 44, 2_000));
+			final List<Sample> window = Arrays.asList(new Sample(0, 40, 2_000), new Sample(180_000, 42, 2_000), new Sample(360_000, 44, 2_000));
 			final BatteryRate rate = BatteryRateTracker.computeRate(window, 4400, true, 360_000, 2_000);
 
 			assertTrue(rate.hasRate());
