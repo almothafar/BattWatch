@@ -24,7 +24,8 @@ import static java.util.Objects.isNull;
  * <p>
  * The %/h is derived best-effort and degrades gracefully:
  * <ol>
- *   <li>From the averaged instantaneous current &divide; full capacity, when both are trustworthy.</li>
+ *   <li>From the averaged instantaneous current &divide; full capacity, when both are trustworthy: a known capacity, and an average that clears
+ *       {@link #MIN_DISPLAY_CURRENT_MA} (#440).</li>
  *   <li>Else from the level change over the window (capacity-free — the path that still works on
  *       Kirin/HiSilicon devices where the charge counter is unreliable, see #69 / #94).</li>
  *   <li>Else no rate (only the raw mA may still be shown).</li>
@@ -56,10 +57,9 @@ public final class BatteryRateTracker {
 
 	// A phone never sources/sinks more than a few amps; anything past this is a bad/units-wrong reading.
 	static final int MAX_PLAUSIBLE_CURRENT_MA = 15000;
-	// Floor for the *displayed* current (#152): below this the reading is either glance-noise (a genuine
-	// sub-10 mA draw only happens in deep sleep) or a wrong-unit misread — Kirin/HiSilicon reports
-	// CURRENT_NOW in mA instead of µA, so a real ~800 mA draw arrives as raw -800 and would otherwise
-	// display as a nonsense "−1 mA". Hide rather than mislead, mirroring #94.
+	// Floor for a current the app trusts (#152): below it the Current row hides the reading and the rate takes the level drop instead (#440). Such a reading is
+	// either glance-noise (a genuine sub-10 mA current only happens in deep sleep) or a wrong-unit misread — Kirin/HiSilicon reports CURRENT_NOW in mA instead
+	// of µA, so a real ~800 mA current arrives as raw -800 and would otherwise display as a nonsense "−1 mA". Hide rather than mislead, mirroring #94.
 	static final int MIN_DISPLAY_CURRENT_MA = 10;
 	// Above this the derived %/h is garbage (e.g. a wrong-unit current); reject rather than display it.
 	static final int MAX_PLAUSIBLE_RATE_PPH = 500;
@@ -351,16 +351,15 @@ public final class BatteryRateTracker {
 	}
 
 	/**
-	 * The smoothed %/h magnitude from a window: source A (averaged current &divide; capacity) preferred,
-	 * source B (level change over time) as the capacity-free fallback. Returns 0 when neither source has
-	 * enough trustworthy data yet.
+	 * The smoothed %/h magnitude from a window: source A (averaged current &divide; capacity) preferred while the average clears the display floor (#440),
+	 * source B (level change over time) as the capacity-free fallback. Returns 0 when neither source has enough trustworthy data yet.
 	 *
 	 * @param window      samples oldest-first
 	 * @param capacityMah measured full capacity in mAh, or 0 when unknown
 	 *
 	 * @return rounded %/h magnitude, or 0 when unavailable
 	 */
-	private static int ratePercentPerHour(final List<Sample> window, final int capacityMah) {
+	private static int ratePercentPerHour(List<Sample> window, int capacityMah) {
 		if (window.size() < 2) {
 			return 0;
 		}
@@ -368,9 +367,10 @@ public final class BatteryRateTracker {
 		final Sample last = window.get(window.size() - 1);
 		final long spanMs = last.timeMillis() - first.timeMillis();
 
-		// Source A: averaged current / capacity (average shared with the displayed avg current, #173).
+		// Source A: averaged current / capacity (average shared with the displayed avg current, #173). An average under the display floor is no reading to
+		// divide (#440): a phone that reports mA sends a real 316 mA current as 316 µA, which reads 0%/h here and would hide the level drop below.
 		final int avgMicroAmps = averagedCurrentMicroAmps(window);
-		if (capacityMah > 0 && avgMicroAmps != PROPERTY_UNSUPPORTED) {
+		if (capacityMah > 0 && avgMicroAmps != PROPERTY_UNSUPPORTED && clearsDisplayFloor(avgMicroAmps)) {
 			return (int) Math.round(Math.abs(avgMicroAmps / 1000.0) / capacityMah * 100.0);
 		}
 
@@ -386,12 +386,12 @@ public final class BatteryRateTracker {
 	}
 
 	/**
-	 * Whether a current clears the display floor (#152): {@link #MIN_DISPLAY_CURRENT_MA} or more once rounded to mA. Shared by the window's gate and the
-	 * screen-on / screen-off averages (#193), so the two can't disagree about what is too small to show.
+	 * Whether a current clears the display floor (#152): {@link #MIN_DISPLAY_CURRENT_MA} or more once rounded to mA. Shared by the window's gate, the rate's
+	 * current source (#440) and the screen-on / screen-off averages (#193), so they can't disagree about what is too small to trust.
 	 *
 	 * @param microAmps current in µA, either sign
 	 *
-	 * @return true when the current is large enough to display
+	 * @return true when the current is large enough to trust
 	 */
 	static boolean clearsDisplayFloor(int microAmps) {
 		return Math.round(Math.abs(microAmps) / 1000f) >= MIN_DISPLAY_CURRENT_MA;
