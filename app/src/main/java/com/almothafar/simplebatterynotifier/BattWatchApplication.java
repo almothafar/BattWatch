@@ -4,16 +4,19 @@ import android.app.Application;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.almothafar.simplebatterynotifier.service.SystemService;
 import com.almothafar.simplebatterynotifier.util.AppPrefs;
 
 /**
- * Applies the stored theme choice (#332) as the process starts.
+ * Applies the stored theme choice (#332) as the process starts, and saves quiet hours once where nothing is saved yet (#448).
  * <p>
  * This exists because the theme and the app language persist differently. {@code setApplicationLocales} is stored for us by AndroidX, so the language picker
  * can be a non-persistent preference that only reflects it. {@link AppCompatDelegate#setDefaultNightMode} writes to a static instead, which dies with the
  * process — so the theme is a normal persisted preference and something has to re-apply it on every start. Here is the only place early enough: the process
  * can be started by the monitoring service or a receiver rather than by an activity, and the mode must be set before the first one inflates or it would open
  * in the wrong theme and then visibly recreate itself.
+ * <p>
+ * Quiet hours need the same early place for another reason: every alert reads them, and the first alert after an update can come from a receiver.
  */
 public class BattWatchApplication extends Application {
 
@@ -21,5 +24,10 @@ public class BattWatchApplication extends Application {
 	public void onCreate() {
 		super.onCreate();
 		AppCompatDelegate.setDefaultNightMode(AppPrefs.themeMode(this));
+		// Quiet hours start off on a new install (#448). An older install that never opened Notification behaviour has nothing saved and had them on by the old
+		// default, so it keeps them: a change that makes the app louder reaches new installs only. Saving either answer is what makes this run once.
+		if (!AppPrefs.quietHoursSaved(this)) {
+			AppPrefs.setQuietHours(this, !SystemService.isFreshInstall(this));
+		}
 	}
 }

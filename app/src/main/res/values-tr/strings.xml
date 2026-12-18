@@ -90,14 +90,18 @@
     <string name="notification_is_sticky">Uyarı bildirimleri kaydırılarak kapatılamaz</string>
     <string name="notification_is_not_sticky">Uyarı bildirimleri normal şekilde kapatılabilir</string>
     <string name="sticky_notification">Kalıcı bildirimler</string>
+    <string name="critical_alerts_still_sound">Kritik uyarılar yine de ses çıkarır</string>
+    <string name="critical_alerts_still_sound_summary_on">Sessiz modda, Rahatsız Etmeyin modunda ya da sessiz saatlerde bile</string>
+    <string name="critical_alerts_still_sound_summary_off">Kritik uyarılar da diğerleri gibi sessiz kalır</string>
     <string name="mute_alerts_in_silent_mode_summary_off">Telefon sessiz modda ya da Rahatsız Etmeyin modundayken bile uyarı sesleri çalar</string>
-    <string name="mute_alerts_in_silent_mode_summary_on">Telefon sessiz modda ya da Rahatsız Etmeyin modundayken uyarılar sessiz kalır</string>
-    <string name="mute_alerts_in_silent_mode">Sessiz modda uyarıları sustur</string>
-    <string name="notifications_time_range_summary_off">Uyarılar günün her saatinde ses çıkarabilir</string>
-    <string name="notifications_time_range_summary_on">Uyarılar yalnızca aşağıdaki saatler arasında ses çıkarır, bu saatlerin dışında sessiz kalır</string>
+    <string name="mute_alerts_in_silent_mode_summary_on">Sessiz modda ve Rahatsız Etmeyin modunda uyarılar sessiz kalır</string>
+    <string name="mute_alerts_in_silent_mode_summary_on_except_critical">Sessiz modda ve Rahatsız Etmeyin modunda kritik olanlar dışında uyarılar sessiz kalır</string>
+    <string name="mute_alerts_in_silent_mode">Sessiz modda ve Rahatsız Etmeyin modunda uyarıları sustur</string>
+    <string name="notifications_time_range_summary_off">Telefon sessize alınmamış olsa bile uyarıları belirli saatlerde sessiz tut</string>
+    <string name="notifications_time_range_summary_on">Uyarılar aşağıdaki saatler arasında da sessiz kalır</string>
     <string name="notifications_time_range">Sessiz saatler</string>
-    <string name="notifications_time_range_start">Uyarılar şu saatten itibaren</string>
-    <string name="notifications_time_range_end">Uyarılar şu saate kadar</string>
+    <string name="quiet_hours_from">Sessizlik başlangıcı</string>
+    <string name="quiet_hours_until">Sessizlik bitişi</string>
     <string name="notifications_vibrate_summary_off">Bildirim titreşimi kapalı</string>
     <string name="notifications_vibrate_summary_on">Bildirim titreşimi açık</string>
     <string name="notifications_alert_sound_ringtone">Kritik seviye sesi</string>
@@ -151,9 +155,6 @@
     <string name="notify_every_tick">Kritik seviyede her %1\'de bildir</string>
     <string name="notify_every_tick_summary_on">Kritik seviyede her %1\'lik düşüşte bildirim açık</string>
     <string name="notify_every_tick_summary_off">Kritik seviyede her %1\'lik düşüşte bildirim kapalı</string>
-    <string name="critical_ignore_quiet_hours">Kritik uyarılar sessiz saatleri yok sayar</string>
-    <string name="critical_ignore_quiet_hours_summary_on">Pil kritik derecede azaldığında sessiz saatlerde de uyarı verilir</string>
-    <string name="critical_ignore_quiet_hours_summary_off">Kritik uyarılar sessiz saatlerde sessiz kalır</string>
 
     <string name="notification_critical_ticker">Pil kritik derecede düşük — %1$s seviyesinin altında</string>
     <string name="notification_critical_title">Pil kritik derecede düşük</string>
@@ -371,9 +372,9 @@
     <string name="pref_cat_title_temperature">Yüksek sıcaklık</string>
     <string name="pref_cat_title_critical">Kritik pil uyarısı</string>
     <string name="pref_cat_title_charging">Şarj</string>
-    <string name="pref_cat_title_sound_vibration">Ses ve titreşim</string>
     <string name="pref_cat_title_alert_sounds">Uyarı sesleri</string>
-    <string name="pref_cat_title_quiet_hours">Sessiz saatler</string>
+    <string name="pref_cat_title_vibration">Titreşim</string>
+    <string name="pref_cat_title_when_alerts_stay_quiet">Uyarılar ne zaman sessiz kalır</string>
     <string name="pref_cat_title_appearance">Bildirim görünümü</string>
 
     <string name="battery_progress_description">Pil yüzde %1$s</string>

@@ -81,6 +81,7 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 				} else if (category.equals(getString(R.string.pref_category_behaviour))) {
 					setPreferencesFromResource(R.xml.pref_behaviour, rootKey);
 					titleRes = R.string.pref_header_behaviour;
+					syncQuietCard();
 				}
 			}
 		}
@@ -260,11 +261,40 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 		// Update summary when preference changes
 		final Preference pref = findPreference(key);
 		updatePreferencesSummary(sharedPreferences, pref);
+		syncQuietCard();
 
 		// The Vibrate toggle and the per-severity sound picks are baked into the alert channels, which Android caches, so
 		// a change to one has to recreate them under new versioned IDs to take effect (#153, #286). Which preferences
 		// those are, and the recreation itself, both belong to the channel registry — this screen only reports the change.
 		NotificationService.refreshAlertChannelsIfAffected(requireContext(), key);
+	}
+
+	/**
+	 * Keep the "When alerts stay quiet" card in step with its own switches (#448), by three rules {@code android:dependency} can't express:
+	 * <ul>
+	 *   <li>"Critical alerts still sound" greys out while Mute and Quiet hours are both off. Every alert then sounds whatever the phone is set to, so there is
+	 *       nothing left for it to get through.</li>
+	 *   <li>Mute's "on" line names the critical exception only while that switch is on.</li>
+	 *   <li>The two times show only while quiet hours are on.</li>
+	 * </ul>
+	 * Does nothing on the other screens this fragment shows, which have no such card.
+	 */
+	private void syncQuietCard() {
+		final TwoStatePreference critical = findPreference(getString(R.string._pref_key_critical_alerts_sound));
+		final TwoStatePreference mute = findPreference(getString(R.string._pref_key_notifications_mute_when_silenced));
+		final TwoStatePreference quietHours = findPreference(getString(R.string._pref_key_notifications_time_range));
+		final Preference quietFrom = findPreference(getString(R.string._pref_key_notifications_time_range_end));
+		final Preference quietUntil = findPreference(getString(R.string._pref_key_notifications_time_range_start));
+		if (isNull(critical) || isNull(mute) || isNull(quietHours) || isNull(quietFrom) || isNull(quietUntil)) {
+			return;
+		}
+
+		critical.setEnabled(mute.isChecked() || quietHours.isChecked());
+		mute.setSummaryOn(critical.isChecked()
+				? R.string.mute_alerts_in_silent_mode_summary_on_except_critical
+				: R.string.mute_alerts_in_silent_mode_summary_on);
+		quietFrom.setVisible(quietHours.isChecked());
+		quietUntil.setVisible(quietHours.isChecked());
 	}
 
 	/**
