@@ -575,7 +575,7 @@ public final class NotificationService {
 			return;
 		}
 
-		// Charge-connected never dings (even inside the window); it just alerts once, quietly.
+		// Sounds outside quiet hours, on purpose (ADR 0005). setOnlyAlertOnce: a re-post while it still shows stays silent.
 		final NotificationCompat.Builder builder = alertBuilder(context, routing.channelId(), spec);
 		builder.setOnlyAlertOnce(true);
 		post(context, spec.notificationId(), builder.build());

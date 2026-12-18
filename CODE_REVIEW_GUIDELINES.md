@@ -770,7 +770,7 @@ When reviewing code, check:
 - [ ] Line width ≤ 160 characters — comments and JavaDoc included — and nothing wrapped that would fit on one line
 - [ ] More than 4 parameters → one per line; chained calls all on one line or one per line
 - [ ] Markdown (and commit/PR/issue text) not hard-wrapped; no tooling metadata or generator footers
-- [ ] A behaviour settled by turning down an alternative is recorded in `docs/adr/`; a change that contradicts an ADR says so and updates it
+- [ ] A change that contradicts an ADR says so and updates that ADR in the same PR; a turned-down alternative a later reader would likely propose again is recorded in `docs/adr/`
 - [ ] Early returns instead of deep nesting
 - [ ] No code duplication (DRY)
 - [ ] Methods ≤ 50 lines
