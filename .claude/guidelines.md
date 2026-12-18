@@ -126,6 +126,12 @@ This file carries the rules that apply to any edit. The rest live alongside it a
 - Running `graphify update .` locally stays fine and useful — just leave the result out of the commit. This overrides the "After modifying code, run `graphify update .`" line in the graphify sections of [`../CLAUDE.md`](../CLAUDE.md) and [`../AGENTS.md`](../AGENTS.md): those blocks are written by graphify's own installer and are rewritten whenever it reinstalls, so the rule lives here, where an edit survives.
 - Two mechanisms enforce this, so it does not rest on anyone having read the paragraph above. Server-side, the `Graphify Guard` workflow fails any pull request that touches `graphify-out/` from a branch other than `chore/graphify-refresh`. Locally, [`.githooks/pre-commit`](../.githooks/pre-commit) unstages those files for you — it leaves the refreshed graph in the working tree, so `graphify query` is unaffected — and it needs activating once per clone with `git config core.hooksPath .githooks`. The hook is the convenience; the workflow is the guarantee, because `git commit --no-verify` and `git commit -- <paths>` both slip past a hook and a fresh clone has no hooks configured at all.
 
+## Recorded Decisions
+
+- **Before proposing or building a change to how an area behaves, read its ADRs** in [`../docs/adr/`](../docs/adr/). If the change contradicts one, say so before going further.
+- **A PR that changes what an ADR records updates that ADR in the same PR**, or adds a new one that supersedes it.
+- **Record a decision when a later reader would likely propose its turned-down alternative again**, whether a PR settles it or an issue closes with it. Left only in an issue, a review or a chat, it comes back.
+
 ## Questions or Clarifications?
 
 When in doubt:
