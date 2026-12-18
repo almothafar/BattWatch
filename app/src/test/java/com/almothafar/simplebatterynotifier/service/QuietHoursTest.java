@@ -16,7 +16,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Unit tests for the pure quiet-hours / silent-mode policy in {@link QuietHours}: the time-range check,
- * the critical-override gating and the corrupt-bound fallback.
+ * the critical-override gating, the silenced-phone rule and the corrupt-bound fallback.
  * Times are expressed as minutes since midnight (hour * 60 + minute).
  */
 @RunWith(Enclosed.class)
@@ -78,7 +78,7 @@ public class QuietHoursTest {
 
 		@Parameter(0) public boolean withinWindow;
 		@Parameter(1) public boolean isCritical;
-		@Parameter(2) public boolean criticalIgnoresQuietHours;
+		@Parameter(2) public boolean criticalAlertsSound;
 		@Parameter(3) public boolean expected;
 
 		@Parameters(name = "within={0} critical={1} override={2} -> {3}")
@@ -95,7 +95,36 @@ public class QuietHoursTest {
 		@Test
 		public void matchesExpected() {
 			assertEquals(expected,
-					QuietHours.alertsAllowedNow(withinWindow, isCritical, criticalIgnoresQuietHours));
+					QuietHours.alertsAllowedNow(withinWindow, isCritical, criticalAlertsSound));
+		}
+	}
+
+	/**
+	 * {@link QuietHours#soundsWhileSilenced(boolean, boolean, boolean)}: alerts follow silent mode and Do Not Disturb unless muting is off, and the critical
+	 * alert gets through on its own switch (#448).
+	 */
+	@RunWith(Parameterized.class)
+	public static class SoundsWhileSilenced {
+
+		@Parameter(0) public boolean muteWhenSilenced;
+		@Parameter(1) public boolean isCritical;
+		@Parameter(2) public boolean criticalAlertsSound;
+		@Parameter(3) public boolean expected;
+
+		@Parameters(name = "mute={0} critical={1} criticalSwitch={2} -> {3}")
+		public static Collection<Object[]> data() {
+			return Arrays.asList(new Object[][]{
+					{true, false, true, false},    // muted -> an ordinary alert follows the phone, whatever the critical switch says
+					{true, true, true, true},      // muted -> the critical alert still sounds while its switch is on
+					{true, true, false, false},    // muted -> and follows the phone once its switch is off
+					{false, false, false, true},   // muting off -> every alert sounds through
+					{false, true, false, true},    // muting off -> the critical alert too, whatever its switch says
+			});
+		}
+
+		@Test
+		public void matchesExpected() {
+			assertEquals(expected, QuietHours.soundsWhileSilenced(muteWhenSilenced, isCritical, criticalAlertsSound));
 		}
 	}
 

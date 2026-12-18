@@ -5,8 +5,8 @@
 
      Appearance leads (#265): its two settings are the ones users change and then verify right
      away, while sound and quiet hours are set once and forgotten. Below the four-row Quiet Hours
-     block it fell off-screen on shorter devices. Alert Sounds sits above Sound & Vibration for the
-     same reason — it is the block most likely to be looked for, and Quiet Hours stays last. -->
+     block it fell off-screen on shorter devices. Alert Sounds sits above Vibration for the same
+     reason — it is the block most likely to be looked for, and When Alerts Stay Quiet stays last. -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
@@ -43,8 +43,8 @@
          the overheat sound, and the warning picker also sets fast-drain and slow-charge. Under a per-event category that
          scope was invisible, so each carries a summary naming every alert it drives.
 
-         Their own category rather than joining Sound & Vibration below: these three are per-severity, while mute-in-
-         silent-mode and vibrate apply to every alert. One category holding both reintroduces the same scope confusion.
+         Their own category rather than joining the cards below: these three are per-severity, while vibrate and the quiet
+         settings cover every alert. One category holding both reintroduces the same scope confusion.
 
          The warning and default pickers dropped the android:dependency they carried on the Alerts screen. It could not
          survive the move (a dependency only resolves inside one hierarchy, and the toggles stayed behind), and it was
@@ -81,18 +81,8 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/pref_cat_title_sound_vibration"
+        android:title="@string/pref_cat_title_vibration"
         app:iconSpaceReserved="false">
-
-        <SwitchPreference
-            android:defaultValue="false"
-            android:key="@string/_pref_key_notifications_apply_silent_mode"
-            android:summaryOff="@string/mute_alerts_in_silent_mode_summary_off"
-            android:summaryOn="@string/mute_alerts_in_silent_mode_summary_on"
-            android:switchTextOff="@string/off"
-            android:switchTextOn="@string/on"
-            android:title="@string/mute_alerts_in_silent_mode"
-            app:iconSpaceReserved="false" />
 
         <SwitchPreference
             android:defaultValue="true"
@@ -106,12 +96,36 @@
 
     </PreferenceCategory>
 
+    <!-- When alerts stay quiet (#448). The critical switch comes first because it covers every row below it. Three rules android:dependency can't express
+         live in GenericPreferenceFragment: the critical switch greys out while Mute and Quiet hours are both off, the times show only while quiet hours are
+         on, and Mute's "on" line names the critical exception while that switch is on. Mute has a new key so its new default reaches everyone; quiet hours
+         start off on new installs only (BattWatchApplication). AppPrefsTest holds the three defaults to AppPrefs'. -->
     <PreferenceCategory
-        android:title="@string/pref_cat_title_quiet_hours"
+        android:title="@string/pref_cat_title_when_alerts_stay_quiet"
         app:iconSpaceReserved="false">
 
         <SwitchPreference
             android:defaultValue="true"
+            android:key="@string/_pref_key_critical_alerts_sound"
+            android:summaryOff="@string/critical_alerts_still_sound_summary_off"
+            android:summaryOn="@string/critical_alerts_still_sound_summary_on"
+            android:switchTextOff="@string/off"
+            android:switchTextOn="@string/on"
+            android:title="@string/critical_alerts_still_sound"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+            android:defaultValue="true"
+            android:key="@string/_pref_key_notifications_mute_when_silenced"
+            android:summaryOff="@string/mute_alerts_in_silent_mode_summary_off"
+            android:summaryOn="@string/mute_alerts_in_silent_mode_summary_on"
+            android:switchTextOff="@string/off"
+            android:switchTextOn="@string/on"
+            android:title="@string/mute_alerts_in_silent_mode"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+            android:defaultValue="false"
             android:key="@string/_pref_key_notifications_time_range"
             android:summaryOff="@string/notifications_time_range_summary_off"
             android:summaryOn="@string/notifications_time_range_summary_on"
@@ -120,32 +134,17 @@
             android:title="@string/notifications_time_range"
             app:iconSpaceReserved="false" />
 
+        <!-- The saved times keep their keys. The switch still limits alerts to an allowed window, so quiet starts where that window ends. -->
         <com.almothafar.simplebatterynotifier.ui.preference.TimePickerPreference
-            android:dependency="@string/_pref_key_notifications_time_range"
-            android:defaultValue="@string/_pref_value_notifications_time_range_start"
-            android:key="@string/_pref_key_notifications_time_range_start"
-            android:title="@string/notifications_time_range_start"
-            app:iconSpaceReserved="false" />
-
-        <com.almothafar.simplebatterynotifier.ui.preference.TimePickerPreference
-            android:dependency="@string/_pref_key_notifications_time_range"
             android:defaultValue="@string/_pref_value_notifications_time_range_end"
             android:key="@string/_pref_key_notifications_time_range_end"
-            android:title="@string/notifications_time_range_end"
+            android:title="@string/quiet_hours_from"
             app:iconSpaceReserved="false" />
 
-        <!-- Moved next to the quiet-hours window it overrides (#112); previously sat under the
-             Critical category on another screen. Greyed out while quiet hours are off, when it
-             has no effect (the stored value and alert logic are untouched by the dependency). -->
-        <SwitchPreference
-            android:defaultValue="true"
-            android:dependency="@string/_pref_key_notifications_time_range"
-            android:key="@string/_pref_key_critical_ignore_quiet_hours"
-            android:summaryOff="@string/critical_ignore_quiet_hours_summary_off"
-            android:summaryOn="@string/critical_ignore_quiet_hours_summary_on"
-            android:switchTextOff="@string/off"
-            android:switchTextOn="@string/on"
-            android:title="@string/critical_ignore_quiet_hours"
+        <com.almothafar.simplebatterynotifier.ui.preference.TimePickerPreference
+            android:defaultValue="@string/_pref_value_notifications_time_range_start"
+            android:key="@string/_pref_key_notifications_time_range_start"
+            android:title="@string/quiet_hours_until"
             app:iconSpaceReserved="false" />
 
     </PreferenceCategory>

@@ -281,6 +281,36 @@ public class AppPrefsTest {
 			assertFalse(AppPrefs.vibrateEnabled(context));
 		}
 
+		/** The three quiet switches (#448): alerts follow the phone, the critical alert still sounds, and quiet hours start off. */
+		@Test
+		public void quietSwitches_defaultToFollowingThePhone() {
+			// The app's start saves quiet hours on every install, so their default only shows once that answer is taken away.
+			forgetQuietHours();
+
+			assertTrue(AppPrefs.muteWhenSilenced(context));
+			assertTrue(AppPrefs.criticalAlertsSound(context));
+			assertFalse(AppPrefs.quietHoursOn(context));
+		}
+
+		/** Nothing saved is what marks an older install that had quiet hours on by the old default, so a saved "off" must not read the same. */
+		@Test
+		public void quietHoursSaved_tellsASavedOffFromNothingSaved() {
+			forgetQuietHours();
+			assertFalse(AppPrefs.quietHoursSaved(context));
+
+			AppPrefs.setQuietHours(context, false);
+			assertTrue(AppPrefs.quietHoursSaved(context));
+			assertFalse(AppPrefs.quietHoursOn(context));
+		}
+
+		/** The framework reads each switch's default from the screen's XML, so a mismatch there would show one default on screen and act on the other. */
+		@Test
+		public void xmlQuietSwitchDefaults_matchTheFacadeConstants() throws Exception {
+			assertEquals(AppPrefs.DEFAULT_MUTE_WHEN_SILENCED, xmlBooleanDefaultOf(R.xml.pref_behaviour, R.string._pref_key_notifications_mute_when_silenced));
+			assertEquals(AppPrefs.DEFAULT_CRITICAL_ALERTS_SOUND, xmlBooleanDefaultOf(R.xml.pref_behaviour, R.string._pref_key_critical_alerts_sound));
+			assertEquals(AppPrefs.DEFAULT_QUIET_HOURS, xmlBooleanDefaultOf(R.xml.pref_behaviour, R.string._pref_key_notifications_time_range));
+		}
+
 		/**
 		 * A value that is no setting: the marker {@code MainActivity} leaves on every launch, which tells the first launch of a fresh install from an outage
 		 * (#410).
@@ -504,6 +534,23 @@ public class AppPrefsTest {
 				final int ref = parser.getAttributeResourceValue(i, 0);
 				return ref == 0 ? parser.getAttributeValue(i) : context.getString(ref);
 			}, null);
+		}
+
+		/** Take away the quiet-hours answer the app's start saved, as on an install that never had one. */
+		private void forgetQuietHours() {
+			PreferenceManager.getDefaultSharedPreferences(context).edit().remove(context.getString(R.string._pref_key_notifications_time_range)).commit();
+		}
+
+		/**
+		 * Like {@link #xmlStringDefaultOf}, for a switch's boolean {@code android:defaultValue}.
+		 *
+		 * @param screenRes the preference screen declaring it
+		 * @param keyRes    the switch's own key string resource
+		 *
+		 * @return the declared default, or {@code null} when the switch or its attribute is gone
+		 */
+		private Boolean xmlBooleanDefaultOf(int screenRes, int keyRes) throws Exception {
+			return attrOf(screenRes, keyRes, android.R.attr.defaultValue, (parser, i) -> parser.getAttributeBooleanValue(i, false), null);
 		}
 
 		/**

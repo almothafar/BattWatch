@@ -128,7 +128,7 @@ public final class NotificationService {
 		post(context, NOTIFICATION_ID, notification);
 
 		if (config.alertsAllowed) {
-			AlertSounds.playAlarm(context, config.alarmSound, config.ignoreSilent, config.vibrate);
+			AlertSounds.playAlarm(context, config.alarmSound, config.soundsWhileSilenced, config.vibrate);
 		}
 	}
 
@@ -507,9 +507,10 @@ public final class NotificationService {
 		post(context, spec.notificationId(), alertBuilder(context, routing.channelId(), spec).build());
 
 		if (routing.withinWindow()) {
-			final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 			final SoundPick sound = NotificationChannels.alertSound(context, spec.audibleChannelId());
-			AlertSounds.playAlarm(context, sound, QuietHours.shouldIgnoreSilentMode(context, prefs), AppPrefs.vibrateEnabled(context));
+			// None of the three is the critical alert, so silent mode and Do Not Disturb keep them quiet unless the user turned muting off (#448).
+			final boolean soundsWhileSilenced = !AppPrefs.muteWhenSilenced(context);
+			AlertSounds.playAlarm(context, sound, soundsWhileSilenced, AppPrefs.vibrateEnabled(context));
 		}
 	}
 

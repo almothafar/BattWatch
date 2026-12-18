@@ -13,7 +13,7 @@ import static java.util.Objects.nonNull;
 
 /**
  * The alert sound/vibration playback path (issue #166): plays the user's alarm sound (and optionally
- * vibrates) when the phone is silenced but the user opted to override silent/DND mode. In normal ringer
+ * vibrates) when the phone is silenced but the alert may sound through it ({@code QuietHours.soundsWhileSilenced}, #448). In normal ringer
  * mode the high-importance notification channel plays its own sound — the same pick, resolved through
  * {@code NotificationChannels.alertSound} — so this stays out of the way.
  * <p>
@@ -35,17 +35,17 @@ final class AlertSounds {
 	}
 
 	/**
-	 * Play the alert sound (and optionally vibrate) when the phone is silenced but the user opted
-	 * to override silent mode. In normal ringer mode the notification channel plays its own sound.
+	 * Play the alert sound (and optionally vibrate) when the phone is silenced but this alert may sound
+	 * through it. In normal ringer mode the notification channel plays its own sound.
 	 * <p>
 	 * Callers must first check that alerts are allowed right now (quiet hours / critical override).
 	 *
-	 * @param context      The application context
-	 * @param sound        The alarm sound, which may be Silent
-	 * @param ignoreSilent Whether the user opted to override silent/DND mode
-	 * @param vibrate      Whether the user enabled vibration
+	 * @param context             The application context
+	 * @param sound               The alarm sound, which may be Silent
+	 * @param soundsWhileSilenced Whether this alert plays through silent mode and Do Not Disturb ({@code QuietHours.soundsWhileSilenced})
+	 * @param vibrate             Whether the user enabled vibration
 	 */
-	static void playAlarm(Context context, SoundPick sound, boolean ignoreSilent, boolean vibrate) {
+	static void playAlarm(Context context, SoundPick sound, boolean soundsWhileSilenced, boolean vibrate) {
 		final Uri soundUri = sound.uri();
 		final AudioManager audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
 		if (isNull(audioManager)) {
@@ -54,7 +54,7 @@ final class AlertSounds {
 
 		final boolean isNotNormalRingerMode = audioManager.getRingerMode() != AudioManager.RINGER_MODE_NORMAL || isInDoNotDisturbMode(context);
 
-		if (ignoreSilent && isNotNormalRingerMode) {
+		if (soundsWhileSilenced && isNotNormalRingerMode) {
 			soundExecutor.execute(() -> {
 				// A "Silent" pick still buzzes if the user asked for vibration, which is how the channel behaves too:
 				// setSound(null, …) alongside enableVibration(true). Silent is a choice about the sound, not about the alert.
@@ -74,8 +74,8 @@ final class AlertSounds {
 	 * Uses the public {@link NotificationManager#getCurrentInterruptionFilter()} instead of the
 	 * undocumented {@code Settings.Global "zen_mode"} (issue #167). Any filter other than
 	 * {@code INTERRUPTION_FILTER_ALL} counts as "silenced": priority-only, alarms-only and total silence
-	 * all suppress the app's alerts, so a user who opted to override silent/DND mode should still be
-	 * alerted — a broader, more correct reading than the old priority-only check. {@code UNKNOWN} (and a
+	 * all suppress the app's alerts, so an alert allowed to sound through silent mode and DND should still
+	 * sound — a broader, more correct reading than the old priority-only check. {@code UNKNOWN} (and a
 	 * null service) mean "can't tell", so they are treated as not-DND, leaving the alert on its normal path.
 	 *
 	 * @param context The application context

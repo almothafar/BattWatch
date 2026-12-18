@@ -42,9 +42,12 @@ import static java.util.Objects.nonNull;
  *   <li>the theme choice (#332) — its stored values ({@link #THEME_SYSTEM} / {@link #THEME_LIGHT} / {@link #THEME_DARK}) and the mapping to the
  *       {@code AppCompatDelegate} night modes ({@link #themeMode} + {@link #themeModeOf}), so the picker, {@code BattWatchApplication} and the fallback for a
  *       corrupt value all read the same table.</li>
+ *   <li>the three quiet switches (#448) — muting in silent mode and Do Not Disturb, the critical exception and quiet hours, whose defaults changed together
+ *       and are read by every alert.</li>
  * </ul>
  * The restatements that remain are the defaults the framework instantiates straight from XML and so cannot share a constant with: each slider's in
- * {@code pref_alerts.xml} and the theme picker's in {@code pref_general.xml}. A comment ties each pair, and {@code AppPrefsTest} asserts they stay equal.
+ * {@code pref_alerts.xml}, the theme picker's in {@code pref_general.xml} and the quiet switches' in {@code pref_behaviour.xml}. A comment ties each pair,
+ * and {@code AppPrefsTest} asserts they stay equal.
  * Remaining settings migrate incrementally; new ones (the
  * charge target #263, the unplug reminder #264, the notification details #357) are born here, along with two values that are no setting at all: the pending
  * "match my phone" offer (#333), and whether the app has been opened on this install (#410), which lives in a file of its own ({@link #INSTALL_PREFS_FILE}).
@@ -119,6 +122,18 @@ public final class AppPrefs {
 
 	/** Default for the "Vibrate" preference — mirrors the switch's {@code android:defaultValue} in pref_behaviour.xml. */
 	public static final boolean DEFAULT_VIBRATE = true;
+
+	/** Default for "Mute alerts in silent mode and Do Not Disturb" (#448) — mirrors the switch's {@code android:defaultValue} in pref_behaviour.xml. */
+	public static final boolean DEFAULT_MUTE_WHEN_SILENCED = true;
+
+	/** Default for "Critical alerts still sound" (#448) — mirrors the switch's {@code android:defaultValue} in pref_behaviour.xml. */
+	public static final boolean DEFAULT_CRITICAL_ALERTS_SOUND = true;
+
+	/**
+	 * Default for quiet hours on a new install (#448) — mirrors the switch's {@code android:defaultValue} in pref_behaviour.xml. An install from before then
+	 * keeps them on, see {@link #quietHoursSaved}.
+	 */
+	public static final boolean DEFAULT_QUIET_HOURS = false;
 
 	/**
 	 * The stored theme values written by the Settings picker (#332) — mirror the {@code theme_values} array in arrays.xml. Constants so the XML, the
@@ -368,6 +383,62 @@ public final class AppPrefs {
 	 */
 	public static boolean vibrateEnabled(Context context) {
 		return prefs(context).getBoolean(context.getString(R.string._pref_key_notifications_vibrate), DEFAULT_VIBRATE);
+	}
+
+	/**
+	 * Whether alerts stay silent while the phone is in silent mode or Do Not Disturb (#448), default {@link #DEFAULT_MUTE_WHEN_SILENCED}. Turned off, every
+	 * alert plays its own sound through both.
+	 *
+	 * @param context Application context
+	 *
+	 * @return true when alerts follow the phone
+	 */
+	public static boolean muteWhenSilenced(Context context) {
+		return prefs(context).getBoolean(context.getString(R.string._pref_key_notifications_mute_when_silenced), DEFAULT_MUTE_WHEN_SILENCED);
+	}
+
+	/**
+	 * Whether the critical alert still sounds through silent mode, Do Not Disturb and quiet hours (#448), default {@link #DEFAULT_CRITICAL_ALERTS_SOUND}.
+	 *
+	 * @param context Application context
+	 *
+	 * @return true when the critical alert gets through all three
+	 */
+	public static boolean criticalAlertsSound(Context context) {
+		return prefs(context).getBoolean(context.getString(R.string._pref_key_critical_alerts_sound), DEFAULT_CRITICAL_ALERTS_SOUND);
+	}
+
+	/**
+	 * Whether quiet hours are on, default {@link #DEFAULT_QUIET_HOURS}.
+	 *
+	 * @param context Application context
+	 *
+	 * @return true when alerts also stay quiet between the set times
+	 */
+	public static boolean quietHoursOn(Context context) {
+		return prefs(context).getBoolean(context.getString(R.string._pref_key_notifications_time_range), DEFAULT_QUIET_HOURS);
+	}
+
+	/**
+	 * Whether quiet hours are saved on or off at all (#448). Opening Notification behaviour saves them, so an install that never opened it has nothing saved,
+	 * and before #448 that meant on.
+	 *
+	 * @param context Application context
+	 *
+	 * @return true once quiet hours have been saved either way
+	 */
+	public static boolean quietHoursSaved(Context context) {
+		return prefs(context).contains(context.getString(R.string._pref_key_notifications_time_range));
+	}
+
+	/**
+	 * Save quiet hours on or off.
+	 *
+	 * @param context Application context
+	 * @param on      whether alerts also stay quiet between the set times
+	 */
+	public static void setQuietHours(Context context, boolean on) {
+		prefs(context).edit().putBoolean(context.getString(R.string._pref_key_notifications_time_range), on).apply();
 	}
 
 	/**
