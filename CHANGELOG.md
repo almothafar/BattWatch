@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.4.1](https://github.com/almothafar/BattWatch/compare/v3.4.0...v3.4.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* open the design capacity dialog from the details table's tap to set ([#438](https://github.com/almothafar/BattWatch/issues/438)) ([c5a705e](https://github.com/almothafar/BattWatch/commit/c5a705ea622e96f91da86c161d900ec5366e5ead))
+* take the rate from the level drop when the current is too small to trust ([#442](https://github.com/almothafar/BattWatch/issues/442)) ([c8ce4b4](https://github.com/almothafar/BattWatch/commit/c8ce4b467a084f456ef9f8a27d72e18438929979))
+
 ## [3.4.0](https://github.com/almothafar/BattWatch/compare/v3.3.1...v3.4.0) (2026-12-16)
 
 
