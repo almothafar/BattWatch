@@ -24,12 +24,10 @@ public class BattWatchApplication extends Application {
 	public void onCreate() {
 		super.onCreate();
 		AppCompatDelegate.setDefaultNightMode(AppPrefs.themeMode(this));
-		// Quiet hours start off on a new install (#448). An older install that never opened Notification behaviour has nothing saved and had them on by the old
-		// default, so it keeps them: a change that makes the app louder reaches new installs only. Saving either answer is what makes this run once.
-		if (!AppPrefs.quietHoursSaved(this)) {
-			AppPrefs.setQuietHours(this, !SystemService.isFreshInstall(this));
-		}
-		// For the same reason, an install that had "Mute alerts in silent mode" on keeps its critical alert silent in silent mode and Do Not Disturb.
+		// The quiet settings an older version leaves behind (#448). A change that makes the app louder reaches new installs only (ADR 0008), so an older
+		// install keeps quiet hours on, as the old default had them, and one that had "Mute alerts in silent mode" on keeps its critical alert silent in silent
+		// mode and Do Not Disturb. Each step acts once.
+		AppPrefs.carryOverQuietHours(this, () -> SystemService.isFreshInstall(this));
 		AppPrefs.carryOverOldMute(this);
 	}
 }

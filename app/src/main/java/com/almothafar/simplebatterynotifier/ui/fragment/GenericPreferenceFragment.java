@@ -276,6 +276,7 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 	 */
 	private void syncQuietHoursRows() {
 		final TwoStatePreference quietHours = findPreference(getString(R.string._pref_key_notifications_time_range));
+		// The keys are the old "alerts allowed" window's (#448): quiet hours start where it ended and end where it started, so From reads _end, Until _start.
 		final Preference quietFrom = findPreference(getString(R.string._pref_key_notifications_time_range_end));
 		final Preference quietUntil = findPreference(getString(R.string._pref_key_notifications_time_range_start));
 		final Preference criticalInQuietHours = findPreference(getString(R.string._pref_key_play_critical_in_quiet_hours));
@@ -283,9 +284,10 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 			return;
 		}
 
-		quietFrom.setVisible(quietHours.isChecked());
-		quietUntil.setVisible(quietHours.isChecked());
-		criticalInQuietHours.setVisible(quietHours.isChecked());
+		final boolean quietHoursOn = quietHours.isChecked();
+		quietFrom.setVisible(quietHoursOn);
+		quietUntil.setVisible(quietHoursOn);
+		criticalInQuietHours.setVisible(quietHoursOn);
 	}
 
 	/**

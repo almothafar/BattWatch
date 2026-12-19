@@ -48,18 +48,17 @@ final class QuietHours {
 	}
 
 	/**
-	 * Whether an alert may sound/vibrate right now, given the quiet-hours window and the critical-alert
-	 * override. Alerts are allowed inside the window; a critical alert may additionally be allowed to
-	 * break through quiet hours when the user has left that option on (default), so a genuinely low
-	 * battery still wakes them (issue #111). Pure and Android-free so it is unit-testable.
+	 * Whether an alert may sound/vibrate right now, given the quiet-hours window and the critical-alert override. Alerts are allowed inside the window; a
+	 * critical alert may additionally be allowed to break through quiet hours when the user has left that option on (default), so a genuinely low battery
+	 * still wakes them (issue #111). Pure and Android-free so it is unit-testable.
 	 *
 	 * @param withinWindow             whether now falls inside the allowed notification window
-	 * @param isCritical               whether this is a critical (about-to-die) alert
+	 * @param type                     which level alert this is; only the critical (about-to-die) one may break through
 	 * @param playCriticalInQuietHours whether "Play critical alerts during quiet hours" is on
 	 * @return true when the alert may sound/vibrate now
 	 */
-	static boolean alertsAllowedNow(boolean withinWindow, boolean isCritical, boolean playCriticalInQuietHours) {
-		return withinWindow || (isCritical && playCriticalInQuietHours);
+	static boolean alertsAllowedNow(boolean withinWindow, AlertType type, boolean playCriticalInQuietHours) {
+		return withinWindow || (type == AlertType.CRITICAL && playCriticalInQuietHours);
 	}
 
 	/**
@@ -68,12 +67,12 @@ final class QuietHours {
 	 * decides those. Pure and Android-free so it is unit-testable.
 	 *
 	 * @param playAlertsWhenSilenced   whether "Play alerts in silent mode and Do Not Disturb" is on
-	 * @param isCritical               whether this is a critical (about-to-die) alert
+	 * @param type                     which level alert this is; only the critical (about-to-die) one has a switch of its own
 	 * @param playCriticalWhenSilenced whether "Play critical alerts in silent mode and Do Not Disturb" is on
 	 * @return true when the alert plays through a silenced phone
 	 */
-	static boolean soundsWhileSilenced(boolean playAlertsWhenSilenced, boolean isCritical, boolean playCriticalWhenSilenced) {
-		return playAlertsWhenSilenced || (isCritical && playCriticalWhenSilenced);
+	static boolean soundsWhileSilenced(boolean playAlertsWhenSilenced, AlertType type, boolean playCriticalWhenSilenced) {
+		return playAlertsWhenSilenced || (type == AlertType.CRITICAL && playCriticalWhenSilenced);
 	}
 
 	/**

@@ -14,9 +14,8 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
-import java.time.LocalTime;
-import java.util.Locale;
-
+import static com.almothafar.simplebatterynotifier.util.QuietSettingsTestSupport.quietTimesAroundNow;
+import static com.almothafar.simplebatterynotifier.util.QuietSettingsTestSupport.saveOldMute;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -27,9 +26,6 @@ import static org.junit.Assert.assertTrue;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public class LevelAlertSilenceTest {
-
-	/** Where the "Mute alerts in silent mode" switch #448 replaced was stored. */
-	private static final String OLD_MUTE_KEY = "key_notifications_apply_silent_mode";
 
 	private Context context;
 	private SharedPreferences prefs;
@@ -54,7 +50,7 @@ public class LevelAlertSilenceTest {
 	 */
 	@Test
 	public void theOldMuteSetting_doesNotDecideTheAlerts() {
-		prefs.edit().putBoolean(OLD_MUTE_KEY, true).commit();
+		saveOldMute(context, true);
 
 		assertFalse(alert(AlertType.WARNING).soundsWhileSilenced);
 	}
@@ -76,7 +72,7 @@ public class LevelAlertSilenceTest {
 
 	@Test
 	public void duringQuietHours_onlyTheCriticalAlertPlays() {
-		quietTimesAroundNow();
+		quietTimesAroundNow(context);
 		save(R.string._pref_key_notifications_time_range, true);
 
 		assertTrue(alert(AlertType.CRITICAL).alertsAllowed);
@@ -85,7 +81,7 @@ public class LevelAlertSilenceTest {
 
 	@Test
 	public void duringQuietHours_theCriticalAlertStaysQuietOnceItsSwitchIsOff() {
-		quietTimesAroundNow();
+		quietTimesAroundNow(context);
 		save(R.string._pref_key_notifications_time_range, true);
 		save(R.string._pref_key_play_critical_in_quiet_hours, false);
 
@@ -95,7 +91,7 @@ public class LevelAlertSilenceTest {
 	/** Quiet hours stand on their own (#448): playing every alert in silent mode does not open them up. */
 	@Test
 	public void duringQuietHours_alertsStayQuietEvenWhenEveryAlertPlaysInSilentMode() {
-		quietTimesAroundNow();
+		quietTimesAroundNow(context);
 		save(R.string._pref_key_notifications_time_range, true);
 		save(R.string._pref_key_play_alerts_when_silenced, true);
 
@@ -105,7 +101,7 @@ public class LevelAlertSilenceTest {
 	/** Each critical switch decides its own card only. */
 	@Test
 	public void theSilentModeCriticalSwitch_leavesQuietHoursAlone() {
-		quietTimesAroundNow();
+		quietTimesAroundNow(context);
 		save(R.string._pref_key_notifications_time_range, true);
 		save(R.string._pref_key_play_critical_when_silenced, false);
 
@@ -121,7 +117,7 @@ public class LevelAlertSilenceTest {
 
 	@Test
 	public void withQuietHoursOff_theQuietTimesDoNothing() {
-		quietTimesAroundNow();
+		quietTimesAroundNow(context);
 		save(R.string._pref_key_notifications_time_range, false);
 
 		assertTrue(alert(AlertType.WARNING).alertsAllowed);
@@ -133,21 +129,5 @@ public class LevelAlertSilenceTest {
 
 	private void save(int keyRes, boolean value) {
 		prefs.edit().putBoolean(context.getString(keyRes), value).commit();
-	}
-
-	/**
-	 * Saved times whose allowed window is one minute long and starts two minutes from now, so now falls in the quiet part whatever time of day the suite runs
-	 * at, without freezing the clock.
-	 */
-	private void quietTimesAroundNow() {
-		final LocalTime allowedFrom = LocalTime.now().plusMinutes(2);
-		prefs.edit()
-		     .putString(context.getString(R.string._pref_key_notifications_time_range_start), asHourMinute(allowedFrom))
-		     .putString(context.getString(R.string._pref_key_notifications_time_range_end), asHourMinute(allowedFrom.plusMinutes(1)))
-		     .commit();
-	}
-
-	private static String asHourMinute(LocalTime time) {
-		return String.format(Locale.ROOT, "%02d:%02d", time.getHour(), time.getMinute());
 	}
 }

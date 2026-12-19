@@ -30,6 +30,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
+import static com.almothafar.simplebatterynotifier.util.QuietSettingsTestSupport.saveOldMute;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -304,7 +305,7 @@ public class AppPrefsTest {
 		/** The old "Mute alerts in silent mode" silenced the critical alert too, so an install that had it on keeps that (#448). */
 		@Test
 		public void carryOverOldMute_keepsTheCriticalAlertSilentForAnInstallThatHadMuteOn() {
-			saveOldMute(true);
+			saveOldMute(context, true);
 
 			AppPrefs.carryOverOldMute(context);
 
@@ -314,7 +315,7 @@ public class AppPrefsTest {
 		/** With the old switch off, every alert played, the critical one included, which the default already does. */
 		@Test
 		public void carryOverOldMute_leavesAnInstallThatHadMuteOffOnTheDefault() {
-			saveOldMute(false);
+			saveOldMute(context, false);
 
 			AppPrefs.carryOverOldMute(context);
 
@@ -324,8 +325,9 @@ public class AppPrefsTest {
 		/** The step runs on every start, so once the switch is saved, it must leave the user's choice alone. */
 		@Test
 		public void carryOverOldMute_neverOverwritesASavedChoice() {
-			saveOldMute(true);
-			PreferenceManager.getDefaultSharedPreferences(context).edit()
+			saveOldMute(context, true);
+			PreferenceManager.getDefaultSharedPreferences(context)
+			                 .edit()
 			                 .putBoolean(context.getString(R.string._pref_key_play_critical_when_silenced), true)
 			                 .commit();
 
@@ -561,7 +563,12 @@ public class AppPrefsTest {
 		 * @return the declared default, or {@code null} when the slider or its attribute is gone
 		 */
 		private Integer xmlDefaultOf(int keyRes) throws Exception {
-			return attrOf(R.xml.pref_alerts, keyRes, android.R.attr.defaultValue, (parser, i) -> parser.getAttributeIntValue(i, Integer.MIN_VALUE), null);
+			return attrOf(
+					R.xml.pref_alerts,
+					keyRes,
+					android.R.attr.defaultValue,
+					(parser, i) -> parser.getAttributeIntValue(i, Integer.MIN_VALUE),
+					null);
 		}
 
 		/**
@@ -574,20 +581,20 @@ public class AppPrefsTest {
 		 * @return the declared default as text, or {@code null} when the preference or its attribute is gone
 		 */
 		private String xmlStringDefaultOf(int screenRes, int keyRes) throws Exception {
-			return attrOf(screenRes, keyRes, android.R.attr.defaultValue, (parser, i) -> {
-				final int ref = parser.getAttributeResourceValue(i, 0);
-				return ref == 0 ? parser.getAttributeValue(i) : context.getString(ref);
-			}, null);
+			return attrOf(
+					screenRes,
+					keyRes,
+					android.R.attr.defaultValue,
+					(parser, i) -> {
+						final int ref = parser.getAttributeResourceValue(i, 0);
+						return ref == 0 ? parser.getAttributeValue(i) : context.getString(ref);
+					},
+					null);
 		}
 
 		/** Take away the quiet-hours answer the app's start saved, as on an install that never had one. */
 		private void forgetQuietHours() {
 			PreferenceManager.getDefaultSharedPreferences(context).edit().remove(context.getString(R.string._pref_key_notifications_time_range)).commit();
-		}
-
-		/** Save the "Mute alerts in silent mode" switch #448 replaced the way older versions did, under its stored name, which no resource may rename. */
-		private void saveOldMute(boolean on) {
-			PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean("key_notifications_apply_silent_mode", on).commit();
 		}
 
 		/**
@@ -599,7 +606,12 @@ public class AppPrefsTest {
 		 * @return the declared default, or {@code null} when the switch or its attribute is gone
 		 */
 		private Boolean xmlBooleanDefaultOf(int screenRes, int keyRes) throws Exception {
-			return attrOf(screenRes, keyRes, android.R.attr.defaultValue, (parser, i) -> parser.getAttributeBooleanValue(i, false), null);
+			return attrOf(
+					screenRes,
+					keyRes,
+					android.R.attr.defaultValue,
+					(parser, i) -> parser.getAttributeBooleanValue(i, false),
+					null);
 		}
 
 		/**
@@ -610,7 +622,12 @@ public class AppPrefsTest {
 		 * @return the dependency's key resource, or {@code 0} when the preference declares none
 		 */
 		private int xmlDependencyOf(int keyRes) throws Exception {
-			return attrOf(R.xml.pref_alerts, keyRes, android.R.attr.dependency, (parser, i) -> parser.getAttributeResourceValue(i, 0), 0);
+			return attrOf(
+					R.xml.pref_alerts,
+					keyRes,
+					android.R.attr.dependency,
+					(parser, i) -> parser.getAttributeResourceValue(i, 0),
+					0);
 		}
 
 		/**
@@ -628,7 +645,12 @@ public class AppPrefsTest {
 		 *
 		 * @return the decoded attribute, or {@code absent}
 		 */
-		private <T> T attrOf(int screenRes, int keyRes, int attrRes, AttrReader<T> reader, T absent) throws Exception {
+		private <T> T attrOf(
+				int screenRes,
+				int keyRes,
+				int attrRes,
+				AttrReader<T> reader,
+				T absent) throws Exception {
 			final XmlResourceParser parser = context.getResources().getXml(screenRes);
 			try {
 				for (int event = parser.getEventType(); event != XmlPullParser.END_DOCUMENT; event = parser.next()) {

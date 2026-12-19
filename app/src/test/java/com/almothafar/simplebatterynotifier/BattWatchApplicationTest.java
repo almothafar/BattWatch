@@ -15,6 +15,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
+import static com.almothafar.simplebatterynotifier.util.QuietSettingsTestSupport.saveOldMute;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -26,7 +27,8 @@ import static org.robolectric.Shadows.shadowOf;
  * {@code onCreate} call are load-bearing — drop either and the app opens in the wrong theme, then visibly recreates itself.
  * <p>
  * Also the two quiet settings the process start carries over from older versions (#448): the quiet-hours answer it saves where nothing is saved yet, which
- * tells a new install from an older one, and the old "Mute alerts in silent mode" ({@code AppPrefsTest} covers that step's rules).
+ * tells a new install from an older one by its install times or by settings restored from a backup, and the old "Mute alerts in silent mode"
+ * ({@code AppPrefsTest} covers that step's rules).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -56,12 +58,12 @@ public class BattWatchApplicationTest {
 		assertEquals(AppCompatDelegate.MODE_NIGHT_YES, AppCompatDelegate.getDefaultNightMode());
 	}
 
-	/** Quiet hours start off on a new install (#448). */
+	/** Quiet hours start off on a new install (#448), whose first start finds nothing saved at all. */
 	@Test
 	public void aFreshInstall_startsWithQuietHoursOff() {
 		final BattWatchApplication application = ApplicationProvider.getApplicationContext();
 		installedAt(application, 1_000L, 1_000L);
-		forgetQuietHours(application);
+		forgetEverySetting(application);
 
 		application.onCreate();
 
@@ -69,12 +71,34 @@ public class BattWatchApplicationTest {
 		assertFalse(AppPrefs.quietHoursOn(application));
 	}
 
-	/** An install from before #448 that never opened Notification behaviour had quiet hours on by the old default, and keeps them (ADR 0008). */
+	/**
+	 * An install from before #448 that never opened Notification behaviour had quiet hours on by the old default, and keeps them (ADR 0008). With nothing
+	 * saved at all, only its install times tell it is older.
+	 */
 	@Test
 	public void anUpdatedInstallWithNothingSaved_keepsQuietHoursOn() {
 		final BattWatchApplication application = ApplicationProvider.getApplicationContext();
 		installedAt(application, 1_000L, 2_000L);
-		forgetQuietHours(application);
+		forgetEverySetting(application);
+
+		application.onCreate();
+
+		assertTrue(AppPrefs.quietHoursOn(application));
+	}
+
+	/**
+	 * Settings restored from a backup onto a new phone come from an older install, whatever the new install times say, so quiet hours stay on as the old
+	 * default had them (ADR 0008). Here the user had only picked a theme.
+	 */
+	@Test
+	public void settingsRestoredFromABackup_keepQuietHoursOn() {
+		final BattWatchApplication application = ApplicationProvider.getApplicationContext();
+		installedAt(application, 1_000L, 1_000L);
+		forgetEverySetting(application);
+		PreferenceManager.getDefaultSharedPreferences(application)
+		                 .edit()
+		                 .putString(application.getString(R.string._pref_key_theme), AppPrefs.THEME_DARK)
+		                 .commit();
 
 		application.onCreate();
 
@@ -100,7 +124,7 @@ public class BattWatchApplicationTest {
 	@Test
 	public void anInstallThatHadMuteOn_keepsItsCriticalAlertSilentInSilentMode() {
 		final BattWatchApplication application = ApplicationProvider.getApplicationContext();
-		PreferenceManager.getDefaultSharedPreferences(application).edit().putBoolean("key_notifications_apply_silent_mode", true).commit();
+		saveOldMute(application, true);
 
 		application.onCreate();
 
@@ -113,7 +137,8 @@ public class BattWatchApplicationTest {
 		info.lastUpdateTime = lastUpdate;
 	}
 
-	private static void forgetQuietHours(Application application) {
-		PreferenceManager.getDefaultSharedPreferences(application).edit().remove(application.getString(R.string._pref_key_notifications_time_range)).commit();
+	/** Take away every saved setting, the quiet-hours answer this test's own start saved included. */
+	private static void forgetEverySetting(Application application) {
+		PreferenceManager.getDefaultSharedPreferences(application).edit().clear().commit();
 	}
 }

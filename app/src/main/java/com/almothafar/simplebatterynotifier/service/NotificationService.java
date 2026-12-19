@@ -127,8 +127,9 @@ public final class NotificationService {
 		}
 		post(context, NOTIFICATION_ID, notification);
 
-		if (config.alertsAllowed) {
-			AlertSounds.playAlarm(context, config.alarmSound, config.soundsWhileSilenced, config.vibrate);
+		// In normal ringer mode the channel sounds by itself. The app plays an alert only through silent mode and Do Not Disturb, and only one that may (#448).
+		if (config.alertsAllowed && config.soundsWhileSilenced) {
+			AlertSounds.playAlarm(context, config.alarmSound, config.vibrate);
 		}
 	}
 
@@ -506,10 +507,10 @@ public final class NotificationService {
 
 		post(context, spec.notificationId(), alertBuilder(context, routing.channelId(), spec).build());
 
-		if (routing.withinWindow()) {
+		// None of the three is the critical alert, so they play in silent mode and Do Not Disturb only while every alert does (#448).
+		if (routing.withinWindow() && AppPrefs.playAlertsWhenSilenced(context)) {
 			final SoundPick sound = NotificationChannels.alertSound(context, spec.audibleChannelId());
-			// None of the three is the critical alert, so they play in silent mode and Do Not Disturb only while every alert does (#448).
-			AlertSounds.playAlarm(context, sound, AppPrefs.playAlertsWhenSilenced(context), AppPrefs.vibrateEnabled(context));
+			AlertSounds.playAlarm(context, sound, AppPrefs.vibrateEnabled(context));
 		}
 	}
 

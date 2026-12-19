@@ -13,6 +13,7 @@ import com.almothafar.simplebatterynotifier.model.LevelThresholds;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 
 import static java.util.Objects.isNull;
@@ -134,7 +135,7 @@ public final class AppPrefs {
 
 	/**
 	 * Default for quiet hours on a new install (#448) — mirrors the switch's {@code android:defaultValue} in pref_behaviour.xml. An install from before then
-	 * keeps them on, see {@link #quietHoursSaved}.
+	 * keeps them on, see {@link #carryOverQuietHours}.
 	 */
 	public static final boolean DEFAULT_QUIET_HOURS = false;
 
@@ -454,6 +455,22 @@ public final class AppPrefs {
 	 */
 	public static void setQuietHours(Context context, boolean on) {
 		prefs(context).edit().putBoolean(context.getString(R.string._pref_key_notifications_time_range), on).apply();
+	}
+
+	/**
+	 * Save quiet hours on the first start that finds them unsaved (#448): off on a new install, and on for an older one, which had them on by the old default.
+	 * A change that makes the app louder reaches new installs only (ADR 0008). Settings restored from a backup count as an older install's, whatever the
+	 * install times say: the phone is new, but the settings come from the old app. Nothing else saves a setting before this on a new install's first start.
+	 *
+	 * @param context      Application context
+	 * @param freshInstall whether no update has replaced this install yet; asked only when nothing at all is saved, as finding out takes a call to the system
+	 */
+	public static void carryOverQuietHours(Context context, BooleanSupplier freshInstall) {
+		if (quietHoursSaved(context)) {
+			return;
+		}
+		final boolean olderInstall = !prefs(context).getAll().isEmpty() || !freshInstall.getAsBoolean();
+		setQuietHours(context, olderInstall);
 	}
 
 	/**

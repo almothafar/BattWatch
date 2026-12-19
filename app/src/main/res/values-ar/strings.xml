@@ -93,7 +93,7 @@
     <string name="pref_header_summary_general">لغة التطبيق، والمظهر، ووحدة الحرارة</string>
     <string name="pref_header_summary_status_notification">ما يعرضه الإشعار الدائم — تفاصيله وترتيبها</string>
     <string name="pref_header_summary_alerts">ما الذي يُنبَّه له — مستويات البطارية، اكتمال الشحن، الحرارة، الاستهلاك السريع، الشحن</string>
-    <string name="pref_header_summary_behaviour">كيف تُصدر التنبيهات صوتاً وكيف تظهر ومتى يُسمح بها — أصوات التنبيهات، وضع الصامت، الاهتزاز، ساعات الهدوء</string>
+    <string name="pref_header_summary_behaviour">كيف تُصدر التنبيهات صوتاً وكيف تظهر ومتى يُسمح بها — أصوات التنبيهات، الاهتزاز، وضع الصامت، ساعات الهدوء</string>
 
     <string name="pref_ringtone_silent">صامت</string>
     <string name="pref_title_vibrate">الرجاج</string>
@@ -114,7 +114,7 @@
     <string name="play_alerts_when_silenced_summary_off">تبقى التنبيهات صامتة عندما يكون الهاتف في وضع الصامت أو عدم الإزعاج</string>
     <string name="play_critical_when_silenced">تشغيل صوت التنبيهات الحرجة في وضع الصامت وعدم الإزعاج</string>
     <string name="play_critical_when_silenced_summary_on">تُصدر التنبيهات الحرجة صوتاً حتى عندما يكون الهاتف في وضع الصامت أو عدم الإزعاج</string>
-    <string name="play_critical_when_silenced_summary_off">تبقى التنبيهات الحرجة صامتة أيضاً</string>
+    <string name="play_critical_when_silenced_summary_off">تبقى التنبيهات الحرجة صامتة عندما يكون الهاتف في وضع الصامت أو عدم الإزعاج، ما لم يكن تشغيل صوت كل التنبيهات مفعّلاً</string>
     <!-- The "Quiet hours" card -->
     <string name="notifications_time_range_summary_off">أبقِ التنبيهات صامتة في أوقات محددة، حتى لو لم يكن الهاتف صامتاً</string>
     <string name="notifications_time_range_summary_on">تبقى التنبيهات صامتة بين الوقتين أدناه</string>
