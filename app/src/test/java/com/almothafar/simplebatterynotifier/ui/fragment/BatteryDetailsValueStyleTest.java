@@ -42,7 +42,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 /**
  * How the details table sets a ready value apart from a row still waiting (#417): values in the medium weight, waiting text regular and in a colour of its
- * own, and a short fade when a value arrives while the table is open. Robolectric runs an animator to its end on the first idle of any length, so a fade is
+ * own, and a short fade when a value arrives while the table is open. A row waiting on the user rather than the battery, "tap to set", is teal (#441). Robolectric runs an animator to its end on the first idle of any length, so a fade is
  * checked as started, on the accent teal, and then as landed, never in between; until that idle no frame has run, so a fade a refresh left alone still
  * shows the teal it started on.
  */
@@ -94,6 +94,26 @@ public class BatteryDetailsValueStyleTest {
 		shadowOf(Looper.getMainLooper()).idle();
 
 		assertEquals("lands on the night's value colour", 0xFF6ED3EC, screenOn.getCurrentTextColor());
+	}
+
+	@Test
+	public void tapToSet_isTeal_notTheWaitingColour() {
+		publishBattery(80);
+		final TableLayout table = showDetails();
+
+		final Spanned tapToSet = (Spanned) valueOf(table, R.string.design_capacity).getText();
+		assertEquals("premise: nothing entered yet", context.getString(R.string.battery_value_tap_to_set), tapToSet.toString());
+		assertEquals("the accent's hue, dark enough to read on the page", 0xFF157A69, spanOver(tapToSet, ForegroundColorSpan.class).getForegroundColor());
+	}
+
+	@Test
+	@Config(qualifiers = "night")
+	public void inTheDark_tapToSetTakesTheAccentTeal() {
+		publishBattery(80);
+		final TableLayout table = showDetails();
+
+		final Spanned tapToSet = (Spanned) valueOf(table, R.string.design_capacity).getText();
+		assertEquals(0xFF4FD8BE, spanOver(tapToSet, ForegroundColorSpan.class).getForegroundColor());
 	}
 
 	@Test

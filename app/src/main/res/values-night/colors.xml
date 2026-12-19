@@ -58,6 +58,8 @@
     <color name="battery_details_value_color">#6ED3EC</color>
     <!-- #417: a row with no number yet, dimmer than both the labels and the values: 5.9:1 on the page. -->
     <color name="battery_details_hint_color">#7C969E</color>
+    <!-- #441: "tap to set", the accent teal as it is: 10.5:1 on the page. -->
+    <color name="battery_details_action_color">@color/accent_teal</color>
     <color name="default_text_color">#C9D6DC</color>
 
     <!-- #E01A00 reads on white but only reaches 3.4:1 on a dark surface, under the 4.5:1 these bold 12sp
