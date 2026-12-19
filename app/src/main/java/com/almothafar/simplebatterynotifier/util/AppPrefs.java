@@ -42,8 +42,8 @@ import static java.util.Objects.nonNull;
  *   <li>the theme choice (#332) — its stored values ({@link #THEME_SYSTEM} / {@link #THEME_LIGHT} / {@link #THEME_DARK}) and the mapping to the
  *       {@code AppCompatDelegate} night modes ({@link #themeMode} + {@link #themeModeOf}), so the picker, {@code BattWatchApplication} and the fallback for a
  *       corrupt value all read the same table.</li>
- *   <li>the three quiet switches (#448) — muting in silent mode and Do Not Disturb, the critical exception and quiet hours, whose defaults changed together
- *       and are read by every alert.</li>
+ *   <li>the quiet switches (#448) — playing alerts in silent mode and Do Not Disturb, quiet hours, and the critical exception to each, whose defaults
+ *       changed together and are read by every alert.</li>
  * </ul>
  * The restatements that remain are the defaults the framework instantiates straight from XML and so cannot share a constant with: each slider's in
  * {@code pref_alerts.xml}, the theme picker's in {@code pref_general.xml} and the quiet switches' in {@code pref_behaviour.xml}. A comment ties each pair,
@@ -123,11 +123,14 @@ public final class AppPrefs {
 	/** Default for the "Vibrate" preference — mirrors the switch's {@code android:defaultValue} in pref_behaviour.xml. */
 	public static final boolean DEFAULT_VIBRATE = true;
 
-	/** Default for "Mute alerts in silent mode and Do Not Disturb" (#448) — mirrors the switch's {@code android:defaultValue} in pref_behaviour.xml. */
-	public static final boolean DEFAULT_MUTE_WHEN_SILENCED = true;
+	/** Default for "Play alerts in silent mode and Do Not Disturb" (#448), mirroring the switch's default in pref_behaviour.xml. */
+	public static final boolean DEFAULT_PLAY_ALERTS_WHEN_SILENCED = false;
 
-	/** Default for "Critical alerts still sound" (#448) — mirrors the switch's {@code android:defaultValue} in pref_behaviour.xml. */
-	public static final boolean DEFAULT_CRITICAL_ALERTS_SOUND = true;
+	/** Default for "Play critical alerts in silent mode and Do Not Disturb" (#448), mirroring the switch's default in pref_behaviour.xml. */
+	public static final boolean DEFAULT_PLAY_CRITICAL_WHEN_SILENCED = true;
+
+	/** Default for "Play critical alerts during quiet hours" (#111), mirroring the switch's default in pref_behaviour.xml. */
+	public static final boolean DEFAULT_PLAY_CRITICAL_IN_QUIET_HOURS = true;
 
 	/**
 	 * Default for quiet hours on a new install (#448) — mirrors the switch's {@code android:defaultValue} in pref_behaviour.xml. An install from before then
@@ -386,26 +389,38 @@ public final class AppPrefs {
 	}
 
 	/**
-	 * Whether alerts stay silent while the phone is in silent mode or Do Not Disturb (#448), default {@link #DEFAULT_MUTE_WHEN_SILENCED}. Turned off, every
-	 * alert plays its own sound through both.
+	 * Whether every alert plays its sound while the phone is in silent mode or Do Not Disturb (#448), default {@link #DEFAULT_PLAY_ALERTS_WHEN_SILENCED}.
 	 *
 	 * @param context Application context
 	 *
-	 * @return true when alerts follow the phone
+	 * @return true when alerts play through a silenced phone
 	 */
-	public static boolean muteWhenSilenced(Context context) {
-		return prefs(context).getBoolean(context.getString(R.string._pref_key_notifications_mute_when_silenced), DEFAULT_MUTE_WHEN_SILENCED);
+	public static boolean playAlertsWhenSilenced(Context context) {
+		return prefs(context).getBoolean(context.getString(R.string._pref_key_play_alerts_when_silenced), DEFAULT_PLAY_ALERTS_WHEN_SILENCED);
 	}
 
 	/**
-	 * Whether the critical alert still sounds through silent mode, Do Not Disturb and quiet hours (#448), default {@link #DEFAULT_CRITICAL_ALERTS_SOUND}.
+	 * Whether the critical alert plays its sound while the phone is in silent mode or Do Not Disturb (#448), default
+	 * {@link #DEFAULT_PLAY_CRITICAL_WHEN_SILENCED}. Matters only while {@link #playAlertsWhenSilenced} is off.
 	 *
 	 * @param context Application context
 	 *
-	 * @return true when the critical alert gets through all three
+	 * @return true when the critical alert plays through a silenced phone
 	 */
-	public static boolean criticalAlertsSound(Context context) {
-		return prefs(context).getBoolean(context.getString(R.string._pref_key_critical_alerts_sound), DEFAULT_CRITICAL_ALERTS_SOUND);
+	public static boolean playCriticalWhenSilenced(Context context) {
+		return prefs(context).getBoolean(context.getString(R.string._pref_key_play_critical_when_silenced), DEFAULT_PLAY_CRITICAL_WHEN_SILENCED);
+	}
+
+	/**
+	 * Whether the critical alert plays its sound during quiet hours (#111), default {@link #DEFAULT_PLAY_CRITICAL_IN_QUIET_HOURS}: a battery about to die is
+	 * worth waking for.
+	 *
+	 * @param context Application context
+	 *
+	 * @return true when the critical alert plays through quiet hours
+	 */
+	public static boolean playCriticalInQuietHours(Context context) {
+		return prefs(context).getBoolean(context.getString(R.string._pref_key_play_critical_in_quiet_hours), DEFAULT_PLAY_CRITICAL_IN_QUIET_HOURS);
 	}
 
 	/**
@@ -439,6 +454,21 @@ public final class AppPrefs {
 	 */
 	public static void setQuietHours(Context context, boolean on) {
 		prefs(context).edit().putBoolean(context.getString(R.string._pref_key_notifications_time_range), on).apply();
+	}
+
+	/**
+	 * Keep the critical alert silent in silent mode and Do Not Disturb for an install that had the old "Mute alerts in silent mode" on (#448). That switch
+	 * silenced every alert, the critical one included, so "Play critical alerts in silent mode and Do Not Disturb" is saved off for it. Only while that has
+	 * nothing saved, so a choice made on the screen is never overwritten. An install that had the old switch off needs nothing: the default already plays
+	 * the critical alert, as it did.
+	 *
+	 * @param context Application context
+	 */
+	public static void carryOverOldMute(Context context) {
+		final String criticalKey = context.getString(R.string._pref_key_play_critical_when_silenced);
+		if (!prefs(context).contains(criticalKey) && legacyMuteOn(context)) {
+			prefs(context).edit().putBoolean(criticalKey, false).apply();
+		}
 	}
 
 	/**
@@ -635,6 +665,11 @@ public final class AppPrefs {
 	 */
 	private static boolean legacyShowRateOn(Context context) {
 		return prefs(context).getBoolean(context.getString(R.string._pref_key_show_rate_in_notification), true);
+	}
+
+	/** Whether the "Mute alerts in silent mode" switch #448 replaced was on. Nothing writes it any more, and it defaulted to off. */
+	private static boolean legacyMuteOn(Context context) {
+		return prefs(context).getBoolean(context.getString(R.string._pref_key_notifications_apply_silent_mode), false);
 	}
 
 	private static SharedPreferences prefs(Context context) {

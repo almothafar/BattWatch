@@ -108,19 +108,22 @@
     <string name="notification_is_sticky">لا يمكن إزالة إشعارات التنبيه بالسحب</string>
     <string name="notification_is_not_sticky">يمكن إزالة إشعارات التنبيه بشكل طبيعي</string>
     <string name="sticky_notification">إشعارات ثابتة</string>
-    <!-- The "When alerts stay quiet" card (#448), in its order -->
-    <string name="critical_alerts_still_sound">التنبيهات الحرجة تبقى مسموعة</string>
-    <string name="critical_alerts_still_sound_summary_on">حتى في وضع الصامت أو عدم الإزعاج أو ساعات الهدوء</string>
-    <string name="critical_alerts_still_sound_summary_off">التنبيهات الحرجة تبقى صامتة مثل غيرها</string>
-    <string name="mute_alerts_in_silent_mode_summary_off">تُصدر التنبيهات صوتاً حتى عندما يكون الهاتف في وضع الصامت أو عدم الإزعاج</string>
-    <string name="mute_alerts_in_silent_mode_summary_on">تبقى التنبيهات صامتة في وضع الصامت وعدم الإزعاج</string>
-    <string name="mute_alerts_in_silent_mode_summary_on_except_critical">تبقى التنبيهات صامتة في وضع الصامت وعدم الإزعاج، ما عدا الحرجة</string>
-    <string name="mute_alerts_in_silent_mode">كتم التنبيهات في وضع الصامت وعدم الإزعاج</string>
+    <!-- The "Silent mode and Do Not Disturb" card (#448). The first switch's two summaries are the reviewed ones "Mute alerts in silent mode" had, swapped. -->
+    <string name="play_alerts_when_silenced">تشغيل صوت التنبيهات في وضع الصامت وعدم الإزعاج</string>
+    <string name="play_alerts_when_silenced_summary_on">تُصدر التنبيهات صوتاً حتى عندما يكون الهاتف في وضع الصامت أو عدم الإزعاج</string>
+    <string name="play_alerts_when_silenced_summary_off">تبقى التنبيهات صامتة عندما يكون الهاتف في وضع الصامت أو عدم الإزعاج</string>
+    <string name="play_critical_when_silenced">تشغيل صوت التنبيهات الحرجة في وضع الصامت وعدم الإزعاج</string>
+    <string name="play_critical_when_silenced_summary_on">تُصدر التنبيهات الحرجة صوتاً حتى عندما يكون الهاتف في وضع الصامت أو عدم الإزعاج</string>
+    <string name="play_critical_when_silenced_summary_off">تبقى التنبيهات الحرجة صامتة أيضاً</string>
+    <!-- The "Quiet hours" card -->
     <string name="notifications_time_range_summary_off">أبقِ التنبيهات صامتة في أوقات محددة، حتى لو لم يكن الهاتف صامتاً</string>
-    <string name="notifications_time_range_summary_on">تبقى التنبيهات صامتة أيضاً بين الوقتين أدناه</string>
+    <string name="notifications_time_range_summary_on">تبقى التنبيهات صامتة بين الوقتين أدناه</string>
     <string name="notifications_time_range">ساعات الهدوء</string>
     <string name="quiet_hours_from">الهدوء من</string>
     <string name="quiet_hours_until">الهدوء حتى</string>
+    <string name="play_critical_in_quiet_hours">تشغيل صوت التنبيهات الحرجة أثناء ساعات الهدوء</string>
+    <string name="play_critical_in_quiet_hours_summary_on">تُصدر التنبيهات الحرجة صوتاً حتى أثناء ساعات الهدوء</string>
+    <string name="play_critical_in_quiet_hours_summary_off">التنبيهات الحرجة تبقى صامتة أثناء ساعات الهدوء</string>
     <!-- Previously swapped (off said "enabled"); fixed as part of #112's wording pass -->
     <string name="notifications_vibrate_summary_off">التنبيه بالرجاج معطل</string>
     <string name="notifications_vibrate_summary_on">التنبيه بالرجاج مفعل</string>
@@ -449,6 +452,7 @@
     <string name="pref_cat_title_charging">الشحن</string>
     <string name="pref_cat_title_alert_sounds">أصوات التنبيهات</string>
     <string name="pref_cat_title_vibration">الاهتزاز</string>
-    <string name="pref_cat_title_when_alerts_stay_quiet">متى تبقى التنبيهات صامتة</string>
+    <string name="pref_cat_title_silent_mode">وضع الصامت وعدم الإزعاج</string>
+    <string name="pref_cat_title_quiet_hours">ساعات الهدوء</string>
     <string name="pref_cat_title_appearance">مظهر الإشعارات</string>
 </resources>

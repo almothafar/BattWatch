@@ -3,7 +3,6 @@ package com.almothafar.simplebatterynotifier.ui.fragment;
 import android.content.Context;
 
 import androidx.preference.Preference;
-import androidx.preference.TwoStatePreference;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.almothafar.simplebatterynotifier.R;
@@ -24,11 +23,12 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The "When alerts stay quiet" card on Notification behaviour (#448): which of its rows show, grey out and change their wording as its switches move.
+ * The "Silent mode and Do Not Disturb" and "Quiet hours" cards on Notification behaviour (#448): which rows show and grey out as their switches move.
+ * Nothing greys out because of quiet hours; the rows under them hide instead.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
-public class QuietCardTest {
+public class QuietCardsTest {
 
 	private final Context context = ApplicationProvider.getApplicationContext();
 	private ActivityController<SettingsActivity> controller;
@@ -45,14 +45,38 @@ public class QuietCardTest {
 	}
 
 	@Test
-	public void theTimes_showOnlyWhileQuietHoursAreOn() {
+	public void theSilentModeCriticalSwitch_greysOutWhileEveryAlertPlays() {
+		final Preference critical = row(R.string._pref_key_play_critical_when_silenced);
+		assertTrue("alerts stay silent by default, so the critical exception matters", critical.isEnabled());
+
+		row(R.string._pref_key_play_alerts_when_silenced).performClick();
+
+		assertFalse("every alert plays, so the exception has nothing to add", critical.isEnabled());
+	}
+
+	/** The critical switch answers to the switch above it alone: turning quiet hours on neither greys it out nor brings it back. */
+	@Test
+	public void theSilentModeCriticalSwitch_ignoresQuietHours() {
+		final Preference critical = row(R.string._pref_key_play_critical_when_silenced);
+
+		row(R.string._pref_key_notifications_time_range).performClick();
+		assertTrue(critical.isEnabled());
+
+		row(R.string._pref_key_play_alerts_when_silenced).performClick();
+		assertFalse(critical.isEnabled());
+	}
+
+	@Test
+	public void theQuietHoursRows_showOnlyWhileQuietHoursAreOn() {
 		assertFalse(row(R.string._pref_key_notifications_time_range_end).isVisible());
 		assertFalse(row(R.string._pref_key_notifications_time_range_start).isVisible());
+		assertFalse(row(R.string._pref_key_play_critical_in_quiet_hours).isVisible());
 
 		row(R.string._pref_key_notifications_time_range).performClick();
 
 		assertTrue(row(R.string._pref_key_notifications_time_range_end).isVisible());
 		assertTrue(row(R.string._pref_key_notifications_time_range_start).isVisible());
+		assertTrue(row(R.string._pref_key_play_critical_in_quiet_hours).isVisible());
 	}
 
 	/** The switch still saves an allowed window, so quiet starts where that window ends. Swapped, the two rows would turn the night inside out. */
@@ -60,28 +84,6 @@ public class QuietCardTest {
 	public void quietFrom_isWhereTheAllowedWindowEnds() {
 		assertEquals(context.getString(R.string.quiet_hours_from), String.valueOf(row(R.string._pref_key_notifications_time_range_end).getTitle()));
 		assertEquals(context.getString(R.string.quiet_hours_until), String.valueOf(row(R.string._pref_key_notifications_time_range_start).getTitle()));
-	}
-
-	@Test
-	public void theCriticalSwitch_greysOutOnlyWhileMuteAndQuietHoursAreBothOff() {
-		final Preference critical = row(R.string._pref_key_critical_alerts_sound);
-		assertTrue("muting is on by default, so there is something to get through", critical.isEnabled());
-
-		row(R.string._pref_key_notifications_mute_when_silenced).performClick();
-		assertFalse("every alert already sounds, so the switch has nothing to do", critical.isEnabled());
-
-		row(R.string._pref_key_notifications_time_range).performClick();
-		assertTrue("quiet hours are something to get through", critical.isEnabled());
-	}
-
-	@Test
-	public void muteOnLine_namesTheCriticalExceptionOnlyWhileTheCriticalSwitchIsOn() {
-		final TwoStatePreference mute = (TwoStatePreference) row(R.string._pref_key_notifications_mute_when_silenced);
-		assertEquals(context.getString(R.string.mute_alerts_in_silent_mode_summary_on_except_critical), String.valueOf(mute.getSummaryOn()));
-
-		row(R.string._pref_key_critical_alerts_sound).performClick();
-
-		assertEquals(context.getString(R.string.mute_alerts_in_silent_mode_summary_on), String.valueOf(mute.getSummaryOn()));
 	}
 
 	private Preference row(int keyRes) {

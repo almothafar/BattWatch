@@ -8,7 +8,7 @@ import com.almothafar.simplebatterynotifier.service.SystemService;
 import com.almothafar.simplebatterynotifier.util.AppPrefs;
 
 /**
- * Applies the stored theme choice (#332) as the process starts, and saves quiet hours once where nothing is saved yet (#448).
+ * Applies the stored theme choice (#332) as the process starts, and carries two quiet settings over from older versions (#448).
  * <p>
  * This exists because the theme and the app language persist differently. {@code setApplicationLocales} is stored for us by AndroidX, so the language picker
  * can be a non-persistent preference that only reflects it. {@link AppCompatDelegate#setDefaultNightMode} writes to a static instead, which dies with the
@@ -16,7 +16,7 @@ import com.almothafar.simplebatterynotifier.util.AppPrefs;
  * can be started by the monitoring service or a receiver rather than by an activity, and the mode must be set before the first one inflates or it would open
  * in the wrong theme and then visibly recreate itself.
  * <p>
- * Quiet hours need the same early place for another reason: every alert reads them, and the first alert after an update can come from a receiver.
+ * The quiet settings need the same early place for another reason: every alert reads them, and the first alert after an update can come from a receiver.
  */
 public class BattWatchApplication extends Application {
 
@@ -29,5 +29,7 @@ public class BattWatchApplication extends Application {
 		if (!AppPrefs.quietHoursSaved(this)) {
 			AppPrefs.setQuietHours(this, !SystemService.isFreshInstall(this));
 		}
+		// For the same reason, an install that had "Mute alerts in silent mode" on keeps its critical alert silent in silent mode and Do Not Disturb.
+		AppPrefs.carryOverOldMute(this);
 	}
 }

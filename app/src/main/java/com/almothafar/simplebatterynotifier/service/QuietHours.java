@@ -11,8 +11,9 @@ import com.almothafar.simplebatterynotifier.util.GeneralHelper;
 import java.time.LocalTime;
 
 /**
- * The quiet-hours and silent-mode <em>policy</em> for alerts (issue #166): given the user's quiet hours, whether alerts follow the phone's silent mode and
- * Do Not Disturb, and the critical-alert exception (#448), decide whether an alert may sound right now and whether it plays through a silenced phone.
+ * The quiet-hours and silent-mode <em>policy</em> for alerts (issue #166): decide whether an alert may sound right now, from quiet hours and their critical
+ * exception, and whether it plays through a silenced phone, from the silent-mode switch and its own critical exception (#448). The two stand apart, and an
+ * alert plays only when both let it.
  * <p>
  * Split out of {@code NotificationService} so the single-responsibility line is clear and the pure
  * decision cores stay easy to unit-test. The core checks ({@link #isWithinTimeRange},
@@ -52,27 +53,27 @@ final class QuietHours {
 	 * break through quiet hours when the user has left that option on (default), so a genuinely low
 	 * battery still wakes them (issue #111). Pure and Android-free so it is unit-testable.
 	 *
-	 * @param withinWindow        whether now falls inside the allowed notification window
-	 * @param isCritical          whether this is a critical (about-to-die) alert
-	 * @param criticalAlertsSound whether "Critical alerts still sound" is on
+	 * @param withinWindow             whether now falls inside the allowed notification window
+	 * @param isCritical               whether this is a critical (about-to-die) alert
+	 * @param playCriticalInQuietHours whether "Play critical alerts during quiet hours" is on
 	 * @return true when the alert may sound/vibrate now
 	 */
-	static boolean alertsAllowedNow(boolean withinWindow, boolean isCritical, boolean criticalAlertsSound) {
-		return withinWindow || (isCritical && criticalAlertsSound);
+	static boolean alertsAllowedNow(boolean withinWindow, boolean isCritical, boolean playCriticalInQuietHours) {
+		return withinWindow || (isCritical && playCriticalInQuietHours);
 	}
 
 	/**
-	 * Whether an alert plays its own sound while the phone is in silent mode or Do Not Disturb (#448). Alerts follow the phone unless the user turns muting
-	 * off, and the critical alert still sounds while "Critical alerts still sound" is on: the same switch that lets it through quiet hours in
-	 * {@link #alertsAllowedNow}. Pure and Android-free so it is unit-testable.
+	 * Whether an alert plays its own sound while the phone is in silent mode or Do Not Disturb (#448): every alert does while "Play alerts in silent mode and
+	 * Do Not Disturb" is on, and otherwise only the critical alert, while its own switch is on. Quiet hours play no part here; {@link #alertsAllowedNow}
+	 * decides those. Pure and Android-free so it is unit-testable.
 	 *
-	 * @param muteWhenSilenced    whether "Mute alerts in silent mode and Do Not Disturb" is on
-	 * @param isCritical          whether this is a critical (about-to-die) alert
-	 * @param criticalAlertsSound whether "Critical alerts still sound" is on
+	 * @param playAlertsWhenSilenced   whether "Play alerts in silent mode and Do Not Disturb" is on
+	 * @param isCritical               whether this is a critical (about-to-die) alert
+	 * @param playCriticalWhenSilenced whether "Play critical alerts in silent mode and Do Not Disturb" is on
 	 * @return true when the alert plays through a silenced phone
 	 */
-	static boolean soundsWhileSilenced(boolean muteWhenSilenced, boolean isCritical, boolean criticalAlertsSound) {
-		return !muteWhenSilenced || (isCritical && criticalAlertsSound);
+	static boolean soundsWhileSilenced(boolean playAlertsWhenSilenced, boolean isCritical, boolean playCriticalWhenSilenced) {
+		return playAlertsWhenSilenced || (isCritical && playCriticalWhenSilenced);
 	}
 
 	/**

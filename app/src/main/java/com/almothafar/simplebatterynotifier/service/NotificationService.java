@@ -508,9 +508,8 @@ public final class NotificationService {
 
 		if (routing.withinWindow()) {
 			final SoundPick sound = NotificationChannels.alertSound(context, spec.audibleChannelId());
-			// None of the three is the critical alert, so silent mode and Do Not Disturb keep them quiet unless the user turned muting off (#448).
-			final boolean soundsWhileSilenced = !AppPrefs.muteWhenSilenced(context);
-			AlertSounds.playAlarm(context, sound, soundsWhileSilenced, AppPrefs.vibrateEnabled(context));
+			// None of the three is the critical alert, so they play in silent mode and Do Not Disturb only while every alert does (#448).
+			AlertSounds.playAlarm(context, sound, AppPrefs.playAlertsWhenSilenced(context), AppPrefs.vibrateEnabled(context));
 		}
 	}
 

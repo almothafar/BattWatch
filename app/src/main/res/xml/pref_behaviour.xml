@@ -6,7 +6,7 @@
      Appearance leads (#265): its two settings are the ones users change and then verify right
      away, while sound and quiet hours are set once and forgotten. Below the four-row Quiet Hours
      block it fell off-screen on shorter devices. Alert Sounds sits above Vibration for the same
-     reason — it is the block most likely to be looked for, and When Alerts Stay Quiet stays last. -->
+     reason — it is the block most likely to be looked for, and Silent Mode and Quiet Hours stay last. -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
@@ -96,33 +96,44 @@
 
     </PreferenceCategory>
 
-    <!-- When alerts stay quiet (#448). The critical switch comes first because it covers every row below it. Three rules android:dependency can't express
-         live in GenericPreferenceFragment: the critical switch greys out while Mute and Quiet hours are both off, the times show only while quiet hours are
-         on, and Mute's "on" line names the critical exception while that switch is on. Mute has a new key so its new default reaches everyone; quiet hours
-         start off on new installs only (BattWatchApplication). AppPrefsTest holds the three defaults to AppPrefs'. -->
+    <!-- Silent mode and Do Not Disturb (#448): every alert first, then the critical exception right under it, worded alike. The exception greys out while
+         every alert plays anyway (disableDependentsState). Both keys are new, so their defaults reach everyone; an install that had the old "Mute alerts in
+         silent mode" on gets the critical switch saved off instead (AppPrefs.carryOverOldMute). AppPrefsTest holds this screen's switch defaults to
+         AppPrefs'. -->
     <PreferenceCategory
-        android:title="@string/pref_cat_title_when_alerts_stay_quiet"
+        android:title="@string/pref_cat_title_silent_mode"
         app:iconSpaceReserved="false">
 
         <SwitchPreference
-            android:defaultValue="true"
-            android:key="@string/_pref_key_critical_alerts_sound"
-            android:summaryOff="@string/critical_alerts_still_sound_summary_off"
-            android:summaryOn="@string/critical_alerts_still_sound_summary_on"
+            android:defaultValue="false"
+            android:disableDependentsState="true"
+            android:key="@string/_pref_key_play_alerts_when_silenced"
+            android:summaryOff="@string/play_alerts_when_silenced_summary_off"
+            android:summaryOn="@string/play_alerts_when_silenced_summary_on"
             android:switchTextOff="@string/off"
             android:switchTextOn="@string/on"
-            android:title="@string/critical_alerts_still_sound"
+            android:title="@string/play_alerts_when_silenced"
             app:iconSpaceReserved="false" />
 
         <SwitchPreference
             android:defaultValue="true"
-            android:key="@string/_pref_key_notifications_mute_when_silenced"
-            android:summaryOff="@string/mute_alerts_in_silent_mode_summary_off"
-            android:summaryOn="@string/mute_alerts_in_silent_mode_summary_on"
+            android:dependency="@string/_pref_key_play_alerts_when_silenced"
+            android:key="@string/_pref_key_play_critical_when_silenced"
+            android:summaryOff="@string/play_critical_when_silenced_summary_off"
+            android:summaryOn="@string/play_critical_when_silenced_summary_on"
             android:switchTextOff="@string/off"
             android:switchTextOn="@string/on"
-            android:title="@string/mute_alerts_in_silent_mode"
+            android:title="@string/play_critical_when_silenced"
             app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <!-- Quiet hours (#111) stand on their own: they keep alerts quiet whether or not alerts play in silent mode (#448). Off on a new install, kept on for an
+         older one (BattWatchApplication). The rows under the switch show only while it is on (GenericPreferenceFragment): hidden, never greyed out, so
+         nothing on this screen greys out because of quiet hours. -->
+    <PreferenceCategory
+        android:title="@string/pref_cat_title_quiet_hours"
+        app:iconSpaceReserved="false">
 
         <SwitchPreference
             android:defaultValue="false"
@@ -145,6 +156,18 @@
             android:defaultValue="@string/_pref_value_notifications_time_range_start"
             android:key="@string/_pref_key_notifications_time_range_start"
             android:title="@string/quiet_hours_until"
+            app:iconSpaceReserved="false" />
+
+        <!-- The critical exception for quiet hours keeps the key and default of #111's "Critical alerts ignore quiet hours", so a saved choice carries
+             over. -->
+        <SwitchPreference
+            android:defaultValue="true"
+            android:key="@string/_pref_key_play_critical_in_quiet_hours"
+            android:summaryOff="@string/play_critical_in_quiet_hours_summary_off"
+            android:summaryOn="@string/play_critical_in_quiet_hours_summary_on"
+            android:switchTextOff="@string/off"
+            android:switchTextOn="@string/on"
+            android:title="@string/play_critical_in_quiet_hours"
             app:iconSpaceReserved="false" />
 
     </PreferenceCategory>

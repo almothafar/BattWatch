@@ -25,7 +25,8 @@ import static org.robolectric.Shadows.shadowOf;
  * re-applies it, and {@link AppCompatDelegate#setDefaultNightMode} writes to a static that dies with the process. Both the manifest registration and the
  * {@code onCreate} call are load-bearing — drop either and the app opens in the wrong theme, then visibly recreates itself.
  * <p>
- * Also the quiet-hours answer the process start saves where nothing is saved yet (#448), which tells a new install from an older one.
+ * Also the two quiet settings the process start carries over from older versions (#448): the quiet-hours answer it saves where nothing is saved yet, which
+ * tells a new install from an older one, and the old "Mute alerts in silent mode" ({@code AppPrefsTest} covers that step's rules).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -93,6 +94,17 @@ public class BattWatchApplicationTest {
 		application.onCreate();
 
 		assertFalse(AppPrefs.quietHoursOn(application));
+	}
+
+	/** The old "Mute alerts in silent mode" silenced the critical alert too, so the process start keeps it silent for an install that had it on (ADR 0008). */
+	@Test
+	public void anInstallThatHadMuteOn_keepsItsCriticalAlertSilentInSilentMode() {
+		final BattWatchApplication application = ApplicationProvider.getApplicationContext();
+		PreferenceManager.getDefaultSharedPreferences(application).edit().putBoolean("key_notifications_apply_silent_mode", true).commit();
+
+		application.onCreate();
+
+		assertFalse(AppPrefs.playCriticalWhenSilenced(application));
 	}
 
 	private static void installedAt(Application application, long firstInstall, long lastUpdate) {

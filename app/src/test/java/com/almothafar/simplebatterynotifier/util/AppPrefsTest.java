@@ -281,15 +281,57 @@ public class AppPrefsTest {
 			assertFalse(AppPrefs.vibrateEnabled(context));
 		}
 
-		/** The three quiet switches (#448): alerts follow the phone, the critical alert still sounds, and quiet hours start off. */
+		/** The quiet switches (#448): alerts follow the phone, the critical alert still plays in silent mode and in quiet hours, and quiet hours start off. */
 		@Test
 		public void quietSwitches_defaultToFollowingThePhone() {
 			// The app's start saves quiet hours on every install, so their default only shows once that answer is taken away.
 			forgetQuietHours();
 
-			assertTrue(AppPrefs.muteWhenSilenced(context));
-			assertTrue(AppPrefs.criticalAlertsSound(context));
+			assertFalse(AppPrefs.playAlertsWhenSilenced(context));
+			assertTrue(AppPrefs.playCriticalWhenSilenced(context));
+			assertTrue(AppPrefs.playCriticalInQuietHours(context));
 			assertFalse(AppPrefs.quietHoursOn(context));
+		}
+
+		/** "Play critical alerts during quiet hours" keeps #111's stored name, so a choice made before #448 carries over. */
+		@Test
+		public void playCriticalInQuietHours_carriesOverTheOldChoice() {
+			PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean("key_critical_ignore_quiet_hours", false).commit();
+
+			assertFalse(AppPrefs.playCriticalInQuietHours(context));
+		}
+
+		/** The old "Mute alerts in silent mode" silenced the critical alert too, so an install that had it on keeps that (#448). */
+		@Test
+		public void carryOverOldMute_keepsTheCriticalAlertSilentForAnInstallThatHadMuteOn() {
+			saveOldMute(true);
+
+			AppPrefs.carryOverOldMute(context);
+
+			assertFalse(AppPrefs.playCriticalWhenSilenced(context));
+		}
+
+		/** With the old switch off, every alert played, the critical one included, which the default already does. */
+		@Test
+		public void carryOverOldMute_leavesAnInstallThatHadMuteOffOnTheDefault() {
+			saveOldMute(false);
+
+			AppPrefs.carryOverOldMute(context);
+
+			assertFalse(PreferenceManager.getDefaultSharedPreferences(context).contains(context.getString(R.string._pref_key_play_critical_when_silenced)));
+		}
+
+		/** The step runs on every start, so once the switch is saved, it must leave the user's choice alone. */
+		@Test
+		public void carryOverOldMute_neverOverwritesASavedChoice() {
+			saveOldMute(true);
+			PreferenceManager.getDefaultSharedPreferences(context).edit()
+			                 .putBoolean(context.getString(R.string._pref_key_play_critical_when_silenced), true)
+			                 .commit();
+
+			AppPrefs.carryOverOldMute(context);
+
+			assertTrue(AppPrefs.playCriticalWhenSilenced(context));
 		}
 
 		/** Nothing saved is what marks an older install that had quiet hours on by the old default, so a saved "off" must not read the same. */
@@ -306,9 +348,11 @@ public class AppPrefsTest {
 		/** The framework reads each switch's default from the screen's XML, so a mismatch there would show one default on screen and act on the other. */
 		@Test
 		public void xmlQuietSwitchDefaults_matchTheFacadeConstants() throws Exception {
-			assertEquals(AppPrefs.DEFAULT_MUTE_WHEN_SILENCED, xmlBooleanDefaultOf(R.xml.pref_behaviour, R.string._pref_key_notifications_mute_when_silenced));
-			assertEquals(AppPrefs.DEFAULT_CRITICAL_ALERTS_SOUND, xmlBooleanDefaultOf(R.xml.pref_behaviour, R.string._pref_key_critical_alerts_sound));
-			assertEquals(AppPrefs.DEFAULT_QUIET_HOURS, xmlBooleanDefaultOf(R.xml.pref_behaviour, R.string._pref_key_notifications_time_range));
+			final int screen = R.xml.pref_behaviour;
+			assertEquals(AppPrefs.DEFAULT_PLAY_ALERTS_WHEN_SILENCED, xmlBooleanDefaultOf(screen, R.string._pref_key_play_alerts_when_silenced));
+			assertEquals(AppPrefs.DEFAULT_PLAY_CRITICAL_WHEN_SILENCED, xmlBooleanDefaultOf(screen, R.string._pref_key_play_critical_when_silenced));
+			assertEquals(AppPrefs.DEFAULT_PLAY_CRITICAL_IN_QUIET_HOURS, xmlBooleanDefaultOf(screen, R.string._pref_key_play_critical_in_quiet_hours));
+			assertEquals(AppPrefs.DEFAULT_QUIET_HOURS, xmlBooleanDefaultOf(screen, R.string._pref_key_notifications_time_range));
 		}
 
 		/**
@@ -539,6 +583,11 @@ public class AppPrefsTest {
 		/** Take away the quiet-hours answer the app's start saved, as on an install that never had one. */
 		private void forgetQuietHours() {
 			PreferenceManager.getDefaultSharedPreferences(context).edit().remove(context.getString(R.string._pref_key_notifications_time_range)).commit();
+		}
+
+		/** Save the "Mute alerts in silent mode" switch #448 replaced the way older versions did, under its stored name, which no resource may rename. */
+		private void saveOldMute(boolean on) {
+			PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean("key_notifications_apply_silent_mode", on).commit();
 		}
 
 		/**

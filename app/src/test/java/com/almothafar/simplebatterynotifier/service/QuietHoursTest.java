@@ -78,7 +78,7 @@ public class QuietHoursTest {
 
 		@Parameter(0) public boolean withinWindow;
 		@Parameter(1) public boolean isCritical;
-		@Parameter(2) public boolean criticalAlertsSound;
+		@Parameter(2) public boolean playCriticalInQuietHours;
 		@Parameter(3) public boolean expected;
 
 		@Parameters(name = "within={0} critical={1} override={2} -> {3}")
@@ -95,36 +95,36 @@ public class QuietHoursTest {
 		@Test
 		public void matchesExpected() {
 			assertEquals(expected,
-					QuietHours.alertsAllowedNow(withinWindow, isCritical, criticalAlertsSound));
+					QuietHours.alertsAllowedNow(withinWindow, isCritical, playCriticalInQuietHours));
 		}
 	}
 
 	/**
-	 * {@link QuietHours#soundsWhileSilenced(boolean, boolean, boolean)}: alerts follow silent mode and Do Not Disturb unless muting is off, and the critical
-	 * alert gets through on its own switch (#448).
+	 * {@link QuietHours#soundsWhileSilenced(boolean, boolean, boolean)}: alerts follow silent mode and Do Not Disturb unless every alert plays, and the
+	 * critical alert plays on its own switch (#448).
 	 */
 	@RunWith(Parameterized.class)
 	public static class SoundsWhileSilenced {
 
-		@Parameter(0) public boolean muteWhenSilenced;
+		@Parameter(0) public boolean playAlertsWhenSilenced;
 		@Parameter(1) public boolean isCritical;
-		@Parameter(2) public boolean criticalAlertsSound;
+		@Parameter(2) public boolean playCriticalWhenSilenced;
 		@Parameter(3) public boolean expected;
 
-		@Parameters(name = "mute={0} critical={1} criticalSwitch={2} -> {3}")
+		@Parameters(name = "playAlerts={0} critical={1} playCritical={2} -> {3}")
 		public static Collection<Object[]> data() {
 			return Arrays.asList(new Object[][]{
-					{true, false, true, false},    // muted -> an ordinary alert follows the phone, whatever the critical switch says
-					{true, true, true, true},      // muted -> the critical alert still sounds while its switch is on
-					{true, true, false, false},    // muted -> and follows the phone once its switch is off
-					{false, false, false, true},   // muting off -> every alert sounds through
-					{false, true, false, true},    // muting off -> the critical alert too, whatever its switch says
+					{false, false, true, false},   // an ordinary alert follows the phone, whatever the critical switch says
+					{false, true, true, true},     // the critical alert plays while its switch is on
+					{false, true, false, false},   // and follows the phone once its switch is off
+					{true, false, false, true},    // every alert plays once the first switch is on
+					{true, true, false, true},     // the critical alert too, whatever its own switch says
 			});
 		}
 
 		@Test
 		public void matchesExpected() {
-			assertEquals(expected, QuietHours.soundsWhileSilenced(muteWhenSilenced, isCritical, criticalAlertsSound));
+			assertEquals(expected, QuietHours.soundsWhileSilenced(playAlertsWhenSilenced, isCritical, playCriticalWhenSilenced));
 		}
 	}
 
