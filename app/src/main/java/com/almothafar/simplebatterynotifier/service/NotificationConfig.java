@@ -27,7 +27,7 @@ final class NotificationConfig {
 	final String bigContent;
 	final SoundPick alarmSound;
 	final boolean alertsAllowed;
-	final boolean ignoreSilent;
+	final boolean soundsWhileSilenced;
 	final boolean vibrate;
 	final boolean stickyNotification;
 
@@ -45,9 +45,12 @@ final class NotificationConfig {
 
 		this.stickyNotification = prefs.getBoolean(context.getString(R.string._pref_key_notifications_sticky), false);
 		final boolean withinWindow = QuietHours.isWithinNotificationWindow(context, prefs);
-		final boolean criticalIgnoresQuietHours = prefs.getBoolean(context.getString(R.string._pref_key_critical_ignore_quiet_hours), true);
-		this.alertsAllowed = QuietHours.alertsAllowedNow(withinWindow, type == AlertType.CRITICAL, criticalIgnoresQuietHours);
-		this.ignoreSilent = QuietHours.shouldIgnoreSilentMode(context, prefs);
+		// Quiet hours and silent mode each have their own critical switch (#448), and an alert plays only when both let it.
+		final boolean playCriticalInQuietHours = AppPrefs.playCriticalInQuietHours(context);
+		this.alertsAllowed = QuietHours.alertsAllowedNow(withinWindow, type, playCriticalInQuietHours);
+		final boolean playAlertsWhenSilenced = AppPrefs.playAlertsWhenSilenced(context);
+		final boolean playCriticalWhenSilenced = AppPrefs.playCriticalWhenSilenced(context);
+		this.soundsWhileSilenced = QuietHours.soundsWhileSilenced(playAlertsWhenSilenced, type, playCriticalWhenSilenced);
 		this.vibrate = AppPrefs.vibrateEnabled(context);
 
 		// A switch EXPRESSION over the enum is exhaustive at compile time — the old int switch

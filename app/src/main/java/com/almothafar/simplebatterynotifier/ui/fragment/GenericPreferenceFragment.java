@@ -81,6 +81,7 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 				} else if (category.equals(getString(R.string.pref_category_behaviour))) {
 					setPreferencesFromResource(R.xml.pref_behaviour, rootKey);
 					titleRes = R.string.pref_header_behaviour;
+					syncQuietHoursRows();
 				}
 			}
 		}
@@ -260,11 +261,33 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 		// Update summary when preference changes
 		final Preference pref = findPreference(key);
 		updatePreferencesSummary(sharedPreferences, pref);
+		syncQuietHoursRows();
 
 		// The Vibrate toggle and the per-severity sound picks are baked into the alert channels, which Android caches, so
 		// a change to one has to recreate them under new versioned IDs to take effect (#153, #286). Which preferences
 		// those are, and the recreation itself, both belong to the channel registry — this screen only reports the change.
 		NotificationService.refreshAlertChannelsIfAffected(requireContext(), key);
+	}
+
+	/**
+	 * Show the rows under the Quiet hours switch only while it is on (#448): the two times and "Play critical alerts during quiet hours" do nothing otherwise.
+	 * Hidden rather than greyed out, so nothing on the screen greys out because of quiet hours. The silent-mode card needs no code here, as its critical switch
+	 * greys out through {@code android:dependency}. Does nothing on the other screens this fragment shows.
+	 */
+	private void syncQuietHoursRows() {
+		final TwoStatePreference quietHours = findPreference(getString(R.string._pref_key_notifications_time_range));
+		// The keys are the old "alerts allowed" window's (#448): quiet hours start where it ended and end where it started, so From reads _end, Until _start.
+		final Preference quietFrom = findPreference(getString(R.string._pref_key_notifications_time_range_end));
+		final Preference quietUntil = findPreference(getString(R.string._pref_key_notifications_time_range_start));
+		final Preference criticalInQuietHours = findPreference(getString(R.string._pref_key_play_critical_in_quiet_hours));
+		if (isNull(quietHours) || isNull(quietFrom) || isNull(quietUntil) || isNull(criticalInQuietHours)) {
+			return;
+		}
+
+		final boolean quietHoursOn = quietHours.isChecked();
+		quietFrom.setVisible(quietHoursOn);
+		quietUntil.setVisible(quietHoursOn);
+		criticalInQuietHours.setVisible(quietHoursOn);
 	}
 
 	/**

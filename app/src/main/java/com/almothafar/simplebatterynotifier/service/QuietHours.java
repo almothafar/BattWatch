@@ -5,17 +5,19 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import com.almothafar.simplebatterynotifier.R;
+import com.almothafar.simplebatterynotifier.util.AppPrefs;
 import com.almothafar.simplebatterynotifier.util.GeneralHelper;
 
 import java.time.LocalTime;
 
 /**
- * The quiet-hours and silent-mode <em>policy</em> for alerts (issue #166): given the user's time-range
- * window and the critical-alert override, decide whether an alert may sound/vibrate right now.
+ * The quiet-hours and silent-mode <em>policy</em> for alerts (issue #166): decide whether an alert may sound right now, from quiet hours and their critical
+ * exception, and whether it plays through a silenced phone, from the silent-mode switch and its own critical exception (#448). The two stand apart, and an
+ * alert plays only when both let it.
  * <p>
  * Split out of {@code NotificationService} so the single-responsibility line is clear and the pure
  * decision cores stay easy to unit-test. The core checks ({@link #isWithinTimeRange},
- * {@link #alertsAllowedNow}, {@link #boundOrDefaultMinutes}) are Android-free and directly tested;
+ * {@link #alertsAllowedNow}, {@link #soundsWhileSilenced}, {@link #boundOrDefaultMinutes}) are Android-free and directly tested;
  * {@link #boundOrDefaultMinutes} never throws so a corrupt stored bound can't turn every alert into a
  * crash loop (issue #154).
  */
@@ -35,10 +37,9 @@ final class QuietHours {
 	 * @return true if alerts are allowed at the current time
 	 */
 	static boolean isWithinNotificationWindow(Context context, SharedPreferences prefs) {
-		// Default ON to match the toggle's XML default (pref_behaviour.xml). Reading false here let a
-		// fresh install that never opened Time Settings alert around the clock, so quiet hours silently
-		// did nothing (issue #111). Now quiet hours apply by default (06:30–23:30).
-		final boolean limitedTime = prefs.getBoolean(context.getString(R.string._pref_key_notifications_time_range), true);
+		// Off on a new install since #448: alerts follow the phone by default, so its own Do Not Disturb schedule covers the night. An older install has
+		// them saved on, BattWatchApplication sees to that.
+		final boolean limitedTime = AppPrefs.quietHoursOn(context);
 		final String defaultStartTime = context.getString(R.string._pref_value_notifications_time_range_start);
 		final String defaultEndTime = context.getString(R.string._pref_value_notifications_time_range_end);
 		final String startTime = prefs.getString(context.getString(R.string._pref_key_notifications_time_range_start), defaultStartTime);
@@ -47,29 +48,31 @@ final class QuietHours {
 	}
 
 	/**
-	 * Whether an alert may sound/vibrate right now, given the quiet-hours window and the critical-alert
-	 * override. Alerts are allowed inside the window; a critical alert may additionally be allowed to
-	 * break through quiet hours when the user has left that option on (default), so a genuinely low
-	 * battery still wakes them (issue #111). Pure and Android-free so it is unit-testable.
+	 * Whether an alert may sound/vibrate right now, given the quiet-hours window and the critical-alert override. Alerts are allowed inside the window; a
+	 * critical alert may additionally be allowed to break through quiet hours when the user has left that option on (default), so a genuinely low battery
+	 * still wakes them (issue #111). Pure and Android-free so it is unit-testable.
 	 *
 	 * @param withinWindow             whether now falls inside the allowed notification window
-	 * @param isCritical               whether this is a critical (about-to-die) alert
-	 * @param criticalIgnoresQuietHours whether critical alerts are allowed to break through quiet hours
+	 * @param type                     which level alert this is; only the critical (about-to-die) one may break through
+	 * @param playCriticalInQuietHours whether "Play critical alerts during quiet hours" is on
 	 * @return true when the alert may sound/vibrate now
 	 */
-	static boolean alertsAllowedNow(boolean withinWindow, boolean isCritical, boolean criticalIgnoresQuietHours) {
-		return withinWindow || (isCritical && criticalIgnoresQuietHours);
+	static boolean alertsAllowedNow(boolean withinWindow, AlertType type, boolean playCriticalInQuietHours) {
+		return withinWindow || (type == AlertType.CRITICAL && playCriticalInQuietHours);
 	}
 
 	/**
-	 * Whether the user opted to override silent/DND mode for alerts.
+	 * Whether an alert plays its own sound while the phone is in silent mode or Do Not Disturb (#448): every alert does while "Play alerts in silent mode and
+	 * Do Not Disturb" is on, and otherwise only the critical alert, while its own switch is on. Quiet hours play no part here; {@link #alertsAllowedNow}
+	 * decides those. Pure and Android-free so it is unit-testable.
 	 *
-	 * @param context The application context
-	 * @param prefs   SharedPreferences containing user settings
-	 * @return true if silent mode should be overridden
+	 * @param playAlertsWhenSilenced   whether "Play alerts in silent mode and Do Not Disturb" is on
+	 * @param type                     which level alert this is; only the critical (about-to-die) one has a switch of its own
+	 * @param playCriticalWhenSilenced whether "Play critical alerts in silent mode and Do Not Disturb" is on
+	 * @return true when the alert plays through a silenced phone
 	 */
-	static boolean shouldIgnoreSilentMode(Context context, SharedPreferences prefs) {
-		return !prefs.getBoolean(context.getString(R.string._pref_key_notifications_apply_silent_mode), false);
+	static boolean soundsWhileSilenced(boolean playAlertsWhenSilenced, AlertType type, boolean playCriticalWhenSilenced) {
+		return playAlertsWhenSilenced || (type == AlertType.CRITICAL && playCriticalWhenSilenced);
 	}
 
 	/**

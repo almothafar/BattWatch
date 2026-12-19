@@ -30,6 +30,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
+import static com.almothafar.simplebatterynotifier.util.QuietSettingsTestSupport.saveOldMute;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -281,6 +282,81 @@ public class AppPrefsTest {
 			assertFalse(AppPrefs.vibrateEnabled(context));
 		}
 
+		/** The quiet switches (#448): alerts follow the phone, the critical alert still plays in silent mode and in quiet hours, and quiet hours start off. */
+		@Test
+		public void quietSwitches_defaultToFollowingThePhone() {
+			// The app's start saves quiet hours on every install, so their default only shows once that answer is taken away.
+			forgetQuietHours();
+
+			assertFalse(AppPrefs.playAlertsWhenSilenced(context));
+			assertTrue(AppPrefs.playCriticalWhenSilenced(context));
+			assertTrue(AppPrefs.playCriticalInQuietHours(context));
+			assertFalse(AppPrefs.quietHoursOn(context));
+		}
+
+		/** "Play critical alerts during quiet hours" keeps #111's stored name, so a choice made before #448 carries over. */
+		@Test
+		public void playCriticalInQuietHours_carriesOverTheOldChoice() {
+			PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean("key_critical_ignore_quiet_hours", false).commit();
+
+			assertFalse(AppPrefs.playCriticalInQuietHours(context));
+		}
+
+		/** The old "Mute alerts in silent mode" silenced the critical alert too, so an install that had it on keeps that (#448). */
+		@Test
+		public void carryOverOldMute_keepsTheCriticalAlertSilentForAnInstallThatHadMuteOn() {
+			saveOldMute(context, true);
+
+			AppPrefs.carryOverOldMute(context);
+
+			assertFalse(AppPrefs.playCriticalWhenSilenced(context));
+		}
+
+		/** With the old switch off, every alert played, the critical one included, which the default already does. */
+		@Test
+		public void carryOverOldMute_leavesAnInstallThatHadMuteOffOnTheDefault() {
+			saveOldMute(context, false);
+
+			AppPrefs.carryOverOldMute(context);
+
+			assertFalse(PreferenceManager.getDefaultSharedPreferences(context).contains(context.getString(R.string._pref_key_play_critical_when_silenced)));
+		}
+
+		/** The step runs on every start, so once the switch is saved, it must leave the user's choice alone. */
+		@Test
+		public void carryOverOldMute_neverOverwritesASavedChoice() {
+			saveOldMute(context, true);
+			PreferenceManager.getDefaultSharedPreferences(context)
+			                 .edit()
+			                 .putBoolean(context.getString(R.string._pref_key_play_critical_when_silenced), true)
+			                 .commit();
+
+			AppPrefs.carryOverOldMute(context);
+
+			assertTrue(AppPrefs.playCriticalWhenSilenced(context));
+		}
+
+		/** Nothing saved is what marks an older install that had quiet hours on by the old default, so a saved "off" must not read the same. */
+		@Test
+		public void quietHoursSaved_tellsASavedOffFromNothingSaved() {
+			forgetQuietHours();
+			assertFalse(AppPrefs.quietHoursSaved(context));
+
+			AppPrefs.setQuietHours(context, false);
+			assertTrue(AppPrefs.quietHoursSaved(context));
+			assertFalse(AppPrefs.quietHoursOn(context));
+		}
+
+		/** The framework reads each switch's default from the screen's XML, so a mismatch there would show one default on screen and act on the other. */
+		@Test
+		public void xmlQuietSwitchDefaults_matchTheFacadeConstants() throws Exception {
+			final int screen = R.xml.pref_behaviour;
+			assertEquals(AppPrefs.DEFAULT_PLAY_ALERTS_WHEN_SILENCED, xmlBooleanDefaultOf(screen, R.string._pref_key_play_alerts_when_silenced));
+			assertEquals(AppPrefs.DEFAULT_PLAY_CRITICAL_WHEN_SILENCED, xmlBooleanDefaultOf(screen, R.string._pref_key_play_critical_when_silenced));
+			assertEquals(AppPrefs.DEFAULT_PLAY_CRITICAL_IN_QUIET_HOURS, xmlBooleanDefaultOf(screen, R.string._pref_key_play_critical_in_quiet_hours));
+			assertEquals(AppPrefs.DEFAULT_QUIET_HOURS, xmlBooleanDefaultOf(screen, R.string._pref_key_notifications_time_range));
+		}
+
 		/**
 		 * A value that is no setting: the marker {@code MainActivity} leaves on every launch, which tells the first launch of a fresh install from an outage
 		 * (#410).
@@ -487,7 +563,12 @@ public class AppPrefsTest {
 		 * @return the declared default, or {@code null} when the slider or its attribute is gone
 		 */
 		private Integer xmlDefaultOf(int keyRes) throws Exception {
-			return attrOf(R.xml.pref_alerts, keyRes, android.R.attr.defaultValue, (parser, i) -> parser.getAttributeIntValue(i, Integer.MIN_VALUE), null);
+			return attrOf(
+					R.xml.pref_alerts,
+					keyRes,
+					android.R.attr.defaultValue,
+					(parser, i) -> parser.getAttributeIntValue(i, Integer.MIN_VALUE),
+					null);
 		}
 
 		/**
@@ -500,10 +581,37 @@ public class AppPrefsTest {
 		 * @return the declared default as text, or {@code null} when the preference or its attribute is gone
 		 */
 		private String xmlStringDefaultOf(int screenRes, int keyRes) throws Exception {
-			return attrOf(screenRes, keyRes, android.R.attr.defaultValue, (parser, i) -> {
-				final int ref = parser.getAttributeResourceValue(i, 0);
-				return ref == 0 ? parser.getAttributeValue(i) : context.getString(ref);
-			}, null);
+			return attrOf(
+					screenRes,
+					keyRes,
+					android.R.attr.defaultValue,
+					(parser, i) -> {
+						final int ref = parser.getAttributeResourceValue(i, 0);
+						return ref == 0 ? parser.getAttributeValue(i) : context.getString(ref);
+					},
+					null);
+		}
+
+		/** Take away the quiet-hours answer the app's start saved, as on an install that never had one. */
+		private void forgetQuietHours() {
+			PreferenceManager.getDefaultSharedPreferences(context).edit().remove(context.getString(R.string._pref_key_notifications_time_range)).commit();
+		}
+
+		/**
+		 * Like {@link #xmlStringDefaultOf}, for a switch's boolean {@code android:defaultValue}.
+		 *
+		 * @param screenRes the preference screen declaring it
+		 * @param keyRes    the switch's own key string resource
+		 *
+		 * @return the declared default, or {@code null} when the switch or its attribute is gone
+		 */
+		private Boolean xmlBooleanDefaultOf(int screenRes, int keyRes) throws Exception {
+			return attrOf(
+					screenRes,
+					keyRes,
+					android.R.attr.defaultValue,
+					(parser, i) -> parser.getAttributeBooleanValue(i, false),
+					null);
 		}
 
 		/**
@@ -514,7 +622,12 @@ public class AppPrefsTest {
 		 * @return the dependency's key resource, or {@code 0} when the preference declares none
 		 */
 		private int xmlDependencyOf(int keyRes) throws Exception {
-			return attrOf(R.xml.pref_alerts, keyRes, android.R.attr.dependency, (parser, i) -> parser.getAttributeResourceValue(i, 0), 0);
+			return attrOf(
+					R.xml.pref_alerts,
+					keyRes,
+					android.R.attr.dependency,
+					(parser, i) -> parser.getAttributeResourceValue(i, 0),
+					0);
 		}
 
 		/**
@@ -532,7 +645,12 @@ public class AppPrefsTest {
 		 *
 		 * @return the decoded attribute, or {@code absent}
 		 */
-		private <T> T attrOf(int screenRes, int keyRes, int attrRes, AttrReader<T> reader, T absent) throws Exception {
+		private <T> T attrOf(
+				int screenRes,
+				int keyRes,
+				int attrRes,
+				AttrReader<T> reader,
+				T absent) throws Exception {
 			final XmlResourceParser parser = context.getResources().getXml(screenRes);
 			try {
 				for (int event = parser.getEventType(); event != XmlPullParser.END_DOCUMENT; event = parser.next()) {

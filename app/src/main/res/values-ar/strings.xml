@@ -93,7 +93,7 @@
     <string name="pref_header_summary_general">لغة التطبيق، والمظهر، ووحدة الحرارة</string>
     <string name="pref_header_summary_status_notification">ما يعرضه الإشعار الدائم — تفاصيله وترتيبها</string>
     <string name="pref_header_summary_alerts">ما الذي يُنبَّه له — مستويات البطارية، اكتمال الشحن، الحرارة، الاستهلاك السريع، الشحن</string>
-    <string name="pref_header_summary_behaviour">كيف تُصدر التنبيهات صوتاً وكيف تظهر ومتى يُسمح بها — أصوات التنبيهات، وضع الصامت، الاهتزاز، ساعات الهدوء</string>
+    <string name="pref_header_summary_behaviour">كيف تُصدر التنبيهات صوتاً وكيف تظهر ومتى يُسمح بها — أصوات التنبيهات، الاهتزاز، وضع الصامت، ساعات الهدوء</string>
 
     <string name="pref_ringtone_silent">صامت</string>
     <string name="pref_title_vibrate">الرجاج</string>
@@ -108,15 +108,22 @@
     <string name="notification_is_sticky">لا يمكن إزالة إشعارات التنبيه بالسحب</string>
     <string name="notification_is_not_sticky">يمكن إزالة إشعارات التنبيه بشكل طبيعي</string>
     <string name="sticky_notification">إشعارات ثابتة</string>
-    <!-- Reworded from "Apply Silent Mode" (#112): same key and meaning (ON = respect silent/DnD) -->
-    <string name="mute_alerts_in_silent_mode_summary_off">تُصدر التنبيهات صوتاً حتى عندما يكون الهاتف في وضع الصامت أو عدم الإزعاج</string>
-    <string name="mute_alerts_in_silent_mode_summary_on">تبقى التنبيهات صامتة عندما يكون الهاتف في وضع الصامت أو عدم الإزعاج</string>
-    <string name="mute_alerts_in_silent_mode">كتم التنبيهات في وضع الصامت</string>
-    <string name="notifications_time_range_summary_off">يمكن أن تُصدر التنبيهات صوتاً في أي وقت من اليوم</string>
-    <string name="notifications_time_range_summary_on">تُصدر التنبيهات صوتاً فقط بين الوقتين أدناه، وتبقى صامتة خارجهما</string>
+    <!-- The "Silent mode and Do Not Disturb" card (#448). The first switch's two summaries are the reviewed ones "Mute alerts in silent mode" had, swapped. -->
+    <string name="play_alerts_when_silenced">تشغيل صوت التنبيهات في وضع الصامت وعدم الإزعاج</string>
+    <string name="play_alerts_when_silenced_summary_on">تُصدر التنبيهات صوتاً حتى عندما يكون الهاتف في وضع الصامت أو عدم الإزعاج</string>
+    <string name="play_alerts_when_silenced_summary_off">تبقى التنبيهات صامتة عندما يكون الهاتف في وضع الصامت أو عدم الإزعاج</string>
+    <string name="play_critical_when_silenced">تشغيل صوت التنبيهات الحرجة في وضع الصامت وعدم الإزعاج</string>
+    <string name="play_critical_when_silenced_summary_on">تُصدر التنبيهات الحرجة صوتاً حتى عندما يكون الهاتف في وضع الصامت أو عدم الإزعاج</string>
+    <string name="play_critical_when_silenced_summary_off">تبقى التنبيهات الحرجة صامتة عندما يكون الهاتف في وضع الصامت أو عدم الإزعاج، ما لم يكن تشغيل صوت كل التنبيهات مفعّلاً</string>
+    <!-- The "Quiet hours" card -->
+    <string name="notifications_time_range_summary_off">أبقِ التنبيهات صامتة في أوقات محددة، حتى لو لم يكن الهاتف صامتاً</string>
+    <string name="notifications_time_range_summary_on">تبقى التنبيهات صامتة بين الوقتين أدناه</string>
     <string name="notifications_time_range">ساعات الهدوء</string>
-    <string name="notifications_time_range_start">التنبيهات مسموحة من</string>
-    <string name="notifications_time_range_end">التنبيهات مسموحة حتى</string>
+    <string name="quiet_hours_from">الهدوء من</string>
+    <string name="quiet_hours_until">الهدوء حتى</string>
+    <string name="play_critical_in_quiet_hours">تشغيل صوت التنبيهات الحرجة أثناء ساعات الهدوء</string>
+    <string name="play_critical_in_quiet_hours_summary_on">تُصدر التنبيهات الحرجة صوتاً حتى أثناء ساعات الهدوء</string>
+    <string name="play_critical_in_quiet_hours_summary_off">التنبيهات الحرجة تبقى صامتة أثناء ساعات الهدوء</string>
     <!-- Previously swapped (off said "enabled"); fixed as part of #112's wording pass -->
     <string name="notifications_vibrate_summary_off">التنبيه بالرجاج معطل</string>
     <string name="notifications_vibrate_summary_on">التنبيه بالرجاج مفعل</string>
@@ -173,9 +180,6 @@
     <string name="notify_every_tick">التنبيه للمستوى الحرج كل (\u20661%\u2069)</string>
     <string name="notify_every_tick_summary_on">التنبيه كل درجة (\u20661%\u2069) للمستوى الحرج مفعل</string>
     <string name="notify_every_tick_summary_off">التنبيه كل درجة (\u20661%\u2069) للمستوى الحرج معطل</string>
-    <string name="critical_ignore_quiet_hours">التنبيهات الحرجة تتجاوز ساعات الهدوء</string>
-    <string name="critical_ignore_quiet_hours_summary_on">البطارية المنخفضة جداً تنبّهك حتى أثناء ساعات الهدوء</string>
-    <string name="critical_ignore_quiet_hours_summary_off">التنبيهات الحرجة تبقى صامتة أثناء ساعات الهدوء</string>
 
     <!-- Alert copy reworked in #114: neutral titles and 20-80% guidance -->
     <string name="notification_critical_ticker">البطارية منخفضة جداً — أقل من %1$s</string>
@@ -446,8 +450,9 @@
     <string name="pref_cat_title_temperature">ارتفاع الحرارة</string>
     <string name="pref_cat_title_critical">التنبيه الحرج</string>
     <string name="pref_cat_title_charging">الشحن</string>
-    <string name="pref_cat_title_sound_vibration">الصوت والاهتزاز</string>
     <string name="pref_cat_title_alert_sounds">أصوات التنبيهات</string>
+    <string name="pref_cat_title_vibration">الاهتزاز</string>
+    <string name="pref_cat_title_silent_mode">وضع الصامت وعدم الإزعاج</string>
     <string name="pref_cat_title_quiet_hours">ساعات الهدوء</string>
     <string name="pref_cat_title_appearance">مظهر الإشعارات</string>
 </resources>

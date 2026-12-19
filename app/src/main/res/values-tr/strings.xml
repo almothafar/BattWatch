@@ -77,7 +77,7 @@
     <string name="pref_header_summary_general">Uygulama dili, tema ve sıcaklık birimi</string>
     <string name="pref_header_summary_status_notification">Sürekli bildirimin gösterdikleri — ayrıntılar ve sıraları</string>
     <string name="pref_header_summary_alerts">Neler için bildirim alacağınız — pil seviyeleri, tam şarj, sıcaklık, hızlı boşalma, şarj</string>
-    <string name="pref_header_summary_behaviour">Uyarıların sesi, görünümü ve ne zaman gelebileceği — uyarı sesleri, sessiz mod, titreşim, sessiz saatler</string>
+    <string name="pref_header_summary_behaviour">Uyarıların sesi, görünümü ve ne zaman gelebileceği — uyarı sesleri, titreşim, sessiz mod, sessiz saatler</string>
 
     <string name="pref_ringtone_silent">Sessiz</string>
     <string name="pref_title_vibrate">Titreşim</string>
@@ -90,14 +90,20 @@
     <string name="notification_is_sticky">Uyarı bildirimleri kaydırılarak kapatılamaz</string>
     <string name="notification_is_not_sticky">Uyarı bildirimleri normal şekilde kapatılabilir</string>
     <string name="sticky_notification">Kalıcı bildirimler</string>
-    <string name="mute_alerts_in_silent_mode_summary_off">Telefon sessiz modda ya da Rahatsız Etmeyin modundayken bile uyarı sesleri çalar</string>
-    <string name="mute_alerts_in_silent_mode_summary_on">Telefon sessiz modda ya da Rahatsız Etmeyin modundayken uyarılar sessiz kalır</string>
-    <string name="mute_alerts_in_silent_mode">Sessiz modda uyarıları sustur</string>
-    <string name="notifications_time_range_summary_off">Uyarılar günün her saatinde ses çıkarabilir</string>
-    <string name="notifications_time_range_summary_on">Uyarılar yalnızca aşağıdaki saatler arasında ses çıkarır, bu saatlerin dışında sessiz kalır</string>
+    <string name="play_alerts_when_silenced">Sessiz modda ve Rahatsız Etmeyin modunda uyarı seslerini çal</string>
+    <string name="play_alerts_when_silenced_summary_on">Telefon sessiz modda ya da Rahatsız Etmeyin modundayken bile uyarı sesleri çalar</string>
+    <string name="play_alerts_when_silenced_summary_off">Telefon sessiz modda ya da Rahatsız Etmeyin modundayken uyarılar sessiz kalır</string>
+    <string name="play_critical_when_silenced">Sessiz modda ve Rahatsız Etmeyin modunda kritik uyarı seslerini çal</string>
+    <string name="play_critical_when_silenced_summary_on">Telefon sessiz modda ya da Rahatsız Etmeyin modundayken bile kritik uyarı sesleri çalar</string>
+    <string name="play_critical_when_silenced_summary_off">Telefon sessiz modda ya da Rahatsız Etmeyin modundayken, tüm uyarılar çalacak şekilde ayarlanmadıkça kritik uyarılar sessiz kalır</string>
+    <string name="notifications_time_range_summary_off">Telefon sessize alınmamış olsa bile uyarıları belirli saatlerde sessiz tut</string>
+    <string name="notifications_time_range_summary_on">Uyarılar aşağıdaki saatler arasında sessiz kalır</string>
     <string name="notifications_time_range">Sessiz saatler</string>
-    <string name="notifications_time_range_start">Uyarılar şu saatten itibaren</string>
-    <string name="notifications_time_range_end">Uyarılar şu saate kadar</string>
+    <string name="quiet_hours_from">Sessizlik başlangıcı</string>
+    <string name="quiet_hours_until">Sessizlik bitişi</string>
+    <string name="play_critical_in_quiet_hours">Sessiz saatlerde kritik uyarı seslerini çal</string>
+    <string name="play_critical_in_quiet_hours_summary_on">Sessiz saatlerde bile kritik uyarı sesleri çalar</string>
+    <string name="play_critical_in_quiet_hours_summary_off">Kritik uyarılar sessiz saatlerde sessiz kalır</string>
     <string name="notifications_vibrate_summary_off">Bildirim titreşimi kapalı</string>
     <string name="notifications_vibrate_summary_on">Bildirim titreşimi açık</string>
     <string name="notifications_alert_sound_ringtone">Kritik seviye sesi</string>
@@ -151,9 +157,6 @@
     <string name="notify_every_tick">Kritik seviyede her %1\'de bildir</string>
     <string name="notify_every_tick_summary_on">Kritik seviyede her %1\'lik düşüşte bildirim açık</string>
     <string name="notify_every_tick_summary_off">Kritik seviyede her %1\'lik düşüşte bildirim kapalı</string>
-    <string name="critical_ignore_quiet_hours">Kritik uyarılar sessiz saatleri yok sayar</string>
-    <string name="critical_ignore_quiet_hours_summary_on">Pil kritik derecede azaldığında sessiz saatlerde de uyarı verilir</string>
-    <string name="critical_ignore_quiet_hours_summary_off">Kritik uyarılar sessiz saatlerde sessiz kalır</string>
 
     <string name="notification_critical_ticker">Pil kritik derecede düşük — %1$s seviyesinin altında</string>
     <string name="notification_critical_title">Pil kritik derecede düşük</string>
@@ -371,8 +374,9 @@
     <string name="pref_cat_title_temperature">Yüksek sıcaklık</string>
     <string name="pref_cat_title_critical">Kritik pil uyarısı</string>
     <string name="pref_cat_title_charging">Şarj</string>
-    <string name="pref_cat_title_sound_vibration">Ses ve titreşim</string>
     <string name="pref_cat_title_alert_sounds">Uyarı sesleri</string>
+    <string name="pref_cat_title_vibration">Titreşim</string>
+    <string name="pref_cat_title_silent_mode">Sessiz mod ve Rahatsız Etmeyin</string>
     <string name="pref_cat_title_quiet_hours">Sessiz saatler</string>
     <string name="pref_cat_title_appearance">Bildirim görünümü</string>
 

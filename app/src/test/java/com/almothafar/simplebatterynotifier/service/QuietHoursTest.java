@@ -16,7 +16,7 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * Unit tests for the pure quiet-hours / silent-mode policy in {@link QuietHours}: the time-range check,
- * the critical-override gating and the corrupt-bound fallback.
+ * the critical-override gating, the silenced-phone rule and the corrupt-bound fallback.
  * Times are expressed as minutes since midnight (hour * 60 + minute).
  */
 @RunWith(Enclosed.class)
@@ -69,33 +69,60 @@ public class QuietHoursTest {
 		}
 	}
 
-	/**
-	 * {@link QuietHours#alertsAllowedNow(boolean, boolean, boolean)} — quiet-hours gating with
-	 * the critical override (issue #111).
-	 */
+	/** {@link QuietHours#alertsAllowedNow(boolean, AlertType, boolean)} — quiet-hours gating with the critical override (issue #111). */
 	@RunWith(Parameterized.class)
 	public static class AlertsAllowedNow {
 
 		@Parameter(0) public boolean withinWindow;
-		@Parameter(1) public boolean isCritical;
-		@Parameter(2) public boolean criticalIgnoresQuietHours;
+		@Parameter(1) public AlertType type;
+		@Parameter(2) public boolean playCriticalInQuietHours;
 		@Parameter(3) public boolean expected;
 
-		@Parameters(name = "within={0} critical={1} override={2} -> {3}")
+		@Parameters(name = "within={0} type={1} override={2} -> {3}")
 		public static Collection<Object[]> data() {
 			return Arrays.asList(new Object[][]{
-					{true, false, false, true},   // inside window -> always allowed
-					{true, true, false, true},     // inside window -> allowed even without the override
-					{false, false, true, false},   // outside, non-critical -> silenced
-					{false, true, true, true},      // outside, critical breaks through when enabled
-					{false, true, false, false},   // outside, critical silenced when override off
+					{true, AlertType.WARNING, false, true},    // inside window -> always allowed
+					{true, AlertType.CRITICAL, false, true},   // inside window -> allowed even without the override
+					{false, AlertType.WARNING, true, false},   // outside, non-critical -> silenced
+					{false, AlertType.FULL, true, false},      // the full alert is no critical one either
+					{false, AlertType.CRITICAL, true, true},   // outside, critical breaks through when enabled
+					{false, AlertType.CRITICAL, false, false}, // outside, critical silenced when override off
 			});
 		}
 
 		@Test
 		public void matchesExpected() {
-			assertEquals(expected,
-					QuietHours.alertsAllowedNow(withinWindow, isCritical, criticalIgnoresQuietHours));
+			assertEquals(expected, QuietHours.alertsAllowedNow(withinWindow, type, playCriticalInQuietHours));
+		}
+	}
+
+	/**
+	 * {@link QuietHours#soundsWhileSilenced(boolean, AlertType, boolean)}: alerts follow silent mode and Do Not Disturb unless every alert plays, and the
+	 * critical alert plays on its own switch (#448).
+	 */
+	@RunWith(Parameterized.class)
+	public static class SoundsWhileSilenced {
+
+		@Parameter(0) public boolean playAlertsWhenSilenced;
+		@Parameter(1) public AlertType type;
+		@Parameter(2) public boolean playCriticalWhenSilenced;
+		@Parameter(3) public boolean expected;
+
+		@Parameters(name = "playAlerts={0} type={1} playCritical={2} -> {3}")
+		public static Collection<Object[]> data() {
+			return Arrays.asList(new Object[][]{
+					{false, AlertType.WARNING, true, false},   // an ordinary alert follows the phone, whatever the critical switch says
+					{false, AlertType.FULL, true, false},      // the full alert too
+					{false, AlertType.CRITICAL, true, true},   // the critical alert plays while its switch is on
+					{false, AlertType.CRITICAL, false, false}, // and follows the phone once its switch is off
+					{true, AlertType.WARNING, false, true},    // every alert plays once the first switch is on
+					{true, AlertType.CRITICAL, false, true},   // the critical alert too, whatever its own switch says
+			});
+		}
+
+		@Test
+		public void matchesExpected() {
+			assertEquals(expected, QuietHours.soundsWhileSilenced(playAlertsWhenSilenced, type, playCriticalWhenSilenced));
 		}
 	}
 

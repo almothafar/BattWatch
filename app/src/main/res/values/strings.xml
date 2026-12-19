@@ -95,7 +95,7 @@
     <string name="pref_header_summary_general">App language, theme, and temperature unit</string>
     <string name="pref_header_summary_status_notification">What the always-on notification shows — its details and their order</string>
     <string name="pref_header_summary_alerts">What to be notified about — battery levels, full charge, temperature, fast drain, charging</string>
-    <string name="pref_header_summary_behaviour">How alerts sound and appear, and when they are allowed — alert sounds, silent mode, vibration, quiet hours</string>
+    <string name="pref_header_summary_behaviour">How alerts sound and appear, and when they are allowed — alert sounds, vibration, silent mode, quiet hours</string>
 
     <string name="pref_ringtone_silent">Silent</string>
     <string name="pref_title_vibrate">Vibrate</string>
@@ -110,17 +110,26 @@
     <string name="notification_is_sticky">Alert notifications can\'t be swiped away</string>
     <string name="notification_is_not_sticky">Alert notifications can be dismissed normally</string>
     <string name="sticky_notification">Sticky notifications</string>
-    <!-- Reworded from "Apply Silent Mode" (#112): same key and meaning (ON = respect silent/DnD),
-         the label now says what ON does. -->
-    <string name="mute_alerts_in_silent_mode_summary_off">Alert sounds play even while the phone is in silent mode or Do Not Disturb</string>
-    <string name="mute_alerts_in_silent_mode_summary_on">Alerts stay silent while the phone is in silent mode or Do Not Disturb</string>
-    <string name="mute_alerts_in_silent_mode">Mute alerts in silent mode</string>
-    <!-- The toggle stores "limit alerts to the window below"; the quiet hours are its complement -->
-    <string name="notifications_time_range_summary_off">Alerts can sound at any time of day</string>
-    <string name="notifications_time_range_summary_on">Alerts sound only between the times below, and stay quiet outside them</string>
+    <!-- The "Silent mode and Do Not Disturb" card (#448): every alert, then the critical exception, worded alike. The first switch's two summaries are
+         the ones "Mute alerts in silent mode" had, swapped, since on now means the opposite. The critical switch's off summary states its own exception:
+         the row greys out while every alert is set to play, and what it says must still be true then. -->
+    <string name="play_alerts_when_silenced">Play alerts in silent mode and Do Not Disturb</string>
+    <string name="play_alerts_when_silenced_summary_on">Alert sounds play even while the phone is in silent mode or Do Not Disturb</string>
+    <string name="play_alerts_when_silenced_summary_off">Alerts stay silent while the phone is in silent mode or Do Not Disturb</string>
+    <string name="play_critical_when_silenced">Play critical alerts in silent mode and Do Not Disturb</string>
+    <string name="play_critical_when_silenced_summary_on">Critical alert sounds play even while the phone is in silent mode or Do Not Disturb</string>
+    <string name="play_critical_when_silenced_summary_off">Critical alerts stay silent while the phone is in silent mode or Do Not Disturb, unless every alert is set to play</string>
+    <!-- The "Quiet hours" card. The switch still stores "limit alerts to an allowed window", so "Quiet from" is that window's end and "Quiet until" its
+         start. -->
+    <string name="notifications_time_range_summary_off">Keep alerts quiet at set times, even when the phone isn\'t silenced</string>
+    <string name="notifications_time_range_summary_on">Alerts stay quiet between the times below</string>
     <string name="notifications_time_range">Quiet hours</string>
-    <string name="notifications_time_range_start">Alerts allowed from</string>
-    <string name="notifications_time_range_end">Alerts allowed until</string>
+    <string name="quiet_hours_from">Quiet from</string>
+    <string name="quiet_hours_until">Quiet until</string>
+    <!-- The critical exception for quiet hours (#111), under the times. It was "Critical alerts ignore quiet hours", whose off line this keeps. -->
+    <string name="play_critical_in_quiet_hours">Play critical alerts during quiet hours</string>
+    <string name="play_critical_in_quiet_hours_summary_on">Critical alert sounds play even during quiet hours</string>
+    <string name="play_critical_in_quiet_hours_summary_off">Critical alerts stay silent during quiet hours</string>
     <string name="notifications_vibrate_summary_off">Notifications vibration disabled</string>
     <string name="notifications_vibrate_summary_on">Notifications vibration enabled</string>
     <string name="notifications_alert_sound_ringtone">Critical level sound</string>
@@ -189,9 +198,6 @@
     <string name="notify_every_tick">Notify for critical every (1%)</string>
     <string name="notify_every_tick_summary_on">Notify every tick (1%) for critical level enabled</string>
     <string name="notify_every_tick_summary_off">Notify every tick (1%) for critical level disabled</string>
-    <string name="critical_ignore_quiet_hours">Critical alerts ignore quiet hours</string>
-    <string name="critical_ignore_quiet_hours_summary_on">A critically low battery still alerts during quiet hours</string>
-    <string name="critical_ignore_quiet_hours_summary_off">Critical alerts stay silent during quiet hours</string>
 
     <!-- Alert copy reworked in #114: neutral titles (the "healthy/regular" flip is retired) and
          guidance aligned with the 20-80% advice instead of encouraging staying at 100%.
@@ -515,8 +521,9 @@
     <string name="pref_cat_title_temperature">High temperature</string>
     <string name="pref_cat_title_critical">Critical alert</string>
     <string name="pref_cat_title_charging">Charging</string>
-    <string name="pref_cat_title_sound_vibration">Sound &amp; vibration</string>
     <string name="pref_cat_title_alert_sounds">Alert sounds</string>
+    <string name="pref_cat_title_vibration">Vibration</string>
+    <string name="pref_cat_title_silent_mode">Silent mode and Do Not Disturb</string>
     <string name="pref_cat_title_quiet_hours">Quiet hours</string>
     <string name="pref_cat_title_appearance">Notification appearance</string>
 
@@ -547,9 +554,15 @@
     <string name="_pref_key_notifications_time_range" translatable="false">key_notifications_time_range</string>
     <string name="_pref_key_notifications_time_range_start" translatable="false">key_notifications_time_range_start</string>
     <string name="_pref_key_notifications_time_range_end" translatable="false">key_notifications_time_range_end</string>
+    <!-- #448's two silent-mode switches. New keys, so their defaults reach everyone. -->
+    <string name="_pref_key_play_alerts_when_silenced" translatable="false">key_play_alerts_when_silenced</string>
+    <string name="_pref_key_play_critical_when_silenced" translatable="false">key_play_critical_when_silenced</string>
+    <!-- The "Mute alerts in silent mode" switch #448 replaced. No longer written; read only to keep the critical alert silent in silent mode for an install
+         that had it on (AppPrefs.carryOverOldMute). -->
     <string name="_pref_key_notifications_apply_silent_mode" translatable="false">key_notifications_apply_silent_mode</string>
     <string name="_pref_key_notify_every_tick" translatable="false">key_notify_every_tick</string>
-    <string name="_pref_key_critical_ignore_quiet_hours" translatable="false">key_critical_ignore_quiet_hours</string>
+    <!-- "Play critical alerts during quiet hours" (#448). The stored name is #111's "Critical alerts ignore quiet hours", kept so the choice carries over. -->
+    <string name="_pref_key_play_critical_in_quiet_hours" translatable="false">key_critical_ignore_quiet_hours</string>
     <!-- #263: the level the full-battery alert fires at while charging -->
     <string name="_pref_key_charge_target" translatable="false">key_charge_target</string>
     <!-- #264: repeat the full-battery alert until the charger comes out, and how far apart the repeats are -->
