@@ -10,6 +10,7 @@ import android.provider.Settings;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.TypefaceSpan;
+import android.text.style.UnderlineSpan;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
@@ -41,10 +42,10 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 /**
- * How the details table sets a ready value apart from a row still waiting (#417): values in the medium weight, waiting text regular and in a colour of its
- * own, and a short fade when a value arrives while the table is open. Robolectric runs an animator to its end on the first idle of any length, so a fade is
- * checked as started, on the accent teal, and then as landed, never in between; until that idle no frame has run, so a fade a refresh left alone still
- * shows the teal it started on.
+ * How the details table sets a ready value apart from a row still waiting (#417): values in the medium weight, waiting text regular and in a colour of its own,
+ * and a short fade when a value arrives while the table is open. A row waiting on the user rather than the battery, "tap to set", is teal and underlined like a
+ * link (#441). Robolectric runs an animator to its end on the first idle of any length, so a fade is checked as started, on the accent teal, and then as
+ * landed, never in between; until that idle no frame has run, so a fade a refresh left alone still shows the teal it started on.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -82,6 +83,7 @@ public class BatteryDetailsValueStyleTest {
 		final Spanned hint = (Spanned) valueOf(table, R.string.screen_on_drain).getText();
 		assertEquals(0xFF4F7680, spanOver(hint, ForegroundColorSpan.class).getForegroundColor());
 		assertEquals("regular inside the medium value cell", "sans-serif", spanOver(hint, TypefaceSpan.class).getFamily());
+		assertEquals("not underlined: nothing to tap", 0, hint.getSpans(0, hint.length(), UnderlineSpan.class).length);
 	}
 
 	@Test
@@ -94,6 +96,27 @@ public class BatteryDetailsValueStyleTest {
 		shadowOf(Looper.getMainLooper()).idle();
 
 		assertEquals("lands on the night's value colour", 0xFF6ED3EC, screenOn.getCurrentTextColor());
+	}
+
+	@Test
+	public void tapToSet_isUnderlinedTeal_notTheHintColour() {
+		publishBattery(80);
+		final TableLayout table = showDetails();
+
+		final Spanned tapToSet = (Spanned) valueOf(table, R.string.design_capacity).getText();
+		assertEquals("premise: nothing entered yet", context.getString(R.string.battery_value_tap_to_set), tapToSet.toString());
+		assertEquals("the accent's hue, dark enough to read on the page", 0xFF157A69, spanOver(tapToSet, ForegroundColorSpan.class).getForegroundColor());
+		assertEquals("underlined like a link", 1, tapToSet.getSpans(0, tapToSet.length(), UnderlineSpan.class).length);
+	}
+
+	@Test
+	@Config(qualifiers = "night")
+	public void inTheDark_tapToSetTakesTheAccentTeal() {
+		publishBattery(80);
+		final TableLayout table = showDetails();
+
+		final Spanned tapToSet = (Spanned) valueOf(table, R.string.design_capacity).getText();
+		assertEquals(0xFF4FD8BE, spanOver(tapToSet, ForegroundColorSpan.class).getForegroundColor());
 	}
 
 	@Test

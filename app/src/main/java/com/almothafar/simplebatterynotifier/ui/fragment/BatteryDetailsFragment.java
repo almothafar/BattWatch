@@ -14,6 +14,7 @@ import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.TypefaceSpan;
+import android.text.style.UnderlineSpan;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -556,7 +557,8 @@ public class BatteryDetailsFragment extends Fragment {
 
 	/**
 	 * Adds the Design (rated) capacity row (#32), in Western digits in every locale (#96). Always present (#188): with no value entered it shows a small
-	 * "tap to set" hint (#216) whose tap opens the dialog that sets it (#437), rather than the row appearing only once a value is set.
+	 * "tap to set" hint (#216) whose tap opens the dialog that sets it (#437), rather than the row appearing only once a value is set. The hint is in the
+	 * action teal and underlined like a link, not in the hint colour (#441): it waits for the user, not the battery, so it reads as something to tap.
 	 *
 	 * @param view The fragment view
 	 */
@@ -567,7 +569,9 @@ public class BatteryDetailsFragment extends Fragment {
 			valuesMap.put(label, isolate(getString(R.string.design_capacity_value, String.valueOf(designCapacity))));
 			return;
 		}
-		valuesMap.put(label, hintValue(getString(R.string.battery_value_tap_to_set)));
+		final SpannableString tapToSet = hintValue(getString(R.string.battery_value_tap_to_set), R.color.battery_details_action_color);
+		tapToSet.setSpan(new UnderlineSpan(), 0, tapToSet.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		valuesMap.put(label, tapToSet);
 		tapByLabel.put(label, new ValueTap.SetDesignCapacity());
 	}
 
@@ -706,7 +710,7 @@ public class BatteryDetailsFragment extends Fragment {
 
 	/** {@link #putHintRow(String, int, int, int)} with hint text built in code, such as a screen-drain row's time to ready (#395). */
 	private void putHintRow(String label, String hint, int titleRes, int messageRes) {
-		valuesMap.put(label, hintValue(hint));
+		valuesMap.put(label, hintValue(hint, R.color.battery_details_hint_color));
 		tapByLabel.put(label, new ValueTap.Explain(titleRes, messageRes));
 	}
 
@@ -726,16 +730,18 @@ public class BatteryDetailsFragment extends Fragment {
 
 	/**
 	 * Styles a worded placeholder hint (#216) so it reads as transient state rather than data: rendered at {@link #HINT_SIZE_RATIO} of the value size, in
-	 * the regular weight and the hint colour (#417), quieter than a value in both themes. Deliberately not italic: Arabic has no true italics, and the
-	 * synthetic slant looks off. A {@link HintMarker} rides along, so a refresh can tell a row that was waiting from one that already had its number.
+	 * the regular weight and a colour of its own (#417): the hint colour, quieter than a value in both themes, for a row waiting on the battery, and the
+	 * action teal for one waiting on the user (#441). Deliberately not italic: Arabic has no true italics, and the synthetic slant looks off. A
+	 * {@link HintMarker} rides along, so a refresh can tell a row that was waiting from one that already had its number.
 	 *
-	 * @param text the hint text
+	 * @param text     the hint text
+	 * @param colorRes its colour
 	 *
 	 * @return the styled hint
 	 */
-	private CharSequence hintValue(String text) {
+	private SpannableString hintValue(String text, int colorRes) {
 		final SpannableString styled = new SpannableString(text);
-		quietFrom(styled, 0, HINT_SIZE_RATIO, R.color.battery_details_hint_color);
+		quietFrom(styled, 0, HINT_SIZE_RATIO, colorRes);
 		styled.setSpan(new HintMarker(), 0, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 		return styled;
 	}
@@ -892,7 +898,7 @@ public class BatteryDetailsFragment extends Fragment {
 		record UnreliableReading() implements ValueTap {
 		}
 
-		/** No icon, the "tap to set" hint says it: the tap opens the dialog that sets the design capacity (#437). */
+		/** No icon, the underlined teal "tap to set" hint says it (#441): the tap opens the dialog that sets the design capacity (#437). */
 		record SetDesignCapacity() implements ValueTap {
 		}
 	}
