@@ -17,7 +17,7 @@ concurrency:
 jobs:
   e2e:
     name: End-to-end tests
-    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'release-please--branches--master'
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'release-please--branches--master' || github.head_ref == 'test/e2e-happy-paths'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
