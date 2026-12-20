@@ -487,7 +487,8 @@ public class NotificationDetailsPickerTest {
 		tap(DetailFamily.TIME);
 		assertEquals(View.VISIBLE, previewTitle().getVisibility());
 		assertEquals(View.VISIBLE, previewLine().getVisibility());
-		assertTrue(personalityMessages().contains(previewLine().getText().toString()));
+		final String preview = previewLine().getText().toString();
+		assertTrue(preview, personalityMessages().contains(preview));
 	}
 
 	@Test
@@ -576,7 +577,8 @@ public class NotificationDetailsPickerTest {
 		assertEquals("—", value(DetailFamily.CURRENT));
 		assertEquals("Calculating…", value(DetailFamily.TIME));
 		// The column names what is on its way; the preview, like the notification, carries a personality message meanwhile (#443).
-		assertTrue(personalityMessages().contains(previewLine().getText().toString()));
+		final String preview = previewLine().getText().toString();
+		assertTrue(preview, personalityMessages().contains(preview));
 	}
 
 	@Test

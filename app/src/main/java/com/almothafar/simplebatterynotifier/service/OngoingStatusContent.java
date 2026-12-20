@@ -171,8 +171,8 @@ public final class OngoingStatusContent {
 
 	/**
 	 * The personality message on the line at {@code now}: warm, personal, or a battery tip (#360). Each message holds a slot of
-	 * {@link #PERSONALITY_ROTATION_MS}, and the next takes over at the first rebuild after the slot ends. The time alone picks it, so nothing is stored, and the
-	 * notification and the picker's preview show the same message.
+	 * {@link #PERSONALITY_ROTATION_MS}, and the next takes over at the first rebuild after the slot ends. The time alone picks it, so nothing is stored, and
+	 * the notification and the picker's preview show the same message.
 	 *
 	 * @param context the context to word the message in
 	 * @param now     the wall-clock time in milliseconds
