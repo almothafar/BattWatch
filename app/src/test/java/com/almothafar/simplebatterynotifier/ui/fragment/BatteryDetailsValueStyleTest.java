@@ -41,10 +41,10 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 /**
- * How the details table sets a ready value apart from a row still waiting (#417): values in the medium weight, waiting text regular and in a colour of its
- * own, and a short fade when a value arrives while the table is open. A row waiting on the user rather than the battery, "tap to set", is teal (#441). Robolectric runs an animator to its end on the first idle of any length, so a fade is
- * checked as started, on the accent teal, and then as landed, never in between; until that idle no frame has run, so a fade a refresh left alone still
- * shows the teal it started on.
+ * How the details table sets a ready value apart from a row still waiting (#417): values in the medium weight, waiting text regular and in a colour of its own,
+ * and a short fade when a value arrives while the table is open. A row waiting on the user rather than the battery, "tap to set", is teal (#441). Robolectric
+ * runs an animator to its end on the first idle of any length, so a fade is checked as started, on the accent teal, and then as landed, never in between; until
+ * that idle no frame has run, so a fade a refresh left alone still shows the teal it started on.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -97,7 +97,7 @@ public class BatteryDetailsValueStyleTest {
 	}
 
 	@Test
-	public void tapToSet_isTeal_notTheWaitingColour() {
+	public void tapToSet_isTeal_notTheHintColour() {
 		publishBattery(80);
 		final TableLayout table = showDetails();
 

@@ -557,7 +557,7 @@ public class BatteryDetailsFragment extends Fragment {
 	/**
 	 * Adds the Design (rated) capacity row (#32), in Western digits in every locale (#96). Always present (#188): with no value entered it shows a small
 	 * "tap to set" hint (#216) whose tap opens the dialog that sets it (#437), rather than the row appearing only once a value is set. The hint is in the
-	 * action teal, not the waiting colour (#441): it waits for the user, not the battery, so it reads as something to tap.
+	 * action teal, not the hint colour (#441): it waits for the user, not the battery, so it reads as something to tap.
 	 *
 	 * @param view The fragment view
 	 */
