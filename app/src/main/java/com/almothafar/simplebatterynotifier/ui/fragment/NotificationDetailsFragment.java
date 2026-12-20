@@ -632,7 +632,7 @@ public class NotificationDetailsFragment extends Fragment {
 			});
 		}
 
-		/** The title, and the line under it: the chosen details, or the personality message an empty choice shows (#360). */
+		/** The title, and the line under it: the chosen details, or a personality message for an empty choice (#360) or until a figure arrives (#443). */
 		@Override
 		void show() {
 			if (isNull(liveStatus)) {

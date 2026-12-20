@@ -487,9 +487,8 @@ public class NotificationDetailsPickerTest {
 		tap(DetailFamily.TIME);
 		assertEquals(View.VISIBLE, previewTitle().getVisibility());
 		assertEquals(View.VISIBLE, previewLine().getVisibility());
-		// Which message depends on the wall clock, which Robolectric leaves real; OngoingStatusContentTest pins the rotation itself.
-		final List<String> messages = List.of(context.getResources().getStringArray(R.array.personality_messages));
-		assertTrue(messages.contains(previewLine().getText().toString()));
+		final String preview = previewLine().getText().toString();
+		assertTrue(preview, personalityMessages().contains(preview));
 	}
 
 	@Test
@@ -503,8 +502,8 @@ public class NotificationDetailsPickerTest {
 
 		assertEquals(List.of(DetailFamily.SPEED, DetailFamily.CURRENT, DetailFamily.TIME), AppPrefs.notificationDetails(context));
 		assertEquals("SPEED CURRENT TIME | TEMPERATURE POWER_SOURCE", screen());
-		// No rate yet, so none of the default choice has a value.
-		assertEquals("Calculating…", statusText());
+		// No rate yet, so none of the default choice has a value, and the line carries a personality message until one arrives (#443).
+		assertTrue(statusText(), personalityMessages().contains(statusText()));
 	}
 
 	@Test
@@ -570,14 +569,16 @@ public class NotificationDetailsPickerTest {
 	}
 
 	@Test
-	public void aFamilyStillWarmingUp_readsCalculating() {
+	public void aFamilyStillWarmingUp_readsCalculating_whileThePreviewShowsAPersonalityMessage() {
 		// Nothing has filled the rate window yet, as right after a plug change: the speed and the time built on it are on their way (#359). This phone
 		// reports no current, which its first reading settles (#361), so Current is the one with nothing coming.
 		openPicker();
 		assertEquals("Calculating…", value(DetailFamily.SPEED));
 		assertEquals("—", value(DetailFamily.CURRENT));
 		assertEquals("Calculating…", value(DetailFamily.TIME));
-		assertEquals("Calculating…", previewLine().getText().toString());
+		// The column names what is on its way; the preview, like the notification, carries a personality message meanwhile (#443).
+		final String preview = previewLine().getText().toString();
+		assertTrue(preview, personalityMessages().contains(preview));
 	}
 
 	@Test
@@ -597,7 +598,7 @@ public class NotificationDetailsPickerTest {
 
 	@Test
 	public void aChoiceWithNothingComing_previewsNotAvailable_likeTheNotification() {
-		// Current alone on a phone that reports none: the preview has to say what the notification says, not promise the value with "Calculating…".
+		// Current alone on a phone that reports none: the preview has to say what the notification says, not hide it behind a personality message.
 		AppPrefs.setNotificationDetails(context, List.of(DetailFamily.CURRENT));
 		RateWindowTestSupport.fill(context, false, 87, 85);
 		postStatusNotification();
@@ -729,7 +730,7 @@ public class NotificationDetailsPickerTest {
 		// Pulling the shade down over the picker doesn't pause it, so a redraw saved for the way out would show the old line meanwhile.
 		postStatusNotification();
 		// No rate yet, so none of the default choice has a value.
-		assertEquals("Calculating…", statusText());
+		assertTrue(statusText(), personalityMessages().contains(statusText()));
 		openPicker();
 		tap(DetailFamily.SPEED);
 		tap(DetailFamily.CURRENT);
@@ -865,6 +866,11 @@ public class NotificationDetailsPickerTest {
 
 	private String statusText() {
 		return String.valueOf(posted().extras.getCharSequence(Notification.EXTRA_TEXT));
+	}
+
+	/** Any of these can be on the line: which one depends on the wall clock, which Robolectric leaves real; OngoingStatusContentTest pins the rotation. */
+	private List<String> personalityMessages() {
+		return List.of(context.getResources().getStringArray(R.array.personality_messages));
 	}
 
 	private void openPicker() {
