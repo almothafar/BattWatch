@@ -14,6 +14,7 @@ import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.TypefaceSpan;
+import android.text.style.UnderlineSpan;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -557,7 +558,7 @@ public class BatteryDetailsFragment extends Fragment {
 	/**
 	 * Adds the Design (rated) capacity row (#32), in Western digits in every locale (#96). Always present (#188): with no value entered it shows a small
 	 * "tap to set" hint (#216) whose tap opens the dialog that sets it (#437), rather than the row appearing only once a value is set. The hint is in the
-	 * action teal, not the hint colour (#441): it waits for the user, not the battery, so it reads as something to tap.
+	 * action teal and underlined like a link, not in the hint colour (#441): it waits for the user, not the battery, so it reads as something to tap.
 	 *
 	 * @param view The fragment view
 	 */
@@ -568,7 +569,9 @@ public class BatteryDetailsFragment extends Fragment {
 			valuesMap.put(label, isolate(getString(R.string.design_capacity_value, String.valueOf(designCapacity))));
 			return;
 		}
-		valuesMap.put(label, hintValue(getString(R.string.battery_value_tap_to_set), R.color.battery_details_action_color));
+		final SpannableString tapToSet = hintValue(getString(R.string.battery_value_tap_to_set), R.color.battery_details_action_color);
+		tapToSet.setSpan(new UnderlineSpan(), 0, tapToSet.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+		valuesMap.put(label, tapToSet);
 		tapByLabel.put(label, new ValueTap.SetDesignCapacity());
 	}
 
@@ -736,7 +739,7 @@ public class BatteryDetailsFragment extends Fragment {
 	 *
 	 * @return the styled hint
 	 */
-	private CharSequence hintValue(String text, int colorRes) {
+	private SpannableString hintValue(String text, int colorRes) {
 		final SpannableString styled = new SpannableString(text);
 		quietFrom(styled, 0, HINT_SIZE_RATIO, colorRes);
 		styled.setSpan(new HintMarker(), 0, styled.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -895,7 +898,7 @@ public class BatteryDetailsFragment extends Fragment {
 		record UnreliableReading() implements ValueTap {
 		}
 
-		/** No icon, the teal "tap to set" hint says it (#441): the tap opens the dialog that sets the design capacity (#437). */
+		/** No icon, the underlined teal "tap to set" hint says it (#441): the tap opens the dialog that sets the design capacity (#437). */
 		record SetDesignCapacity() implements ValueTap {
 		}
 	}
