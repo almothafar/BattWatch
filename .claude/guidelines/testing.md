@@ -18,3 +18,9 @@ The project uses **JUnit 4** for pure logic, with **Robolectric** and **Mockito*
 ### Add tests with new logic
 - New business logic (thresholds, state machines, parsing) should ship with tests that would fail on regression.
 
+### On-device tests (Espresso + UI Automator)
+- `app/src/androidTest` holds end-to-end tests of the main happy paths (#446): Espresso taps through the app's screens, UI Automator reads the notification shade, and `dumpsys battery` fakes the battery (`Emulator` in the same folder). Keep them few: a path earns one when it crosses screens, the shade or the system, which Robolectric can't reach.
+- **Emulator only, never a phone.** Gradle's test run installs a debug build over the app and uninstalls it at the end, which wipes its settings and history. With phones connected, name the emulator: `ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest`.
+- The release-APK check installs the release build (R8 included) and checks that monitoring and the status notification start: `ANDROID_SERIAL=emulator-5554 bash tools/e2e/release-check.sh` after `./gradlew assembleRelease`. It refuses a serial that isn't an emulator's.
+- CI runs both in `e2e.yml` on the release-please PR and by hand, not on every PR ([ADR 0009](../../docs/adr/0009-on-device-tests-run-on-the-release-pr.md)).
+
