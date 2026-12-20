@@ -23,9 +23,10 @@ apksigner="$build_tools/apksigner"
 adb="$ANDROID_HOME/platform-tools/adb"
 work=$(mktemp -d)
 
-# Signed with the debug key, the same one the debug build uses: no password, and nothing to do with the Play upload key.
+# Signed with a key made for this run alone: the app is uninstalled before the install, so no key has to match, and the Play upload key stays out of it.
+keytool -genkeypair -keystore "$work/check.p12" -storepass release-check -alias check -keyalg RSA -keysize 2048 -validity 1 -dname "CN=release check"
 "$build_tools/zipalign" -f -p 4 "$unsigned" "$work/aligned.apk"
-"$apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --ks-key-alias androiddebugkey --out "$work/release.apk" "$work/aligned.apk"
+"$apksigner" sign --ks "$work/check.p12" --ks-pass pass:release-check --ks-key-alias check --out "$work/release.apk" "$work/aligned.apk"
 
 "$adb" logcat -b crash -c
 # A fresh install, as a new user gets: an update would start monitoring through the restart-after-update receiver (#349), not through opening the app.
