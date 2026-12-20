@@ -55,6 +55,9 @@ jobs:
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$tools/sdkmanager" --licenses > /dev/null
           "$tools/sdkmanager" --install emulator "$SYSTEM_IMAGE" > /dev/null
+          # One folder for avdmanager to write the emulator's profile to and for the emulator to read it from: their own defaults differ.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd --name e2e --package "$SYSTEM_IMAGE" --device pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd e2e -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
 
@@ -67,8 +70,16 @@ jobs:
       - name: Wait for the emulator
         run: |
           adb="$ANDROID_HOME/platform-tools/adb"
-          timeout 600 "$adb" wait-for-device
-          timeout 600 sh -c "until [ \"\$('$adb' shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 2; done"
+          deadline=$((SECONDS + 600))
+          until [ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do
+            # An emulator that has quit never boots: say why now rather than after the deadline.
+            if ! pgrep -f qemu-system > /dev/null || [ "$SECONDS" -ge "$deadline" ]; then
+              cat emulator.log
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "Booted $SECONDS s into this step"
           # Animations off, as Espresso asks.
           for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
             "$adb" shell settings put global "$scale" 0
