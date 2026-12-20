@@ -252,23 +252,27 @@ public class OngoingStatusContentTest {
 	}
 
 	@Test
-	public void aChoiceWithNothingToShowYet_readsCalculating_notTheTemperature() {
-		// The temperature is a family the user can choose now, so showing it unbidden would override a choice that left it out (#359).
+	public void aChoiceWithNothingToShowYet_carriesAPersonalityMessage_notTheTemperature() {
+		// "Calculating…" looked stuck there (#443). The temperature is a family the user can choose now, so showing it unbidden would override a choice that
+		// left it out (#359).
 		select(DetailFamily.CURRENT, DetailFamily.TIME);
-		assertEquals("Calculating…", OngoingStatusContent.statusDetail(context, discharging85(), BatteryRateTracker.BatteryRate.empty()));
+		final String line = OngoingStatusContent.statusDetail(context, discharging85(), BatteryRateTracker.BatteryRate.empty());
+		assertTrue(line, personalityMessages(context).contains(line));
+		assertNotEquals(temp(), line);
 	}
 
 	@Test
 	public void aChoiceWithNothingComing_readsNotAvailable() {
-		// A phone that reports no current: the rate is in, so Current alone has nothing coming, and "Calculating…" would promise it.
+		// A phone that reports no current: the rate is in, so Current alone has nothing coming. The words tell the user to choose another detail, which a
+		// personality message would hide.
 		select(DetailFamily.CURRENT);
 		assertEquals("Not available", OngoingStatusContent.statusDetail(context, discharging85(), rate(false, 9)));
 	}
 
 	@Test
-	public void aFullBattery_readsNotAvailable_notCalculating() {
-		// Full on USB, as the Mate 10 Pro sits: no current, and a level that no longer moves, so no rate either. None comes while it stays full, and
-		// "Calculating…" would stand there all night.
+	public void aFullBattery_readsNotAvailable_notAPersonalityMessage() {
+		// Full on USB, as the Mate 10 Pro sits: no current, and a level that no longer moves, so no rate either. None comes while it stays full, and the
+		// personality messages of a wait would stand there all night.
 		final BatteryRateTracker.BatteryRate noRate = new BatteryRateTracker.BatteryRate(
 				false,
 				0,
@@ -287,7 +291,8 @@ public class OngoingStatusContentTest {
 		// Still charging at 100%, as some phones report before they say full: no time left to estimate either.
 		assertEquals("Not available", OngoingStatusContent.statusDetail(context, full.setStatus(BatteryManager.BATTERY_STATUS_CHARGING), noRate));
 		// One point short of full, the same readings are a rate still settling.
-		assertEquals("Calculating…", OngoingStatusContent.statusDetail(context, full.setLevel(99), noRate));
+		final String settling = OngoingStatusContent.statusDetail(context, full.setLevel(99), noRate);
+		assertTrue(settling, personalityMessages(context).contains(settling));
 	}
 
 	@Test
@@ -299,27 +304,28 @@ public class OngoingStatusContentTest {
 	}
 
 	@Test
-	public void aChoiceWithOneValueStillComing_readsCalculating() {
+	public void aChoiceWithOneValueStillComing_carriesThePersonalityMessage() {
 		// No family today can be on its way while another has none coming: both hang on the rate. A family added later can (#193, #354), and then one value
-		// still coming keeps the line at "Calculating…".
+		// still coming keeps the line on a personality message (#443): the one an empty choice shows at the same time.
 		final List<DetailFamily> choice = List.of(DetailFamily.CURRENT, DetailFamily.TIME);
-		assertEquals("Calculating…", OngoingStatusContent.detailLine(
+		final long now = OngoingStatusContent.PERSONALITY_ROTATION_MS * 3;
+		assertEquals(emptyLineAt(now), OngoingStatusContent.detailLine(
 				context,
 				choice,
 				family -> null,
 				family -> family == DetailFamily.CURRENT,
-				0L));
+				now));
 		assertEquals("Not available", OngoingStatusContent.detailLine(
 				context,
 				choice,
 				family -> null,
 				family -> true,
-				0L));
+				now));
 	}
 
 	@Test
 	public void aChosenTemperature_stillShowsOnAWarmUpTick() {
-		// Chosen, not a fallback: it has a reading from the first tick, so the line is never "Calculating…" while it is in the choice.
+		// Chosen, not a fallback: it has a reading from the first tick, so the line never waits on a personality message while it is in the choice.
 		select(DetailFamily.TEMPERATURE);
 		assertEquals(temp(), OngoingStatusContent.statusDetail(context, discharging85(), BatteryRateTracker.BatteryRate.empty()));
 		select(DetailFamily.SPEED, DetailFamily.TEMPERATURE);

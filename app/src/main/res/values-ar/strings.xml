@@ -258,7 +258,8 @@
     <string name="notification_status_source_ac">شاحن</string>
     <string name="notification_status_source_wireless">لاسلكي</string>
     <string name="notification_status_source_other">موصول بالطاقة</string>
-    <!-- #359: السطر المطوي ما دامت التفاصيل المختارة كلها بلا قيمة بعد، وقيمة صف في المنتقي ما زالت في الطريق. «جارٍ الحساب» من جدول التفاصيل (#216). -->
+    <!-- #359: قيمة صف في المنتقي، أو سطر في الإشعار الموسّع (#361)، ما زالت في الطريق. «جارٍ الحساب» من جدول التفاصيل (#216).
+         السطر المطوي يعرض رسالة شخصية مكانها (#443). -->
     <string name="notification_status_calculating">جارٍ الحساب…</string>
     <string name="notification_status_unavailable">غير متوفر</string>
     <string name="personality_message_01">قراءة هذا السطر تستهلك البطارية. آسف.</string>

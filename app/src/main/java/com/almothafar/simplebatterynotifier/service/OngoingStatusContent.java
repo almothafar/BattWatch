@@ -137,16 +137,16 @@ public final class OngoingStatusContent {
 	/**
 	 * The collapsed line a choice makes from its families' segments — the one rule the notification and the picker's preview (#358) both render by.
 	 * <p>
-	 * A family with nothing to show yet drops out silently. When a non-empty choice shows nothing at all, the line says why rather than go blank: "Not
-	 * available" when none of it is coming, otherwise "Calculating…", as the details table does (#216). No family stands in, since any of them is one the user
-	 * can choose, and showing it unbidden would override a choice that left it out (#359). An empty choice carries a {@link #personalityMessage} instead of
-	 * sitting blank (#360).
+	 * A family with nothing to show yet drops out silently. When a non-empty choice shows nothing at all, the line does not go blank: "Not available" when
+	 * none of it is coming, which tells the user to choose another, otherwise a {@link #personalityMessage} until a value arrives (#443), the same one an empty
+	 * choice carries (#360). No family stands in, since any of them is one the user can choose, and showing it unbidden would override a choice that left it
+	 * out (#359).
 	 *
 	 * @param context     the context to word the line in
 	 * @param selection   the chosen families, in the order the line shows them
 	 * @param segmentOf   each family's segment, or null when it has nothing to show yet
 	 * @param unavailable whether a family with no segment has none coming ({@link #isUnavailable})
-	 * @param now         the wall-clock time in milliseconds, which picks the personality message an empty choice shows
+	 * @param now         the wall-clock time in milliseconds, which picks the personality message
 	 * @return the line
 	 */
 	public static String detailLine(
@@ -164,15 +164,15 @@ public final class OngoingStatusContent {
 		}
 		if (parts.isEmpty()) {
 			final boolean noneComing = selection.stream().allMatch(unavailable);
-			return context.getString(noneComing ? R.string.notification_status_unavailable : R.string.notification_status_calculating);
+			return noneComing ? context.getString(R.string.notification_status_unavailable) : personalityMessage(context, now);
 		}
 		return String.join(DETAIL_SEPARATOR, parts);
 	}
 
 	/**
 	 * The personality message on the line at {@code now}: warm, personal, or a battery tip (#360). Each message holds a slot of
-	 * {@link #PERSONALITY_ROTATION_MS}, and the next takes over at the first rebuild after the slot ends. The time alone picks it, so nothing is stored, and the notification and the picker's
-	 * preview show the same message.
+	 * {@link #PERSONALITY_ROTATION_MS}, and the next takes over at the first rebuild after the slot ends. The time alone picks it, so nothing is stored, and the
+	 * notification and the picker's preview show the same message.
 	 *
 	 * @param context the context to word the message in
 	 * @param now     the wall-clock time in milliseconds
@@ -217,13 +217,13 @@ public final class OngoingStatusContent {
 	}
 
 	/**
-	 * Whether a family with nothing to show is unavailable rather than late: its value is not coming, so the picker's live-value column and the expanded
-	 * view's line read "—" for it (#361), and a collapsed line of nothing else "Not available", rather than "Calculating…" (#359). The details table splits
-	 * Time the same way (#216); its Current row never learned the flag below, so it keeps "calculating" there. Asked only of a family whose
-	 * {@link #detailSegment} is null.
+	 * Whether a family with nothing to show is unavailable rather than late: its value is not coming, so the picker's live-value column and the expanded view's
+	 * line read "—" for it (#361), and a collapsed line of nothing else "Not available" (#359), rather than the personality message of a wait (#443). The
+	 * details table splits Time the same way (#216); its Current row never learned the flag below, so it keeps "calculating" there. Asked only of a family
+	 * whose {@link #detailSegment} is null.
 	 * <p>
 	 * A held battery has none of them coming: full, or parked at a charge cap, its level no longer moves, so no rate settles, and nothing is left to time.
-	 * Telling that apart from a warm-up is what keeps a phone left on the charger from reading "Calculating…" all night.
+	 * Telling that apart from a warm-up is what keeps a phone left on the charger from waiting all night for a value that never comes.
 	 *
 	 * @param family    The family with nothing to show
 	 * @param batteryDO Current battery snapshot
