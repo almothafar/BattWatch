@@ -28,6 +28,9 @@ import java.io.IOException;
  */
 final class Emulator {
 
+	/** The temperature {@link #holdBattery()} holds the battery at, 30.0 °C, in the tenths of a degree that {@code BatteryManager} reports. */
+	static final int HELD_TEMPERATURE = 300;
+
 	/** How long a notification gets to show: a post goes through the system's notification service before the shade draws it. */
 	private static final long NOTIFICATION_TIMEOUT_MS = 10_000;
 
@@ -75,13 +78,13 @@ final class Emulator {
 	}
 
 	/**
-	 * Hold the battery still, at 30.0 °C: once anything is faked, the emulator stops reporting changes of its own, so no battery broadcast redraws the status
-	 * notification while a test watches what else does.
+	 * Hold the battery still, at {@link #HELD_TEMPERATURE}: once anything is faked, the emulator stops reporting changes of its own, so no battery broadcast
+	 * redraws the status notification while a test watches what else does.
 	 *
 	 * @throws IOException when the emulator's shell cannot be reached
 	 */
 	static void holdBattery() throws IOException {
-		fakeBattery("set temp 300");
+		fakeBattery("set temp " + HELD_TEMPERATURE);
 	}
 
 	/**
@@ -97,18 +100,19 @@ final class Emulator {
 	 * Pull the notification shade down and wait for a notification text in it. Only the shade is searched: the app's own screen stays behind it, and its
 	 * details table can show the very text a test looks for.
 	 * <p>
-	 * When the text doesn't come, the shade is saved to {@code /data/local/tmp/e2e-shade.png} for CI to collect: a failure report shows the app's views,
-	 * never the system's shade.
+	 * When the text doesn't come, the shade is saved to {@code /data/local/tmp/e2e-shade.png} for CI to collect: a failure report shows the app's views, never
+	 * the system's shade.
 	 *
 	 * @param text the whole text of one line, as drawn
 	 * @return true when the shade shows it in time
 	 * @throws IOException when the emulator's shell cannot be reached
 	 */
 	static boolean shadeShows(String text) throws IOException {
-		device().openNotification();
-		final boolean shown = device().wait(Until.hasObject(By.pkg(SYSTEM_UI).text(text)), NOTIFICATION_TIMEOUT_MS);
+		final UiDevice device = device();
+		device.openNotification();
+		final boolean shown = device.wait(Until.hasObject(By.pkg(SYSTEM_UI).text(text)), NOTIFICATION_TIMEOUT_MS);
 		if (!shown) {
-			device().executeShellCommand("screencap -p /data/local/tmp/e2e-shade.png");
+			device.executeShellCommand("screencap -p /data/local/tmp/e2e-shade.png");
 		}
 		return shown;
 	}

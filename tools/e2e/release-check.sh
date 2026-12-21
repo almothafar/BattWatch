@@ -2,8 +2,8 @@
 # The release-APK check (#446): install the release build, R8 shrinking and all, on a running emulator, open it, and check that monitoring and the status
 # notification come up and nothing crashed. Phone testing uses debug builds, so this is where a shrinking problem at start-up shows.
 #
-# Run from the repo root after ./gradlew assembleRelease, with ANDROID_SERIAL naming the emulator (adb devices). It refuses anything else: it uninstalls
-# the app first, and a phone's copy would lose its settings and history.
+# Run from the repo root after ./gradlew assembleRelease, with ANDROID_SERIAL naming the emulator (adb devices). It refuses anything else: it uninstalls the app
+# first, and a phone's copy would lose its settings and history.
 set -euo pipefail
 
 package=com.almothafar.simplebatterynotifier
@@ -46,6 +46,8 @@ for _ in $(seq 30); do
 	monitoring_up && break
 	sleep 1
 done
+# A few seconds of running before the crash log is read, so a crash just after start-up shows, not only one before monitoring came up.
+sleep 5
 
 if "$adb" logcat -b crash -d | grep -q "Process: $package"; then
 	"$adb" logcat -b crash -d

@@ -1,7 +1,7 @@
 name: End-to-end
 
-# The on-device tests and the release-APK check (#446, ADR 0009). They need an emulator, which costs minutes a run, so they run on the release-please PR,
-# right before a release is cut, and by hand (Actions → End-to-end → Run workflow), not on every PR.
+# The on-device tests and the release-APK check (#446, ADR 0009). They need an emulator, which costs minutes a run, so they run on the release-please PR, right
+# before a release is cut, and by hand (Actions → End-to-end → Run workflow), not on every PR.
 on:
   pull_request:
     branches: [ master ]

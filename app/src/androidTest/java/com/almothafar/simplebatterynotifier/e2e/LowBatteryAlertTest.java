@@ -17,8 +17,7 @@ import org.junit.runner.RunWith;
 import java.io.IOException;
 
 /**
- * The low-battery alert, end to end (#446): the battery runs down under the low threshold while monitoring runs, and the alert reaches the notification
- * shade.
+ * The low-battery alert, end to end (#446): the battery runs down under the low threshold while monitoring runs, and the alert reaches the notification shade.
  */
 @RunWith(AndroidJUnit4.class)
 public class LowBatteryAlertTest {
