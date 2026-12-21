@@ -33,6 +33,8 @@ keytool -genkeypair -keystore "$work/check.p12" -storepass release-check -alias 
 if "$adb" shell pm path "$package" > /dev/null; then
 	"$adb" uninstall "$package" > /dev/null
 fi
+# Uninstalled again on the way out, pass or fail: Gradle can't install its debug build over one signed with this run's key, so the next test run would fail.
+trap '"$adb" uninstall "$package" > /dev/null 2>&1 || true' EXIT
 "$adb" install "$work/release.apk"
 "$adb" shell pm grant "$package" android.permission.POST_NOTIFICATIONS
 "$adb" shell am start -W -n "$package/.ui.MainActivity" > /dev/null
