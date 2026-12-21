@@ -1,1040 +1,1250 @@
 {
   ".release-please-manifest.json": {
-    "mtime": 1797273886.3718512,
-    "seen": 1797273901.994921,
-    "ast_hash": "973e1767d3a68e3e1d18fbffb36419cc",
+    "mtime": 1797848022.6602242,
+    "seen": 1797848036.3868666,
+    "ast_hash": "5703829c0eda9962ea0881c5e9d6578f",
     "semantic_hash": ""
   },
   "app/build.gradle": {
-    "mtime": 1797273886.3718512,
-    "seen": 1797273901.994923,
+    "mtime": 1797848022.6602242,
+    "seen": 1797848036.3868692,
     "ast_hash": "9920fddeb756bd00351f64178aff97ca",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/model/BatteryDO.java": {
-    "mtime": 1797273886.3726416,
-    "seen": 1797273901.994926,
+    "mtime": 1797848022.661067,
+    "seen": 1797848036.3868723,
     "ast_hash": "d48d33997b6e0bd205434f84481e7c8d",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/model/BatteryHealthGrade.java": {
-    "mtime": 1797273886.3727007,
-    "seen": 1797273901.994927,
+    "mtime": 1797848022.6611261,
+    "seen": 1797848036.3868732,
     "ast_hash": "3e355071b066adbf22e1ee5591c44e8e",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/model/BatteryHealthStatus.java": {
-    "mtime": 1797273886.3727007,
-    "seen": 1797273901.994928,
+    "mtime": 1797848022.6611261,
+    "seen": 1797848036.3868747,
     "ast_hash": "91a143199a19a95f325800a537325ac4",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/model/ChargeSpeed.java": {
-    "mtime": 1797273886.3727007,
-    "seen": 1797273901.9949286,
+    "mtime": 1797848022.6611261,
+    "seen": 1797848036.3868756,
     "ast_hash": "a621fd771cc3f9637bff168dd0649d76",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/model/ChargeSpeedTier.java": {
-    "mtime": 1797273886.3727007,
-    "seen": 1797273901.9949296,
+    "mtime": 1797848022.6611261,
+    "seen": 1797848036.3868763,
     "ast_hash": "0b6712f4a01204d5adf149736e185059",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/model/LevelThresholds.java": {
-    "mtime": 1797273886.3727007,
-    "seen": 1797273901.9949317,
+    "mtime": 1797848022.6611261,
+    "seen": 1797848036.3868787,
     "ast_hash": "b48c172383a230935b061f54389d9e50",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/receiver/BatteryLevelReceiver.java": {
-    "mtime": 1797273886.3727007,
-    "seen": 1797273901.9949338,
+    "mtime": 1797848022.6611261,
+    "seen": 1797848036.3868809,
     "ast_hash": "fc239ae9551e5686ab683ce7e65808e7",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/receiver/PowerConnectionReceiver.java": {
-    "mtime": 1797273886.3729823,
-    "seen": 1797273901.994936,
+    "mtime": 1797848022.6614547,
+    "seen": 1797848036.386883,
     "ast_hash": "bef8f1dd513c01f662864c5395d53dbb",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/AlertSounds.java": {
-    "mtime": 1797273886.3729823,
-    "seen": 1797273901.994938,
-    "ast_hash": "031e5072bf416d5cae834a16f54e0167",
+    "mtime": 1797848022.6614547,
+    "seen": 1797848036.386885,
+    "ast_hash": "066d179561fde5ba8a88f382762033ab",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/AlertSpec.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949389,
+    "mtime": 1797848022.6615942,
+    "seen": 1797848036.386886,
     "ast_hash": "8c0e765abb84d7700082eea48ab5f6c2",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/AlertType.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949396,
+    "mtime": 1797848022.6615942,
+    "seen": 1797848036.3868868,
     "ast_hash": "38d3a0e1513ac007a0c9dbe94c39c548",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/BatteryCapacityTracker.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949408,
-    "ast_hash": "a35f3a23ab038770ddd13b7c1a4917bc",
+    "mtime": 1797848022.6615942,
+    "seen": 1797848036.386888,
+    "ast_hash": "6e0f2cfa03d4df932da1e4b99291df04",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/BatteryHealthTracker.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949415,
+    "mtime": 1797848022.6615942,
+    "seen": 1797848036.386889,
     "ast_hash": "ec90aa8622010a43ec1ff03b3452ddb2",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/BatteryRateTracker.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949422,
-    "ast_hash": "9b1e464e2d39c67a9784f295534273ba",
+    "mtime": 1797848022.6615942,
+    "seen": 1797848036.3868897,
+    "ast_hash": "fbc5bf4e48da315927450f1d2dce291a",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/BatteryTemperatureTracker.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949431,
+    "mtime": 1797848022.6615942,
+    "seen": 1797848036.3868906,
     "ast_hash": "50c20637b98499f663467e5c51359f55",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/CurrentUnitCalibrator.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.994944,
+    "mtime": 1797848022.6615942,
+    "seen": 1797848036.3868964,
     "ast_hash": "87046d941e8696219f4013ad1ed3586b",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/FastDrainDetector.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.994945,
+    "mtime": 1797848022.6615942,
+    "seen": 1797848036.386897,
     "ast_hash": "e0f2e0e476d585b83d21db264cf71067",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/NotificationChannels.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.994946,
-    "ast_hash": "1511a98b4ef0695105683384fb5cf313",
+    "mtime": 1797848022.6615942,
+    "seen": 1797848036.3868983,
+    "ast_hash": "9447c25a07ec771f56735469c761a213",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/NotificationConfig.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949467,
-    "ast_hash": "be9c2d12643999a12625b0ccbb361e05",
+    "mtime": 1797848022.6615942,
+    "seen": 1797848036.3868992,
+    "ast_hash": "833a39c745eef400d26790e1529198e1",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/NotificationService.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.994948,
-    "ast_hash": "f765bce5998057f3962034feda19bd6f",
+    "mtime": 1797848022.662045,
+    "seen": 1797848036.3869002,
+    "ast_hash": "bfd82147db79145e0651f134b6f2b262",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/OngoingStatusContent.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949486,
-    "ast_hash": "5585923077413c43c44d571687d4d3ff",
+    "mtime": 1797848022.662045,
+    "seen": 1797848036.386901,
+    "ast_hash": "ac7ece517ee188bebef6a9ff30023b8e",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/PowerConnectionService.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949496,
+    "mtime": 1797848022.662045,
+    "seen": 1797848036.386902,
     "ast_hash": "b3c16c4fed6282b99908140987bc2c5e",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/QuietHours.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949508,
-    "ast_hash": "a47b4bfa5498d3d02b077e1a4b113057",
+    "mtime": 1797848022.662045,
+    "seen": 1797848036.3869028,
+    "ast_hash": "a8460c3932bd8eca2cdc01a9568d3188",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/SlowChargeDetector.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949524,
+    "mtime": 1797848022.662045,
+    "seen": 1797848036.3869045,
     "ast_hash": "6d0fc05f772d56c23414bbb4f23e3232",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/SustainedConditionTracker.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949534,
+    "mtime": 1797848022.662045,
+    "seen": 1797848036.3869078,
     "ast_hash": "25230f72d99bc41e765a5b8dbb8494c7",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/SystemService.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949546,
+    "mtime": 1797848022.662045,
+    "seen": 1797848036.3869088,
     "ast_hash": "76a705ba38244f6916bd63c3c16a6aff",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/TransientState.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949558,
+    "mtime": 1797848022.662045,
+    "seen": 1797848036.3869097,
     "ast_hash": "47f6c60bc4f9306e622f0e820e1234d5",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/AboutDialog.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949567,
+    "mtime": 1797848022.662045,
+    "seen": 1797848036.3869107,
     "ast_hash": "83689932b6bb1a53769dd879763c2185",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/BaseActivity.java": {
-    "mtime": 1797273886.3744023,
-    "seen": 1797273901.9949577,
+    "mtime": 1797848022.6630316,
+    "seen": 1797848036.3869114,
     "ast_hash": "87564097b828e811d3710e8df5d5b5ff",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/BatteryInsightsActivity.java": {
-    "mtime": 1797273886.3744023,
-    "seen": 1797273901.9949584,
-    "ast_hash": "36360bba99719cfa3d6513ff5a05c8d9",
+    "mtime": 1797848022.6630316,
+    "seen": 1797848036.3869123,
+    "ast_hash": "565409b8e69a57cacb89803b755773ed",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/GaugeValueSmoother.java": {
-    "mtime": 1797273886.3744023,
-    "seen": 1797273901.9949594,
+    "mtime": 1797848022.6630316,
+    "seen": 1797848036.3869147,
     "ast_hash": "7cf22982a1e1ccdacee3d42d857e0804",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/MainActivity.java": {
-    "mtime": 1797273886.3744023,
-    "seen": 1797273901.994962,
+    "mtime": 1797848022.663045,
+    "seen": 1797848036.3869174,
     "ast_hash": "0c8b93ae5821e4ca145dccf9be17d36c",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/SettingsActivity.java": {
-    "mtime": 1797273886.3744023,
-    "seen": 1797273901.994963,
-    "ast_hash": "ada0d1c1de072146a3c4e1b9ddf19962",
+    "mtime": 1797848022.663045,
+    "seen": 1797848036.386918,
+    "ast_hash": "07e1e8de2686596ca5f9243a8428fc8f",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/fragment/BatteryDetailsFragment.java": {
-    "mtime": 1797273886.3744023,
-    "seen": 1797273901.994964,
-    "ast_hash": "00bc96776fa31847038af831f43440c2",
+    "mtime": 1797848022.6636152,
+    "seen": 1797848036.3869202,
+    "ast_hash": "bbd598169200463a275ed2d9d8e7f10b",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/fragment/CardPreferenceFragment.java": {
-    "mtime": 1797273886.3749254,
-    "seen": 1797273901.994965,
+    "mtime": 1797848022.6636152,
+    "seen": 1797848036.3869214,
     "ast_hash": "50347285a820291a7d621ef587b4b787",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/fragment/GenericPreferenceFragment.java": {
-    "mtime": 1797273886.3749254,
-    "seen": 1797273901.9949658,
-    "ast_hash": "439307d1ff27ee37b8749581ff994b0d",
+    "mtime": 1797848022.6636152,
+    "seen": 1797848036.3869221,
+    "ast_hash": "4480e58133339f4ff572fa4830521f93",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/fragment/SignatureFragment.java": {
-    "mtime": 1797273886.3749254,
-    "seen": 1797273901.9949696,
+    "mtime": 1797848022.6636152,
+    "seen": 1797848036.386926,
     "ast_hash": "0c7468a6e256fcf3990a3d169fffbf4f",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/preference/BatteryRangeSliderHelper.java": {
-    "mtime": 1797273886.3749254,
-    "seen": 1797273901.9949706,
+    "mtime": 1797848022.6639915,
+    "seen": 1797848036.3869276,
     "ast_hash": "2a68a645af8d287d709e7fdb1a306150",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/preference/BatteryRangeSliderPreference.java": {
-    "mtime": 1797273886.3754218,
-    "seen": 1797273901.9949718,
+    "mtime": 1797848022.6639915,
+    "seen": 1797848036.3869286,
     "ast_hash": "4ccb40d253094427e24a8a8f609b5162",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/preference/PreferenceCardDecoration.java": {
-    "mtime": 1797273886.3754218,
-    "seen": 1797273901.9949727,
+    "mtime": 1797848022.6639915,
+    "seen": 1797848036.3869295,
     "ast_hash": "3c8973aaf2e60cf80baaef91b7c0d070",
     "semantic_hash": ""
   },
-  "app/src/main/java/com/almothafar/simplebatterynotifier/ui/preference/RingtonePreference.java": {
-    "mtime": 1797273886.3754218,
-    "seen": 1797273901.9949737,
-    "ast_hash": "a785699068d2b2039b253c77b2ecca03",
-    "semantic_hash": ""
-  },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/preference/TimePickerPreference.java": {
-    "mtime": 1797273886.3754218,
-    "seen": 1797273901.9949744,
+    "mtime": 1797848022.6639915,
+    "seen": 1797848036.3869302,
     "ast_hash": "b224d33901d97e36bde410115290564b",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/preference/TimePickerPreferenceDialogFragmentCompat.java": {
-    "mtime": 1797273886.3754218,
-    "seen": 1797273901.9949756,
+    "mtime": 1797848022.6639915,
+    "seen": 1797848036.3869314,
     "ast_hash": "d01d9d270465b286350bf4708b914821",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/widget/HorseshoeProgressBar.java": {
-    "mtime": 1797273886.3754218,
-    "seen": 1797273901.9949763,
+    "mtime": 1797848022.6639915,
+    "seen": 1797848036.3869321,
     "ast_hash": "f44206256a7cb0d279ff2488a3e9c704",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/widget/MinMaxRangeView.java": {
-    "mtime": 1797273886.3757088,
-    "seen": 1797273901.9949772,
+    "mtime": 1797848022.6640449,
+    "seen": 1797848036.3869333,
     "ast_hash": "2025775f370fcc6aabb605646f61d63d",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/util/AppPrefs.java": {
-    "mtime": 1797273886.3758318,
-    "seen": 1797273901.9949794,
-    "ast_hash": "2bfb38b15d81c09228e4858595238779",
+    "mtime": 1797848022.664433,
+    "seen": 1797848036.386935,
+    "ast_hash": "f115eb27683b334dca421f6ea6e015ab",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/util/BatteryPercentFormatter.java": {
-    "mtime": 1797273886.3758318,
-    "seen": 1797273901.99498,
+    "mtime": 1797848022.664433,
+    "seen": 1797848036.386936,
     "ast_hash": "e0777b8463077be04ff7f36f2965a613",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/util/BidiText.java": {
-    "mtime": 1797273886.3758318,
-    "seen": 1797273901.994981,
+    "mtime": 1797848022.664433,
+    "seen": 1797848036.386937,
     "ast_hash": "130fac5add280d99b01f67dc3b793236",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/util/GeneralHelper.java": {
-    "mtime": 1797273886.3758318,
-    "seen": 1797273901.9949822,
+    "mtime": 1797848022.664433,
+    "seen": 1797848036.3869376,
     "ast_hash": "541a54fedb7899bd05dbf0b1d9bc3dfc",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/util/TemperatureUtils.java": {
-    "mtime": 1797273886.3758318,
-    "seen": 1797273901.9949832,
+    "mtime": 1797848022.664433,
+    "seen": 1797848036.3869386,
     "ast_hash": "1956ed65235c6dc268d78dc9db257b27",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ArabicLiteralQuantityTest.java": {
-    "mtime": 1797273886.3786395,
-    "seen": 1797273901.9949849,
+    "mtime": 1797848022.6682017,
+    "seen": 1797848036.3869405,
     "ast_hash": "3f84cb8e641bd490716ded459140267a",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/BidiVisualOrder.java": {
-    "mtime": 1797273886.3786395,
-    "seen": 1797273901.9949868,
+    "mtime": 1797848022.6682017,
+    "seen": 1797848036.3869421,
     "ast_hash": "5e8efba65a221acdc19dfec8dd856467",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/StringResourceDigitsTest.java": {
-    "mtime": 1797273886.3786395,
-    "seen": 1797273901.9949877,
+    "mtime": 1797848022.6682017,
+    "seen": 1797848036.3869433,
     "ast_hash": "a51a7cbcfc4f324248559dfd0cb439ad",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/model/BatteryDOTest.java": {
-    "mtime": 1797273886.3786395,
-    "seen": 1797273901.9949908,
+    "mtime": 1797848022.6682017,
+    "seen": 1797848036.386946,
     "ast_hash": "144328218305a1162e34c48a03d95fbc",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/model/ChargeSpeedTest.java": {
-    "mtime": 1797273886.3788764,
-    "seen": 1797273901.9949918,
+    "mtime": 1797848022.6684787,
+    "seen": 1797848036.386947,
     "ast_hash": "c60b02038e379486c93238736ba16a1f",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/receiver/BatteryLevelReceiverDecisionTest.java": {
-    "mtime": 1797273886.3788764,
-    "seen": 1797273901.9949937,
+    "mtime": 1797848022.6684787,
+    "seen": 1797848036.3869488,
     "ast_hash": "6be7400b1bcf124ca9a2a9caffe2b9ef",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/receiver/BatteryLevelReceiverTest.java": {
-    "mtime": 1797273886.379067,
-    "seen": 1797273901.9949946,
+    "mtime": 1797848022.6686685,
+    "seen": 1797848036.3869498,
     "ast_hash": "d9627c8526d3e72df722e405a1e51bdb",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/receiver/PowerConnectionReceiverTest.java": {
-    "mtime": 1797273886.379067,
-    "seen": 1797273901.9949977,
+    "mtime": 1797848022.6686685,
+    "seen": 1797848036.3869524,
     "ast_hash": "5be5b2b14bf0b3ff4e9225ac82a03158",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/AlertTypeTest.java": {
-    "mtime": 1797273886.379067,
-    "seen": 1797273901.9949987,
+    "mtime": 1797848022.6686685,
+    "seen": 1797848036.3869534,
     "ast_hash": "4e5c0f5995de8c49f666b068d6f40b86",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/ArabicAlertRenderingTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.995,
+    "mtime": 1797848022.6688752,
+    "seen": 1797848036.3869543,
     "ast_hash": "ba242253e29a4ad35e073d8ec885e771",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/BatteryCapacityTrackerTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950008,
+    "mtime": 1797848022.6688752,
+    "seen": 1797848036.3869553,
     "ast_hash": "9948e64cd1cf9ee6496c124d8fe42fc4",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/BatteryHealthTrackerStateTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950018,
+    "mtime": 1797848022.6688752,
+    "seen": 1797848036.3869562,
     "ast_hash": "b4648749a9919852c8dfab77b30547c9",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/BatteryHealthTrackerTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950025,
+    "mtime": 1797848022.6688752,
+    "seen": 1797848036.3869572,
     "ast_hash": "e3ee770e34ec99b1daaa71f962b0f06f",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/BatteryRateTrackerTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950037,
-    "ast_hash": "895e39aa2692a04d5f331e523f0a9b44",
+    "mtime": 1797848022.6688752,
+    "seen": 1797848036.3869581,
+    "ast_hash": "0197eb1404eee06d25584a942a277950",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/BatteryTemperatureTrackerTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950047,
+    "mtime": 1797848022.6688752,
+    "seen": 1797848036.386959,
     "ast_hash": "02c805818d768bb61c4d1222e542a036",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/CurrentUnitCalibratorTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950056,
+    "mtime": 1797848022.6688752,
+    "seen": 1797848036.386961,
     "ast_hash": "fa13b4342e8fcdc8f1920b83755316a6",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/FastDrainDetectorCleanupTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950068,
+    "mtime": 1797848022.6688752,
+    "seen": 1797848036.386962,
     "ast_hash": "60eb5d5a224d9e8367305770bf6f1215",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/FastDrainDetectorTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950075,
+    "mtime": 1797848022.6688752,
+    "seen": 1797848036.3869627,
     "ast_hash": "aaf873476cc48778c5daabf1a2a09ac8",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/NotificationChannelsTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950087,
-    "ast_hash": "6f895a7225b6c7405b1d402ae8a43d7d",
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.3869648,
+    "ast_hash": "3c571e81da9e60ac01113aab9a4a0aee",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/NotificationConfigTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.99501,
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.3869655,
     "ast_hash": "3c34597e663520dbe12c218160ff90ff",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/NotificationServiceTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950109,
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.3869665,
     "ast_hash": "68ae4b8e268374f516f1ab6fd2607b77",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/OngoingStatusContentTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950118,
-    "ast_hash": "f4fabd8a5b6e24b3c05d4cf508eb3b24",
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.3869677,
+    "ast_hash": "4b079650b00ebbc585109b0940810a96",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/QuietHoursTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950142,
-    "ast_hash": "57bfa06504da3167e296a99920649d84",
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.3869696,
+    "ast_hash": "5b035ba4183baad33016ce2eaaf621ce",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/SlowChargeDetectorTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950182,
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.3869748,
     "ast_hash": "a55c8661a1674eda0dfd8edfda2d4228",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/SustainedConditionTrackerTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950192,
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.3869765,
     "ast_hash": "9ed6d7984c663aadcca41960152c7a13",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/SystemServiceTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950204,
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.3869774,
     "ast_hash": "ad234cb7823cb5a8da0ad44e9f47ff65",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/CapacityRangeMessageTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950213,
-    "ast_hash": "623aa4a37c84de25cb81763843f520cd",
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.3869784,
+    "ast_hash": "2bb21b65b8e1a4dbc518baea68871952",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/GaugeValueSmootherTest.java": {
-    "mtime": 1797273886.3802552,
-    "seen": 1797273901.9950254,
+    "mtime": 1797848022.6700475,
+    "seen": 1797848036.386982,
     "ast_hash": "d82625b67fe2913c2cfc7d827b13d67d",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/BatteryDetailsRowSyncTest.java": {
-    "mtime": 1797273886.3806098,
-    "seen": 1797273901.9950347,
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3869958,
     "ast_hash": "7c2ba58f3af866736de2b708125ecc8b",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/ChargeTargetSummaryTest.java": {
-    "mtime": 1797273886.3806098,
-    "seen": 1797273901.9950378,
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3869982,
     "ast_hash": "4832c7f97e467a8b0b2fa6fe54a30545",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/preference/BatteryRangeSliderHelperTest.java": {
-    "mtime": 1797273886.3806098,
-    "seen": 1797273901.995044,
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3870041,
     "ast_hash": "b60801f6fef3c2fd21dcbc6e106deeeb",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/preference/TimePickerPreferenceDialogFragmentCompatTest.java": {
-    "mtime": 1797273886.3811202,
-    "seen": 1797273901.9950461,
+    "mtime": 1797848022.6710281,
+    "seen": 1797848036.387006,
     "ast_hash": "94895d8c0c9fa76529da16b18840894b",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/widget/HorseshoeProgressBarTest.java": {
-    "mtime": 1797273886.3811202,
-    "seen": 1797273901.9950469,
+    "mtime": 1797848022.6710281,
+    "seen": 1797848036.387007,
     "ast_hash": "14863eea8f2aac9e64e482c4e21be7f1",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/util/AppPrefsTest.java": {
-    "mtime": 1797273886.3811202,
-    "seen": 1797273901.995048,
-    "ast_hash": "d39abd2712ec3087f36f59d4630ec793",
+    "mtime": 1797848022.6710281,
+    "seen": 1797848036.3870077,
+    "ast_hash": "0faaffe2d1038b717382d66b76f640ad",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/util/BatteryPercentFormatterTest.java": {
-    "mtime": 1797273886.3813393,
-    "seen": 1797273901.995049,
+    "mtime": 1797848022.671045,
+    "seen": 1797848036.3870084,
     "ast_hash": "5be8532e4f04fa69cca872649428b1c7",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/util/BidiTextTest.java": {
-    "mtime": 1797273886.3813393,
-    "seen": 1797273901.99505,
+    "mtime": 1797848022.671045,
+    "seen": 1797848036.3870096,
     "ast_hash": "16e12b4d2c0fc7724cd9d5c671a49232",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/util/GeneralHelperTest.java": {
-    "mtime": 1797273886.3813393,
-    "seen": 1797273901.995051,
+    "mtime": 1797848022.671045,
+    "seen": 1797848036.3870106,
     "ast_hash": "62a1dd7e389cf1039d746757665f04a5",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/util/TemperatureUtilsTest.java": {
-    "mtime": 1797273886.3813393,
-    "seen": 1797273901.995052,
+    "mtime": 1797848022.671045,
+    "seen": 1797848036.3870122,
     "ast_hash": "c38ab46202ffd697dca7d31a187a7a56",
     "semantic_hash": ""
   },
   "build.gradle": {
-    "mtime": 1797273886.3813393,
-    "seen": 1797273901.9950528,
+    "mtime": 1797848022.671045,
+    "seen": 1797848036.3870134,
     "ast_hash": "0d9660b613d6b82293aaa66ba5cb7ace",
     "semantic_hash": ""
   },
   "release-please-config.json": {
-    "mtime": 1797273886.4008114,
-    "seen": 1797273901.9950538,
+    "mtime": 1797848022.694045,
+    "seen": 1797848036.3870142,
     "ast_hash": "0a458654c63147dfd76e6605d546fa85",
     "semantic_hash": ""
   },
   "settings.gradle": {
-    "mtime": 1797273886.4008114,
-    "seen": 1797273901.9950552,
+    "mtime": 1797848022.694045,
+    "seen": 1797848036.3870153,
     "ast_hash": "fa70d3933f4355a055bfb919d10b8264",
     "semantic_hash": ""
   },
   ".claude/guidelines.md": {
-    "mtime": 1797273886.3698118,
-    "seen": 1797273901.9950562,
-    "ast_hash": "2da5ec2c241c4a19ea160d6db0121324",
+    "mtime": 1797848022.659045,
+    "seen": 1797848036.3870173,
+    "ast_hash": "a4e938a14968e228e264234a63a42814",
     "semantic_hash": ""
   },
   ".claude/guidelines/android.md": {
-    "mtime": 1797273886.3710065,
-    "seen": 1797273901.995057,
+    "mtime": 1797848022.6596804,
+    "seen": 1797848036.3870182,
     "ast_hash": "9a451a5a16739f8877c90399ba638be3",
     "semantic_hash": ""
   },
   ".claude/guidelines/patterns.md": {
-    "mtime": 1797273886.3710654,
-    "seen": 1797273901.9950578,
+    "mtime": 1797848022.6597433,
+    "seen": 1797848036.3870192,
     "ast_hash": "674e3f85f42efd64ea2596829603c583",
     "semantic_hash": ""
   },
   ".claude/guidelines/testing.md": {
-    "mtime": 1797273886.3710654,
-    "seen": 1797273901.995059,
+    "mtime": 1797848022.6597433,
+    "seen": 1797848036.38702,
     "ast_hash": "fad2e21c502476eba4c5553742657cf9",
     "semantic_hash": ""
   },
   ".github/FUNDING.yml": {
-    "mtime": 1797273886.3710654,
-    "seen": 1797273901.9950597,
+    "mtime": 1797848022.6597433,
+    "seen": 1797848036.387021,
     "ast_hash": "f87090e873ee1d33a32f01444390e925",
     "semantic_hash": ""
   },
   ".github/ISSUE_TEMPLATE/bug_report.yml": {
-    "mtime": 1797273886.371698,
-    "seen": 1797273901.9950607,
+    "mtime": 1797848022.6600683,
+    "seen": 1797848036.3870218,
     "ast_hash": "150a1f7d7caa2108db6c08d98f2281fb",
     "semantic_hash": ""
   },
   ".github/ISSUE_TEMPLATE/config.yml": {
-    "mtime": 1797273886.3717294,
-    "seen": 1797273901.9950614,
+    "mtime": 1797848022.660097,
+    "seen": 1797848036.3870227,
     "ast_hash": "87ee42c4e4786b9c90c80e6886f95793",
     "semantic_hash": ""
   },
   ".github/ISSUE_TEMPLATE/feature_request.yml": {
-    "mtime": 1797273886.3717294,
-    "seen": 1797273901.9950626,
+    "mtime": 1797848022.660097,
+    "seen": 1797848036.3870237,
     "ast_hash": "abe09b7c26c7386cd4679943f8f4cc81",
     "semantic_hash": ""
   },
   ".github/ISSUE_TEMPLATE/feedback.yml": {
-    "mtime": 1797273886.3717294,
-    "seen": 1797273901.9950635,
+    "mtime": 1797848022.660097,
+    "seen": 1797848036.3870246,
     "ast_hash": "1ea679ab41a754b6541e403c208b7e7b",
     "semantic_hash": ""
   },
   ".github/copilot-instructions.md": {
-    "mtime": 1797273886.3717294,
-    "seen": 1797273901.9950645,
+    "mtime": 1797848022.660097,
+    "seen": 1797848036.3870256,
     "ast_hash": "6ef7899f8c74c2f8cf7f85a8c8e85be4",
     "semantic_hash": ""
   },
   ".github/dependabot.yml": {
-    "mtime": 1797273886.3717294,
-    "seen": 1797273901.9950655,
+    "mtime": 1797848022.660097,
+    "seen": 1797848036.3870265,
     "ast_hash": "e77798e6fc1b4f0f6a37f9cac5729b27",
     "semantic_hash": ""
   },
   ".github/workflows/android-ci.yml": {
-    "mtime": 1797273886.3717294,
-    "seen": 1797273901.9950666,
-    "ast_hash": "461751399d50890297e65fb5952883de",
+    "mtime": 1797848022.660097,
+    "seen": 1797848036.3870273,
+    "ast_hash": "23f6d421a0009b6e5991360a3af4ebce",
     "semantic_hash": ""
   },
   ".github/workflows/pr-title-lint.yml": {
-    "mtime": 1797273886.3718512,
-    "seen": 1797273901.9950705,
+    "mtime": 1797848022.6602242,
+    "seen": 1797848036.3870306,
     "ast_hash": "e0f2e79d344edf8d2c391f0f0d3c9c1c",
     "semantic_hash": ""
   },
   ".github/workflows/release-please.yml": {
-    "mtime": 1797273886.3718512,
-    "seen": 1797273901.9950714,
+    "mtime": 1797848022.6602242,
+    "seen": 1797848036.3870316,
     "ast_hash": "890752635d70e1ee3c5ee14690beb532",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797273886.3718512,
-    "seen": 1797273901.9950762,
+    "mtime": 1797848022.6602242,
+    "seen": 1797848036.3870335,
     "ast_hash": "48a87958543f4ea4b53322625b01f97d",
     "semantic_hash": ""
   },
   "CODE_REVIEW_GUIDELINES.md": {
-    "mtime": 1797273886.3718512,
-    "seen": 1797273901.9950771,
-    "ast_hash": "c46da2ed1f984e6664455b9bd4fab2b9",
+    "mtime": 1797848022.6602242,
+    "seen": 1797848036.3870344,
+    "ast_hash": "8470a34b5e3f8acdc596ce74fe1124ea",
     "semantic_hash": ""
   },
   "LICENSE.md": {
-    "mtime": 1797273886.3718512,
-    "seen": 1797273901.9950793,
+    "mtime": 1797848022.6602242,
+    "seen": 1797848036.387036,
     "ast_hash": "5b4473596678d62d9d83096273422c8c",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797273886.3718512,
-    "seen": 1797273901.9950802,
+    "mtime": 1797848022.6602242,
+    "seen": 1797848036.3870373,
     "ast_hash": "b7cf0ae73a083585d6124a7efb318000",
     "semantic_hash": ""
   },
   "play/README.md": {
-    "mtime": 1797273886.3898115,
-    "seen": 1797273901.9950867,
+    "mtime": 1797848022.682045,
+    "seen": 1797848036.3870482,
     "ast_hash": "f1282f04750497639e77d93c68744a6c",
     "semantic_hash": ""
   },
   "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
-    "mtime": 1797273886.3772702,
-    "seen": 1797273901.9950876,
+    "mtime": 1797848022.6659417,
+    "seen": 1797848036.3870502,
     "ast_hash": "94557955fff3393ee82134ba525bb093",
     "semantic_hash": "94557955fff3393ee82134ba525bb093"
   },
   "app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png": {
-    "mtime": 1797273886.3776922,
-    "seen": 1797273901.9950886,
+    "mtime": 1797848022.666045,
+    "seen": 1797848036.3870513,
     "ast_hash": "0675971499ac64ee1985cf84ecb0ae9c",
     "semantic_hash": "0675971499ac64ee1985cf84ecb0ae9c"
   },
   "play/feature-graphic-1024x500.png": {
-    "mtime": 1797273886.3912768,
-    "seen": 1797273901.9950898,
+    "mtime": 1797848022.683045,
+    "seen": 1797848036.387052,
     "ast_hash": "da052d5d2fd97640d0aa18e98860680a",
     "semantic_hash": "da052d5d2fd97640d0aa18e98860680a"
   },
   "play/screenshots/1_charging.jpg": {
-    "mtime": 1797273886.3918116,
-    "seen": 1797273901.9950907,
+    "mtime": 1797848022.684045,
+    "seen": 1797848036.387053,
     "ast_hash": "aabbdb434fd5e914cda0d69df90a64ea",
     "semantic_hash": "aabbdb434fd5e914cda0d69df90a64ea"
   },
   "play/screenshots/2_discharging.jpg": {
-    "mtime": 1797273886.3938115,
-    "seen": 1797273901.9950917,
+    "mtime": 1797848022.686045,
+    "seen": 1797848036.3870537,
     "ast_hash": "d1ad3e501e84ad53f9a679ede7d6f864",
     "semantic_hash": "d1ad3e501e84ad53f9a679ede7d6f864"
   },
   "play/screenshots/3_insights.jpg": {
-    "mtime": 1797273886.3948116,
-    "seen": 1797273901.9950926,
+    "mtime": 1797848022.688045,
+    "seen": 1797848036.387055,
     "ast_hash": "1cdd4e2fd8b76f2eaa32e29993d12ca8",
     "semantic_hash": "1cdd4e2fd8b76f2eaa32e29993d12ca8"
   },
   "play/screenshots/4_settings_alerts.jpg": {
-    "mtime": 1797273886.3958116,
-    "seen": 1797273901.9950936,
+    "mtime": 1797848022.689045,
+    "seen": 1797848036.3870559,
     "ast_hash": "7044fc001adfdd55f3867498f2e09b95",
     "semantic_hash": "7044fc001adfdd55f3867498f2e09b95"
   },
   "play/screenshots/5_settings_behaviour.jpg": {
-    "mtime": 1797273886.3978114,
-    "seen": 1797273901.9950945,
+    "mtime": 1797848022.6900449,
+    "seen": 1797848036.3870566,
     "ast_hash": "4a8b54db1f7a5c30719e79cc7f7cd5c4",
     "semantic_hash": "4a8b54db1f7a5c30719e79cc7f7cd5c4"
   },
   "play/screenshots/6_notification.jpg": {
-    "mtime": 1797273886.4008114,
-    "seen": 1797273901.9950953,
+    "mtime": 1797848022.693045,
+    "seen": 1797848036.3870578,
     "ast_hash": "f46272eba3dabbcc12c6e8c4376112b2",
     "semantic_hash": "f46272eba3dabbcc12c6e8c4376112b2"
   },
   "play/store-icon-512.png": {
-    "mtime": 1797273886.4008114,
-    "seen": 1797273901.9950967,
+    "mtime": 1797848022.694045,
+    "seen": 1797848036.3870587,
     "ast_hash": "424c20a26e53a53b4ff09bfdc7c967ea",
     "semantic_hash": "424c20a26e53a53b4ff09bfdc7c967ea"
   },
   "AGENTS.md": {
-    "mtime": 1797273886.3718512,
-    "seen": 1797273901.995075,
+    "mtime": 1797848022.6602242,
+    "seen": 1797848036.3870325,
     "ast_hash": "88546311d6b51e1f549f97b8237d901b",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/PowerConnectionServiceForegroundStartTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950132,
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.3869686,
     "ast_hash": "32a99388ecf75356f659d2d88f077835",
     "semantic_hash": ""
   },
-  "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/RingtonePickApplyTest.java": {
-    "mtime": 1797273886.3806098,
-    "seen": 1797273901.9950407,
-    "ast_hash": "38fc65a02890db8bd8aa4050a4236dfc",
-    "semantic_hash": ""
-  },
-  "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/RingtonePickSurvivesRecreationTest.java": {
-    "mtime": 1797273886.3806098,
-    "seen": 1797273901.9950418,
-    "ast_hash": "9b98483f4ae965c7eaac6ab5fab958bb",
-    "semantic_hash": ""
-  },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/AlertSoundBucketTest.java": {
-    "mtime": 1797273886.3802552,
-    "seen": 1797273901.9950309,
+    "mtime": 1797848022.6700475,
+    "seen": 1797848036.3869903,
     "ast_hash": "856e488d8489a722671a1d70608e29ba",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/SettingsScreen.java": {
-    "mtime": 1797273886.3806098,
-    "seen": 1797273901.9950428,
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3870032,
     "ast_hash": "dda1162ea699b245572c33983644f484",
     "semantic_hash": ""
   },
   ".githooks/pre-commit": {
-    "mtime": 1797273886.3710654,
-    "seen": 1797273901.994915,
+    "mtime": 1797848022.6597433,
+    "seen": 1797848036.3868604,
     "ast_hash": "4db1eff6d55777678d76772f14c00f5f",
     "semantic_hash": ""
   },
   ".github/workflows/graphify-guard.yml": {
-    "mtime": 1797273886.3718512,
-    "seen": 1797273901.9950676,
+    "mtime": 1797848022.6602242,
+    "seen": 1797848036.3870282,
     "ast_hash": "4056080662013545205bf23713c94a89",
     "semantic_hash": ""
   },
   ".github/workflows/graphify-refresh.yml": {
-    "mtime": 1797273886.3718512,
-    "seen": 1797273901.9950683,
-    "ast_hash": "a0566923578d97905e85297a9f91056a",
+    "mtime": 1797848022.6602242,
+    "seen": 1797848036.387029,
+    "ast_hash": "ec73cc3e56515a5c13d361911ec0211a",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/BattWatchApplication.java": {
-    "mtime": 1797273886.3726053,
-    "seen": 1797273901.9949245,
-    "ast_hash": "f62b8f5ebb39d49bac827675872e0f0b",
+    "mtime": 1797848022.6610181,
+    "seen": 1797848036.386871,
+    "ast_hash": "901fd6d5630840ddb6d4e4740b875208",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/BattWatchApplicationTest.java": {
-    "mtime": 1797273886.3786395,
-    "seen": 1797273901.994986,
-    "ast_hash": "c857cd7b2936bb94c1541fc1470a96fc",
+    "mtime": 1797848022.6682017,
+    "seen": 1797848036.3869414,
+    "ast_hash": "76c537f62f2f6b9315063385b94cd0a2",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ThemeAttributes.java": {
-    "mtime": 1797273886.3786395,
-    "seen": 1797273901.994989,
+    "mtime": 1797848022.6682017,
+    "seen": 1797848036.386944,
     "ast_hash": "3ce65e628ae37efd846819face969cec",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/GaugeThemeToggleTest.java": {
-    "mtime": 1797273886.3802552,
-    "seen": 1797273901.9950244,
+    "mtime": 1797848022.6700475,
+    "seen": 1797848036.386981,
     "ast_hash": "9eab38de013e46a990a0ad2a41540889",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/SnackbarActionContrastTest.java": {
-    "mtime": 1797273886.3802552,
-    "seen": 1797273901.9950287,
+    "mtime": 1797848022.6700475,
+    "seen": 1797848036.3869846,
     "ast_hash": "ef0ed909f77caf46aceb4f6a13bfb5e8",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/preference/PreferenceDialogThemeTest.java": {
-    "mtime": 1797273886.3811202,
-    "seen": 1797273901.995045,
+    "mtime": 1797848022.6710281,
+    "seen": 1797848036.3870049,
     "ast_hash": "c2fb03e731ba8211312836bf79728dcf",
     "semantic_hash": ""
   },
   ".github/workflows/pages.yml": {
-    "mtime": 1797273886.3718512,
-    "seen": 1797273901.9950695,
+    "mtime": 1797848022.6602242,
+    "seen": 1797848036.3870296,
     "ast_hash": "55b642e6dc15d0cd1fe1488fe98b6ea1",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/AppPalette.java": {
-    "mtime": 1797273886.378575,
-    "seen": 1797273901.994984,
+    "mtime": 1797848022.668137,
+    "seen": 1797848036.3869393,
     "ast_hash": "8e437c00ac969a07c38d79a4f85747c2",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/WcagContrast.java": {
-    "mtime": 1797273886.3786395,
-    "seen": 1797273901.9949899,
+    "mtime": 1797848022.6682017,
+    "seen": 1797848036.386945,
     "ast_hash": "4356c40a62e2c2832402871ee3641d70",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/GaugeIntroSweepTest.java": {
-    "mtime": 1797273886.3802552,
-    "seen": 1797273901.9950237,
+    "mtime": 1797848022.6700475,
+    "seen": 1797848036.38698,
     "ast_hash": "b5e64251a38ada6d731d416090170383",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/SurfacePaletteTest.java": {
-    "mtime": 1797273886.3802552,
-    "seen": 1797273901.9950297,
+    "mtime": 1797848022.6700475,
+    "seen": 1797848036.386989,
     "ast_hash": "35cd3d2023f7d027a14ae5160172a3e9",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/receiver/MonitoringRestartReceiver.java": {
-    "mtime": 1797273886.3729823,
-    "seen": 1797273901.994935,
+    "mtime": 1797848022.6614547,
+    "seen": 1797848036.386882,
     "ast_hash": "e848c6a5644e7dfb0bcdd0e2dbebe33f",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/receiver/MonitoringRestartReceiverTest.java": {
-    "mtime": 1797273886.379067,
-    "seen": 1797273901.9949956,
+    "mtime": 1797848022.6686685,
+    "seen": 1797848036.386951,
     "ast_hash": "9750df95456636ef2a69d72e3032a1d6",
     "semantic_hash": ""
   },
   "GLOSSARY.md": {
-    "mtime": 1797273886.3718512,
-    "seen": 1797273901.9950783,
-    "ast_hash": "1af8ad3e94d95d6bd487949c606a54fe",
+    "mtime": 1797848022.6602242,
+    "seen": 1797848036.3870354,
+    "ast_hash": "b04758eef33be0a90fa39303b79202a9",
     "semantic_hash": ""
   },
   "docs/adr/0001-adaptive-icon-background-gradient.md": {
-    "mtime": 1797273886.38149,
-    "seen": 1797273901.9950812,
+    "mtime": 1797848022.6714716,
+    "seen": 1797848036.387038,
     "ast_hash": "4ad509ec82ce319a238917b2266513b3",
     "semantic_hash": ""
   },
   "docs/adr/0002-family-driven-collapsed-notification-line.md": {
-    "mtime": 1797273886.381522,
-    "seen": 1797273901.995082,
+    "mtime": 1797848022.6715128,
+    "seen": 1797848036.387039,
     "ast_hash": "cb4010fe51199d419ae333a1506d7b93",
     "semantic_hash": ""
   },
   "docs/agents/domain.md": {
-    "mtime": 1797273886.381522,
-    "seen": 1797273901.995084,
+    "mtime": 1797848022.6715128,
+    "seen": 1797848036.3870456,
     "ast_hash": "00bededcb4486406f018b39e9902c610",
     "semantic_hash": ""
   },
   "docs/agents/issue-tracker.md": {
-    "mtime": 1797273886.3815968,
-    "seen": 1797273901.9950848,
+    "mtime": 1797848022.671672,
+    "seen": 1797848036.3870463,
     "ast_hash": "aaec1d0f81dfdaba25218bff55839463",
     "semantic_hash": ""
   },
   "docs/agents/triage-labels.md": {
-    "mtime": 1797273886.3815968,
-    "seen": 1797273901.9950857,
+    "mtime": 1797848022.671672,
+    "seen": 1797848036.387047,
     "ast_hash": "9918a4051db590bde5644c39db5194f4",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/model/DetailFamily.java": {
-    "mtime": 1797273886.3727007,
-    "seen": 1797273901.9949307,
+    "mtime": 1797848022.6611261,
+    "seen": 1797848036.3868778,
     "ast_hash": "563ea86afc83b61c4d4b375d57345b92",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/model/PowerSource.java": {
-    "mtime": 1797273886.3727007,
-    "seen": 1797273901.9949327,
+    "mtime": 1797848022.6611261,
+    "seen": 1797848036.3868794,
     "ast_hash": "e9191778dae303672ef22dd29558ed87",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/receiver/ScreenStateReceiver.java": {
-    "mtime": 1797273886.3729823,
-    "seen": 1797273901.994937,
+    "mtime": 1797848022.6614547,
+    "seen": 1797848036.3868837,
     "ast_hash": "5ab5a6e494378bda18f613e581edbdcf",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/service/ScreenDrainTracker.java": {
-    "mtime": 1797273886.3731165,
-    "seen": 1797273901.9949517,
+    "mtime": 1797848022.662045,
+    "seen": 1797848036.3869038,
     "ast_hash": "1a36d533bdda532893d7a3daf9e8d218",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/fragment/NotificationDetailsFragment.java": {
-    "mtime": 1797273886.3749254,
-    "seen": 1797273901.9949667,
-    "ast_hash": "2d2bcab9eecb4e53dc7970ee0cc72b55",
+    "mtime": 1797848022.6636152,
+    "seen": 1797848036.3869233,
+    "ast_hash": "923bb5fc428144a0f153d46a3c989698",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/fragment/PickerRows.java": {
-    "mtime": 1797273886.3749254,
-    "seen": 1797273901.9949677,
+    "mtime": 1797848022.6636152,
+    "seen": 1797848036.386924,
     "ast_hash": "e7d1be301f70d886edb830e07a0a43a7",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/fragment/RowCardDecoration.java": {
-    "mtime": 1797273886.3749254,
-    "seen": 1797273901.994969,
+    "mtime": 1797848022.6636152,
+    "seen": 1797848036.386925,
     "ast_hash": "47e95eb0596f430b5ed3bd817edd4d57",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/util/AppLanguage.java": {
-    "mtime": 1797273886.3757088,
-    "seen": 1797273901.9949782,
+    "mtime": 1797848022.6640449,
+    "seen": 1797848036.3869343,
     "ast_hash": "0e857ab28e3cef5efa155b4aea086e36",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/model/PowerSourceTest.java": {
-    "mtime": 1797273886.3788764,
-    "seen": 1797273901.9949927,
+    "mtime": 1797848022.6684787,
+    "seen": 1797848036.3869479,
     "ast_hash": "1a24c3a5998959888d486873e18e60e4",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/receiver/NotificationLanguageTest.java": {
-    "mtime": 1797273886.379067,
-    "seen": 1797273901.9949968,
+    "mtime": 1797848022.6686685,
+    "seen": 1797848036.3869517,
     "ast_hash": "ee84de71ec5e928ee88abea6a0c5c764",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/ScreenDrainTestSupport.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950163,
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.386972,
     "ast_hash": "a8e46fc8fc5c410bc9a88fd28bd64597",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/ScreenDrainTrackerTest.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950175,
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.386973,
     "ast_hash": "70dd15568a9dbc9ae384a6ba2214461e",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/BatteryDetailsScreenDrainRowsTest.java": {
-    "mtime": 1797273886.3806098,
-    "seen": 1797273901.9950356,
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3869967,
     "ast_hash": "98628a9f02b5e269b7cc991398b93fcd",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/NotificationDetailsPickerTest.java": {
-    "mtime": 1797273886.3806098,
-    "seen": 1797273901.9950387,
-    "ast_hash": "4133bc3946a448b26aaf64815cd1f172",
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3869994,
+    "ast_hash": "3e0005287647c91b105fb6340067bff7",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/NotificationDetailsRowWidthTest.java": {
-    "mtime": 1797273886.3806098,
-    "seen": 1797273901.9950397,
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3870003,
     "ast_hash": "14ba3d7923b922de6678ba585b23980d",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/service/RateWindowTestSupport.java": {
-    "mtime": 1797273886.3792574,
-    "seen": 1797273901.9950151,
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.386971,
     "ast_hash": "a0c40e9b47ee7618004960994e306f17",
     "semantic_hash": ""
   },
   "app/src/main/java/com/almothafar/simplebatterynotifier/ui/KeepMonitoringDialog.java": {
-    "mtime": 1797273886.3744023,
-    "seen": 1797273901.9949605,
+    "mtime": 1797848022.6630316,
+    "seen": 1797848036.3869164,
     "ast_hash": "d5ae8ee35096f869b61df8bc8b064d50",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/FirstLaunchTipTest.java": {
-    "mtime": 1797273886.3802552,
-    "seen": 1797273901.9950223,
+    "mtime": 1797848022.6700475,
+    "seen": 1797848036.3869793,
     "ast_hash": "d2556b2737c08924a4ad39dc308ca169",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/KeepMonitoringPopupTestSupport.java": {
-    "mtime": 1797273886.3802552,
-    "seen": 1797273901.9950264,
+    "mtime": 1797848022.6700475,
+    "seen": 1797848036.3869827,
     "ast_hash": "920ac452da895761f1cf3fa6a6c29808",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/MonitoringWasOffPopupTest.java": {
-    "mtime": 1797273886.3802552,
-    "seen": 1797273901.9950278,
+    "mtime": 1797848022.6700475,
+    "seen": 1797848036.3869836,
     "ast_hash": "e06979a55f34b0cc7c21c6ef7a1ddb36",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/BatteryDetailsArabicValuesTest.java": {
-    "mtime": 1797273886.3806098,
-    "seen": 1797273901.995032,
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3869934,
     "ast_hash": "67895571c802f68dc07dad35607b4bae",
     "semantic_hash": ""
   },
   "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/BatteryDetailsValueStyleTest.java": {
-    "mtime": 1797273886.3806098,
-    "seen": 1797273901.9950366,
-    "ast_hash": "d79e771d703163eb141855998efd4e15",
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3869975,
+    "ast_hash": "2a8a552397e8344fe66cea17b2880a58",
     "semantic_hash": ""
   },
   "docs/adr/0003-expanded-notification-follows-the-family-order.md": {
-    "mtime": 1797273886.381522,
-    "seen": 1797273901.995083,
+    "mtime": 1797848022.6715128,
+    "seen": 1797848036.3870397,
     "ast_hash": "e36533c8a6a96cf594df678713df3762",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/almothafar/simplebatterynotifier/service/BundledSound.java": {
+    "mtime": 1797848022.6615942,
+    "seen": 1797848036.386892,
+    "ast_hash": "8dfc79180ae246d0e5410c3bd56d6617",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/almothafar/simplebatterynotifier/service/SoundBucket.java": {
+    "mtime": 1797848022.662045,
+    "seen": 1797848036.3869057,
+    "ast_hash": "0b8d603497311fdd9b72a5ffa2b4a7b0",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/almothafar/simplebatterynotifier/service/SoundPick.java": {
+    "mtime": 1797848022.662045,
+    "seen": 1797848036.3869066,
+    "ast_hash": "353a638813477302bca915f2760fadc3",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/almothafar/simplebatterynotifier/ui/DesignCapacityDialog.java": {
+    "mtime": 1797848022.6630316,
+    "seen": 1797848036.3869138,
+    "ast_hash": "f9bfaf65bb703597b0e95111ccb64534",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/almothafar/simplebatterynotifier/ui/fragment/AlertSoundPickerFragment.java": {
+    "mtime": 1797848022.663045,
+    "seen": 1797848036.3869193,
+    "ast_hash": "5b51aa10756b573bbd69cf8dd95bbf0b",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/almothafar/simplebatterynotifier/ui/preference/AlertSoundPreference.java": {
+    "mtime": 1797848022.6636152,
+    "seen": 1797848036.3869267,
+    "ast_hash": "28912a52316a25668d747fb35f8e5f7d",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/almothafar/simplebatterynotifier/service/BundledSoundTest.java": {
+    "mtime": 1797848022.6688752,
+    "seen": 1797848036.3869598,
+    "ast_hash": "585127d9b164813ac682f96d4b6702b8",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/almothafar/simplebatterynotifier/service/LevelAlertSilenceTest.java": {
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.3869636,
+    "ast_hash": "8a05fd6d4a10bcc67e5928a661c8c8af",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/almothafar/simplebatterynotifier/service/SilencedPlaybackTest.java": {
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.3869739,
+    "ast_hash": "515f2e7d7b1e6ca467d4b7c0cf3cf762",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/almothafar/simplebatterynotifier/service/SoundPickTest.java": {
+    "mtime": 1797848022.669045,
+    "seen": 1797848036.3869758,
+    "ast_hash": "256e79ce0a3186817fa6fe6a7ed0bdac",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/AlertSoundDefaultsTest.java": {
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3869913,
+    "ast_hash": "8ac2620faba815d003b399e1ad018332",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/AlertSoundPickerTest.java": {
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3869925,
+    "ast_hash": "87940ebb818ad92f750f636c4d87d634",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/BatteryDetailsDesignCapacityRowTest.java": {
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3869944,
+    "ast_hash": "9b188f1dca951f35f9a067ffdb5045f2",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/PhoneRingtones.java": {
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3870013,
+    "ast_hash": "3bf87a933b25391d0a316df956c1206f",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/almothafar/simplebatterynotifier/ui/fragment/QuietCardsTest.java": {
+    "mtime": 1797848022.670394,
+    "seen": 1797848036.3870025,
+    "ast_hash": "20f140c9ded18ec7c90cb511ccf930a9",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/com/almothafar/simplebatterynotifier/util/QuietSettingsTestSupport.java": {
+    "mtime": 1797848022.671045,
+    "seen": 1797848036.3870113,
+    "ast_hash": "ed16fa87b5919b709e838b5967cc702c",
+    "semantic_hash": ""
+  },
+  "tools/sounds/make_sounds.py": {
+    "mtime": 1797848022.694725,
+    "seen": 1797848036.3870163,
+    "ast_hash": "022a562bc12dcb664a068bfc8708a73c",
+    "semantic_hash": ""
+  },
+  "docs/adr/0004-collapsed-line-shows-only-the-chosen-details.md": {
+    "mtime": 1797848022.6715128,
+    "seen": 1797848036.3870409,
+    "ast_hash": "8411602d874f884ef3c4823a9aeab651",
+    "semantic_hash": ""
+  },
+  "docs/adr/0005-the-charge-connected-notification-sounds.md": {
+    "mtime": 1797848022.6715128,
+    "seen": 1797848036.3870416,
+    "ast_hash": "7bb9a78345fcc77d91dd62300605f9b1",
+    "semantic_hash": ""
+  },
+  "docs/adr/0006-graphify-labels-are-refreshed-by-hand.md": {
+    "mtime": 1797848022.6715128,
+    "seen": 1797848036.3870425,
+    "ast_hash": "524dcddf3629d6aa20cac71768afd7aa",
+    "semantic_hash": ""
+  },
+  "docs/adr/0007-alerts-follow-the-phone-except-the-critical-alert.md": {
+    "mtime": 1797848022.6715128,
+    "seen": 1797848036.3870435,
+    "ast_hash": "266480a5b02e2fadbf2c3ec256371ab6",
+    "semantic_hash": ""
+  },
+  "docs/adr/0008-a-louder-default-reaches-new-installs-only.md": {
+    "mtime": 1797848022.6715128,
+    "seen": 1797848036.3870444,
+    "ast_hash": "fe6850c4737d6e2f3a09efaf5c93ee28",
+    "semantic_hash": ""
+  },
+  "tools/sounds/README.md": {
+    "mtime": 1797848022.6946537,
+    "seen": 1797848036.387049,
+    "ast_hash": "1d45833f2820ab8d75249c0af916800c",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_clashing_strikes.ogg": {
+    "mtime": 1797848022.666045,
+    "seen": 1797848036.3870597,
+    "ast_hash": "ff7c13cc5aab739928d3e8787da9d376",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_confirm_chime.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.3870606,
+    "ast_hash": "688184cda00fb143399cc1912bc40592",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_confirm_rise.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.3870618,
+    "ast_hash": "97c86e3b585d443b130d4c51a2a56b28",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_ding_dong_up.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.3870625,
+    "ast_hash": "a71ca07e1233e39cb69b35f4930b3c12",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_double_pop.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.3870633,
+    "ast_hash": "7f3a8c2eea881ab9c016ec17095f267f",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_error_blips.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.3870642,
+    "ast_hash": "465332d726c195c14af4497cb107b3f1",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_falling_zaps.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.3870654,
+    "ast_hash": "6d0071165402e5609a8ab21ced255ca2",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_glass_clinks.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.3870661,
+    "ast_hash": "d0b0765a3a6b52ddbc828685b301b44b",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_hi_lo_alarm.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.387067,
+    "ast_hash": "fe413fe181bf9cfde49b5878df183a47",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_knock_knock.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.3870683,
+    "ast_hash": "5b16e3a3e8d6860ca3cc69b99c6c3956",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_low_question.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.387069,
+    "ast_hash": "9711d0d5e13ede88e8aa45d6709a5061",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_pizzicato_climb.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.38707,
+    "ast_hash": "8ded7ebad6cc051f9c7f35b4b8ee0721",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_pizzicato_fall.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.387071,
+    "ast_hash": "dd000781fda1679b5ca80ac1fb761199",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_sparkle.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.3870718,
+    "ast_hash": "3c6e269e2beee498e898d84e4e50d960",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/raw/sound_three_tone_zap.ogg": {
+    "mtime": 1797848022.6666121,
+    "seen": 1797848036.3870726,
+    "ast_hash": "adae84311144c036924737c517583a8b",
     "semantic_hash": ""
   }
 }
