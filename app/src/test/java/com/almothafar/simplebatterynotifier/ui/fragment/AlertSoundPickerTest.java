@@ -48,7 +48,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 /**
  * The sound list a sound row opens (#427): what it lists, what a tap stores and plays, and that a pick reaches the live channel once the list is left —
- * including one answered by the phone's own list after the screen was rebuilt (#303, #305).
+ * including one answered by the phone's own list after the screen was rebuilt (#303, #305) — or when the app starts again after dying with it open (#457).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, shadows = PhoneRingtones.class)

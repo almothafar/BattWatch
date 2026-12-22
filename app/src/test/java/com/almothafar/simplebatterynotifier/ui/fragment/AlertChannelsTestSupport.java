@@ -10,7 +10,8 @@ import androidx.test.core.app.ApplicationProvider;
 import com.almothafar.simplebatterynotifier.BattWatchApplication;
 
 /**
- * The alert channels as the system holds them, for the tests of the two lists that change them: the sound list (#427) and the vibration pattern list (#449).
+ * The alert channels as the system holds them, and the app starting again, for the tests of the two lists that change them: the sound list (#427) and the
+ * vibration pattern list (#449).
  */
 final class AlertChannelsTestSupport {
 

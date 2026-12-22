@@ -58,8 +58,8 @@ final class NotificationChannels {
 	// predate issue #286. Deliberately separate from the version above, which counts the user's own setting changes and
 	// so already reads 2 or more on any install that ever toggled Vibrate.
 	private static final String PREF_ALERT_CHANNEL_DEFINITION = "alert_channel_definition";
-	// The key of a sound or vibration setting picked since the alert channels were last created, so they don't have the pick yet. Absent when they are up to
-	// date.
+	// The key of a sound or vibration setting picked since the alert channels were last created, so they don't have the pick yet. Absent when no such pick is
+	// noted, which is also how a pick lost before #457 looks.
 	private static final String PREF_PICK_TO_APPLY = "alert_channel_pick_to_apply";
 
 	/**
@@ -161,9 +161,9 @@ final class NotificationChannels {
 	 *
 	 * @param context The application context
 	 *
-	 * @return its preference key, or null when the channels are up to date
+	 * @return its preference key, or null when no such pick is noted
 	 */
-	static String pickToApply(Context context) {
+	static String pickKeyToApply(Context context) {
 		return PreferenceManager.getDefaultSharedPreferences(context).getString(PREF_PICK_TO_APPLY, null);
 	}
 

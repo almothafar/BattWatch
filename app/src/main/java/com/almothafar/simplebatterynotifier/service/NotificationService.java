@@ -337,7 +337,7 @@ public final class NotificationService {
 	 * @param callerContext The caller's context; the channels are named in the app's language whatever language it speaks (see {@link AppLanguage})
 	 */
 	public static void applyPickLeftBehind(Context callerContext) {
-		final String prefKey = NotificationChannels.pickToApply(callerContext);
+		final String prefKey = NotificationChannels.pickKeyToApply(callerContext);
 		if (nonNull(prefKey)) {
 			NotificationChannels.refreshAlertChannels(AppLanguage.applyTo(callerContext), prefKey);
 		}

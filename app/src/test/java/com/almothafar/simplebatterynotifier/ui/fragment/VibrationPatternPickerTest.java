@@ -43,7 +43,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 /**
  * The vibration rows on Notification behaviour and the pattern list they open (#449): what the list holds, what a tap stores and plays, and that a pick
- * reaches the live channel once the list is left.
+ * reaches the live channel once the list is left, or when the app starts again after dying with the list open (#457).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -201,9 +201,12 @@ public class VibrationPatternPickerTest {
 		assertEquals(versionBefore, channelVersion(context));
 	}
 
-	/** The status notification is rebuilt on every battery change, so one can come between two taps. It must not re-create the channels for the first. */
+	/**
+	 * The status notification is rebuilt on every battery change, so one can come between two taps. It must not re-create the channels for the first, nor lose
+	 * the pick for the app's next start.
+	 */
 	@Test
-	public void aBatteryChangeWhileTheListIsOpen_leavesTheChannelsAlone() {
+	public void aBatteryChangeWhileTheListIsOpen_leavesTheChannelsAlone_andKeepsThePick() {
 		final VibrationPatternPickerFragment list = openList(CRITICAL_KEY);
 		final int versionBefore = channelVersion(context);
 
@@ -211,6 +214,8 @@ public class VibrationPatternPickerTest {
 		NotificationService.buildOngoingNotification(context, null);
 
 		assertEquals(versionBefore, channelVersion(context));
+		startTheAppAgain();
+		assertArrayEquals(HEARTBEAT, liveCriticalChannel(context).getVibrationPattern());
 	}
 
 	/** Open one row's list, check it, and go back. */

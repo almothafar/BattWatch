@@ -113,7 +113,7 @@ public enum SeverityBucket {
 	}
 
 	/**
-	 * Store the user's sound pick.
+	 * Store the user's sound pick, and note that the alert channels don't have it yet ({@link NotificationChannels#storePick}).
 	 *
 	 * @param context any context of this app
 	 * @param sound   the picked sound
@@ -177,7 +177,7 @@ public enum SeverityBucket {
 	}
 
 	/**
-	 * Store the user's vibration pick.
+	 * Store the user's vibration pick, and note that the alert channels don't have it yet ({@link NotificationChannels#storePick}).
 	 *
 	 * @param context any context of this app
 	 * @param pattern the picked pattern

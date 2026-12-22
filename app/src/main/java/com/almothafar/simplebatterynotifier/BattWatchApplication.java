@@ -18,7 +18,7 @@ import com.almothafar.simplebatterynotifier.util.AppPrefs;
  * can be started by the monitoring service or a receiver rather than by an activity, and the mode must be set before the first one inflates or it would open
  * in the wrong theme and then visibly recreate itself.
  * <p>
- * The other two need the same early place for another reason: every alert depends on them, and the first alert can come from a receiver.
+ * The quiet settings and the pick need the same early place for another reason: every alert depends on them, and the first alert can come from a receiver.
  */
 public class BattWatchApplication extends Application {
 
@@ -31,6 +31,8 @@ public class BattWatchApplication extends Application {
 		// mode and Do Not Disturb. Each step acts once.
 		AppPrefs.carryOverQuietHours(this, () -> SystemService.isFreshInstall(this));
 		AppPrefs.carryOverOldMute(this);
+
+		// Before anything can alert, so the first alert already has the sound and pattern the settings show (#457).
 		NotificationService.applyPickLeftBehind(this);
 	}
 }
