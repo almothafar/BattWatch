@@ -48,7 +48,9 @@ public final class DesignCapacityDialog {
 	 */
 	public static void show(Context context, Runnable onSaved) {
 		final int stored = BatteryHealthTracker.getDesignCapacity(context);
-		final int prefilledEstimate = stored > 0 ? 0 : BatteryCapacityTracker.stableOrLiveCapacityMah(context, BatteryCapacityTracker.getCapacitySummary(context));
+		final int prefilledEstimate = stored > 0
+		                              ? 0
+		                              : BatteryCapacityTracker.stableOrLiveCapacityMah(context, BatteryCapacityTracker.getCapacitySummary(context));
 		final TextInputLayout field = new TextInputLayout(context);
 		final TextInputEditText input = addInput(field, stored > 0 ? stored : prefilledEstimate);
 
