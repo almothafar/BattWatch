@@ -43,15 +43,15 @@
          the overheat sound, and the warning picker also sets fast-drain and slow-charge. Under a per-event category that
          scope was invisible, so each carries a summary naming every alert it drives.
 
-         Their own category rather than joining the cards below: these three are per-severity, while vibrate and the quiet
-         settings cover every alert. One category holding both reintroduces the same scope confusion.
+         Their own category rather than joining the quiet settings below, which cover every alert: one category holding both reintroduces the same scope
+         confusion. The Vibration card can hold both kinds, since its switch is the one its per-severity rows depend on (#449).
 
          The warning and default pickers dropped the android:dependency they carried on the Alerts screen. It could not
          survive the move (a dependency only resolves inside one hierarchy, and the toggles stayed behind), and it was
          already wrong: switching off the low-battery alert greyed out the sound fast-drain and slow-charge still use.
 
          Each row opens the in-app sound list (#427). SettingsActivity routes it by key; android:fragment is only there because PreferenceFragmentCompat
-         ignores a click on a row without one. No android:defaultValue: an unpicked row plays its bucket's bundled sound (SoundBucket), and nothing is
+         ignores a click on a row without one. No android:defaultValue: an unpicked row plays its bucket's bundled sound (SeverityBucket), and nothing is
          stored until the user picks (#426). -->
     <PreferenceCategory
         android:title="@string/pref_cat_title_alert_sounds"
@@ -62,14 +62,14 @@
             android:key="@string/_pref_key_notifications_alert_sound_ringtone"
             android:title="@string/notifications_alert_sound_ringtone"
             app:iconSpaceReserved="false"
-            app:bucketSummary="@string/notifications_critical_sound_bucket" />
+            app:bucketSummary="@string/notifications_critical_bucket" />
 
         <com.almothafar.simplebatterynotifier.ui.preference.AlertSoundPreference
             android:fragment="com.almothafar.simplebatterynotifier.ui.fragment.AlertSoundPickerFragment"
             android:key="@string/_pref_key_notifications_warning_sound_ringtone"
             android:title="@string/notifications_warning_sound_ringtone"
             app:iconSpaceReserved="false"
-            app:bucketSummary="@string/notifications_warning_sound_bucket" />
+            app:bucketSummary="@string/notifications_warning_bucket" />
 
         <com.almothafar.simplebatterynotifier.ui.preference.AlertSoundPreference
             android:fragment="com.almothafar.simplebatterynotifier.ui.fragment.AlertSoundPickerFragment"
@@ -80,6 +80,9 @@
 
     </PreferenceCategory>
 
+    <!-- Vibrate, then a pattern per severity bucket (#449), which greys out while Vibrate is off. Each row opens the pattern list the way the sound rows above
+         open theirs, with android:fragment there for the same reason. The summary is the alerts the row covers; GenericPreferenceFragment puts the row's
+         pattern before them. -->
     <PreferenceCategory
         android:title="@string/pref_cat_title_vibration"
         app:iconSpaceReserved="false">
@@ -92,6 +95,30 @@
             android:switchTextOff="@string/off"
             android:switchTextOn="@string/on"
             android:title="@string/pref_title_vibrate"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:dependency="@string/_pref_key_notifications_vibrate"
+            android:fragment="com.almothafar.simplebatterynotifier.ui.fragment.VibrationPatternPickerFragment"
+            android:key="@string/_pref_key_critical_vibration"
+            android:summary="@string/notifications_critical_bucket"
+            android:title="@string/notifications_critical_vibration"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:dependency="@string/_pref_key_notifications_vibrate"
+            android:fragment="com.almothafar.simplebatterynotifier.ui.fragment.VibrationPatternPickerFragment"
+            android:key="@string/_pref_key_warning_vibration"
+            android:summary="@string/notifications_warning_bucket"
+            android:title="@string/notifications_warning_vibration"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:dependency="@string/_pref_key_notifications_vibrate"
+            android:fragment="com.almothafar.simplebatterynotifier.ui.fragment.VibrationPatternPickerFragment"
+            android:key="@string/_pref_key_default_vibration"
+            android:summary="@string/notifications_default_vibration_bucket"
+            android:title="@string/notifications_default_vibration"
             app:iconSpaceReserved="false" />
 
     </PreferenceCategory>

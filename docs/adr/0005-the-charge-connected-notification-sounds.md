@@ -1,6 +1,6 @@
 # The charge-connected notification sounds
 
-The charge-connected message is a silent toast by default. A user only gets it as a notification by switching the charge notification style to "Notification", which is asking to be told, so that notification sounds, with the Default sound the full-battery alert also uses (`SoundBucket.DEFAULT`). During quiet hours it posts on the silent channel (#111).
+The charge-connected message is a silent toast by default. A user only gets it as a notification by switching the charge notification style to "Notification", which is asking to be told, so that notification sounds, with the Default sound the full-battery alert also uses (`SeverityBucket.DEFAULT`). During quiet hours it posts on the silent channel (#111).
 
 ## Considered Options
 

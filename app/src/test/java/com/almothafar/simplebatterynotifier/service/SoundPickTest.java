@@ -61,9 +61,9 @@ public class SoundPickTest {
 	@Test
 	public void eachKind_readsBackAsItWasStored() {
 		for (SoundPick pick : List.of(SoundPick.SILENT, sparkle(), SoundPick.phoneDefault(), SoundPick.of(PHONE_SOUND))) {
-			SoundBucket.WARNING.storeSound(context, pick);
+			SeverityBucket.WARNING.storeSound(context, pick);
 
-			assertEquals(pick, SoundBucket.WARNING.sound(context));
+			assertEquals(pick, SeverityBucket.WARNING.sound(context));
 		}
 	}
 

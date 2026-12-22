@@ -33,7 +33,8 @@ import static java.util.Objects.nonNull;
  * well. Until they were, every alert channel was created with the framework default and the three pickers saved a choice
  * that changed nothing audible (issue #286). A sound pick is therefore as much a channel setting as the Vibrate toggle —
  * see {@link #affectsAlertChannels}. Those pickers moved to Settings › Notification Behaviour in #307, since each one
- * sets a whole severity bucket rather than the single alert it used to sit under.
+ * sets a whole severity bucket rather than the single alert it used to sit under. The channel owns the vibration pattern the same way, picked per severity
+ * bucket too (#449).
  */
 final class NotificationChannels {
 
@@ -74,8 +75,10 @@ final class NotificationChannels {
 	 * <em>change</em>, so without a second generation the fix would reach only users who happen to pick a new sound.
 	 * <p>
 	 * Generation 3 is #426: an unpicked sound became a bundled one instead of the phone's default, and a channel only takes a sound when it is created.
+	 * <p>
+	 * Generation 4 is #449: each severity bucket got a vibration pattern of its own, and a channel only takes a pattern when it is created too.
 	 */
-	private static final int ALERT_CHANNEL_DEFINITION = 3;
+	private static final int ALERT_CHANNEL_DEFINITION = 4;
 
 	/** The generation whose first re-version also forgets saved phone defaults — see {@link #reVersionAlertChannels}. */
 	private static final int GENERATION_BUNDLED_SOUNDS = 3;
@@ -100,9 +103,8 @@ final class NotificationChannels {
 		migrateAlertChannels(context, manager, prefs);
 
 		final int version = alertChannelVersion(prefs);
-		final boolean vibrate = AppPrefs.vibrateEnabled(context);
 		for (AlertChannel definition : alertChannels()) {
-			manager.createNotificationChannel(definition.toNotificationChannel(context, version, vibrate));
+			manager.createNotificationChannel(definition.toNotificationChannel(context, version));
 		}
 
 		createOrUpdateSilentChannel(manager, CHANNEL_ID_STATUS,
@@ -114,7 +116,7 @@ final class NotificationChannels {
 	}
 
 	/**
-	 * Re-create the alert channels so a changed "Vibrate" or sound preference takes effect.
+	 * Re-create the alert channels so a changed "Vibrate", sound or vibration-pattern preference takes effect.
 	 * <p>
 	 * Deleting and recreating a channel under the same ID is not enough: Android un-deletes it with
 	 * its old settings (issue #153). So the old-version channels are deleted (keeping system
@@ -138,11 +140,12 @@ final class NotificationChannels {
 
 	/**
 	 * Whether a changed preference is one the alert channels are built from, so the channels have to be re-created for it to take effect: the "Vibrate"
-	 * toggle (issue #153) and the per-severity sound picks (issue #286).
+	 * toggle (issue #153), and the per-severity sound (issue #286) and vibration (#449) picks.
 	 * <p>
 	 * Android freezes a channel's sound and vibration at creation, so a setting that never reaches {@link #refreshAlertChannels} is simply ignored — which is
-	 * what made both of these look like they worked and not. The sound keys come from {@link SoundBucket}, the one list of sound settings, rather than being
-	 * listed again here: a sound setting missing from the membership test would save a choice that never re-versions anything, which is #286 all over again.
+	 * what made the first two look like they worked and not. The sound and vibration keys come from {@link SeverityBucket}, the one list of those settings,
+	 * rather than being listed again here: a setting missing from the membership test would save a choice that never re-versions anything, which is #286 all
+	 * over again.
 	 *
 	 * @param context The application context
 	 * @param prefKey the preference key that changed, or null
@@ -150,7 +153,9 @@ final class NotificationChannels {
 	 * @return true when the alert channels have to be re-created under a new version
 	 */
 	static boolean affectsAlertChannels(Context context, String prefKey) {
-		return context.getString(R.string._pref_key_notifications_vibrate).equals(prefKey) || nonNull(SoundBucket.forKey(context, prefKey));
+		return context.getString(R.string._pref_key_notifications_vibrate).equals(prefKey)
+				|| nonNull(SeverityBucket.forSoundKey(context, prefKey))
+				|| nonNull(SeverityBucket.forVibrationKey(context, prefKey));
 	}
 
 	/**
@@ -170,7 +175,22 @@ final class NotificationChannels {
 	 * @return the picked sound, or the bucket's bundled default when nothing was picked (#426)
 	 */
 	static SoundPick alertSound(Context context, String baseChannelId) {
-		return soundBucketFor(baseChannelId).sound(context);
+		return bucketFor(baseChannelId).sound(context);
+	}
+
+	/**
+	 * The pattern an alert channel vibrates with: the one its severity bucket is set to (#449), while Vibrate is on.
+	 * <p>
+	 * Like {@link #alertSound}, the one answer for the channel and for {@link AlertSounds#playAlarm}, so an alert feels the same whichever of the two delivers
+	 * it.
+	 *
+	 * @param context       The application context
+	 * @param baseChannelId the unversioned channel ID whose vibration is wanted
+	 *
+	 * @return the pattern, or null when Vibrate is off
+	 */
+	static VibrationPattern alertVibration(Context context, String baseChannelId) {
+		return AppPrefs.vibrateEnabled(context) ? bucketFor(baseChannelId).vibration(context) : null;
 	}
 
 	/**
@@ -207,7 +227,7 @@ final class NotificationChannels {
 
 	/**
 	 * The six alert channels, each with everything about it that doesn't change between versions: its base ID, its
-	 * translated name and description, its LED colour, and the sound preference whose severity bucket it belongs to.
+	 * translated name and description, its LED colour, and the severity bucket it takes its sound and vibration from.
 	 * <p>
 	 * Built per call rather than held in a static field so nothing in {@code android.graphics} is touched at class-init
 	 * time, which would throw {@code Stub!} in the plain-JUnit tests that use this class's pure channel-ID helpers.
@@ -222,53 +242,53 @@ final class NotificationChannels {
 						R.string.notification_critical_channel_name,
 						R.string.notification_critical_channel_description,
 						Color.RED,
-						SoundBucket.CRITICAL),
+						SeverityBucket.CRITICAL),
 				new AlertChannel(CHANNEL_ID_WARNING,
 						R.string.notification_warning_channel_name,
 						R.string.notification_warning_channel_description,
 						amber,
-						SoundBucket.WARNING),
+						SeverityBucket.WARNING),
 				new AlertChannel(CHANNEL_ID_FULL,
 						R.string.notification_full_channel_name,
 						R.string.notification_full_channel_description,
 						Color.GREEN,
-						SoundBucket.DEFAULT),
+						SeverityBucket.DEFAULT),
 				new AlertChannel(CHANNEL_ID_TEMPERATURE,
 						R.string.notification_temperature_channel_name,
 						R.string.notification_temperature_channel_description,
 						Color.RED,
-						SoundBucket.CRITICAL),
+						SeverityBucket.CRITICAL),
 				new AlertChannel(CHANNEL_ID_FAST_DRAIN,
 						R.string.notification_fast_drain_channel_name,
 						R.string.notification_fast_drain_channel_description,
 						amber,
-						SoundBucket.WARNING),
+						SeverityBucket.WARNING),
 				new AlertChannel(CHANNEL_ID_SLOW_CHARGE,
 						R.string.notification_slow_charge_channel_name,
 						R.string.notification_slow_charge_channel_description,
 						amber,
-						SoundBucket.WARNING),
+						SeverityBucket.WARNING),
 		};
 	}
 
 	/**
-	 * The sound bucket a base channel ID takes its sound from.
+	 * The severity bucket a base channel ID takes its sound and vibration from.
 	 *
 	 * @param baseChannelId the unversioned channel ID
 	 *
-	 * @return that channel's sound bucket
+	 * @return that channel's severity bucket
 	 */
-	private static SoundBucket soundBucketFor(String baseChannelId) {
+	private static SeverityBucket bucketFor(String baseChannelId) {
 		for (AlertChannel definition : alertChannels()) {
 			if (definition.baseId().equals(baseChannelId)) {
-				return definition.soundBucket();
+				return definition.bucket();
 			}
 		}
 		// Deliberately a real bucket rather than nothing, for a channel added without an entry above: an alert on a neighbouring
 		// severity's sound is a far smaller failure than one that loses its sound. The default bucket rather than the critical one
 		// since #307, which is what its name now promises the user — an unmapped alert is of unknown severity, so borrowing the
 		// critical sound overstates it, and the pick the user made for "alerts without a sound of their own" is the honest answer.
-		return SoundBucket.DEFAULT;
+		return SeverityBucket.DEFAULT;
 	}
 
 	/**
@@ -306,8 +326,8 @@ final class NotificationChannels {
 	 * @param keepKey a sound setting to leave alone because the user has just picked it, or null
 	 */
 	private static void forgetSavedPhoneDefaults(Context context, String keepKey) {
-		for (SoundBucket bucket : SoundBucket.values()) {
-			if (!bucket.key(context).equals(keepKey)) {
+		for (SeverityBucket bucket : SeverityBucket.values()) {
+			if (!bucket.soundKey(context).equals(keepKey)) {
 				bucket.forgetPhoneDefault(context);
 			}
 		}
@@ -411,14 +431,14 @@ final class NotificationChannels {
 	 * @param nameRes        the translated channel name
 	 * @param descriptionRes the translated channel description
 	 * @param ledColor       the LED colour for this channel's notifications
-	 * @param soundBucket    the severity bucket this channel takes its sound from (#286)
+	 * @param bucket         the severity bucket this channel takes its sound (#286) and vibration (#449) from
 	 */
 	private record AlertChannel(
 			String baseId,
 			int nameRes,
 			int descriptionRes,
 			int ledColor,
-			SoundBucket soundBucket) {
+			SeverityBucket bucket) {
 
 		/**
 		 * This channel as the system object to create, at a given settings version.
@@ -431,19 +451,19 @@ final class NotificationChannels {
 		 *
 		 * @param context The application context
 		 * @param version the alert-channel settings version to create at
-		 * @param vibrate whether the channel should vibrate (from the user's Vibrate preference)
 		 *
 		 * @return the channel to hand to {@code NotificationManager.createNotificationChannel}
 		 */
-		NotificationChannel toNotificationChannel(Context context, int version, boolean vibrate) {
+		NotificationChannel toNotificationChannel(Context context, int version) {
 			final NotificationChannel channel = new NotificationChannel(versionedChannelId(baseId, version),
 					context.getString(nameRes), NotificationManager.IMPORTANCE_HIGH);
 			channel.setDescription(context.getString(descriptionRes));
 			channel.enableLights(true);
 			channel.setLightColor(ledColor);
-			channel.enableVibration(vibrate);
-			if (vibrate) {
-				channel.setVibrationPattern(SystemService.VIBRATION_PATTERN);
+			final VibrationPattern vibration = alertVibration(context, baseId);
+			channel.enableVibration(nonNull(vibration));
+			if (nonNull(vibration)) {
+				channel.setVibrationPattern(vibration.timings());
 			}
 			channel.setSound(alertSound(context, baseId).uri(), alertAudioAttributes());
 			return channel;

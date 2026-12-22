@@ -138,14 +138,15 @@
          report rather than a happy one, and it is where any alert with no bucket of its own lands. Its preference key still says "full" — that key is
          persisted on every install, so renaming it would silently reset the user's pick. -->
     <string name="notifications_default_sound_ringtone">Default sound</string>
-    <!-- What each picker's severity bucket drives (#307). One picker sets the sound for two or three channels, which the row's own title cannot convey.
+    <!-- What each picker's severity bucket drives (#307, #449). One picker sets two or three channels, which the row's own title cannot convey.
          Worded from the shipped alert titles — "Fast-drain alert", "Slow-charging warning", "High Temperature Alert" — so the row names alerts the user can
          actually find on the Alerts screen. The default bucket deliberately does not name the charge-connected message: it only becomes audible when the
          charge notification style is set to "notification", and the default style is a silent toast, so naming it would repeat the very inaccuracy this
          issue exists to remove. -->
-    <string name="notifications_critical_sound_bucket">Critical battery, high temperature</string>
-    <string name="notifications_warning_sound_bucket">Low battery, fast-drain, slow-charging</string>
+    <string name="notifications_critical_bucket">Critical battery, high temperature</string>
+    <string name="notifications_warning_bucket">Low battery, fast-drain, slow-charging</string>
     <string name="notifications_default_sound_bucket">Full charge, and alerts without a sound of their own</string>
+    <string name="notifications_default_vibration_bucket">Full charge, and alerts without a vibration of their own</string>
     <!-- Names of the bundled alert sounds (#426): critical, warning, then positive, five each -->
     <string name="sound_name_clashing_strikes">Clashing strikes</string>
     <string name="sound_name_error_blips">Error blips</string>
@@ -162,17 +163,27 @@
     <string name="sound_name_confirm_rise">Confirm rise</string>
     <string name="sound_name_confirm_chime">Confirm chime</string>
     <string name="sound_name_pizzicato_climb">Pizzicato climb</string>
-    <!-- The sound list a sound row opens (#427): headings, then the choices that are not bundled sounds -->
+    <!-- The sound list a sound row opens (#427): headings, then the choices that are not bundled sounds. "Default" also marks the default in the vibration
+         pattern list (#449). -->
     <string name="sound_group_critical">Critical</string>
     <string name="sound_group_warning">Warning</string>
     <string name="sound_group_positive">Positive</string>
     <string name="sound_group_other">Other</string>
     <string name="sound_choice_phone_default">Phone default</string>
     <string name="sound_choice_from_phone">Choose from phone…</string>
-    <string name="sound_choice_default">Default</string>
+    <string name="choice_default">Default</string>
     <string name="sound_choice_phone_sound">Sound from your phone</string>
-    <!-- Sound name, then the alerts it covers -->
-    <string name="pref_ringtone_summary_with_bucket">%1$s · %2$s</string>
+    <!-- A sound or vibration pattern, then the alerts it covers -->
+    <string name="pref_summary_with_bucket">%1$s · %2$s</string>
+    <!-- The vibration rows (#449), named like the sound rows, then the patterns they pick from -->
+    <string name="notifications_critical_vibration">Critical level vibration</string>
+    <string name="notifications_warning_vibration">Warning level vibration</string>
+    <string name="notifications_default_vibration">Default vibration</string>
+    <string name="vibration_name_three_long">Three long buzzes</string>
+    <string name="vibration_name_tap_then_two">One tap, then two quick taps</string>
+    <string name="vibration_name_two_buzzes">Two buzzes</string>
+    <string name="vibration_name_five_taps">Five quick taps</string>
+    <string name="vibration_name_heartbeat">Heartbeat</string>
     <string name="notify_for_warning_level">Notify for warning level</string>
     <string name="notify_for_warning_level_summary_on">Warning sound enabled</string>
     <string name="notify_for_warning_level_summary_off">Warning sound disabled</string>
@@ -546,6 +557,9 @@
     <string name="_pref_value_charge_notification_style_toast" translatable="false">toast</string>
     <string name="_pref_key_temperatures_unit" translatable="false">key_temperatures_unit</string>
     <string name="_pref_key_notifications_vibrate" translatable="false">key_notifications_vibrate</string>
+    <string name="_pref_key_critical_vibration" translatable="false">key_critical_vibration</string>
+    <string name="_pref_key_warning_vibration" translatable="false">key_warning_vibration</string>
+    <string name="_pref_key_default_vibration" translatable="false">key_default_vibration</string>
     <string name="_pref_key_notifications_alert_sound_ringtone" translatable="false">key_notifications_alert_sound_ringtone</string>
     <string name="_pref_key_notify_for_full_level" translatable="false">key_notify_for_full_level</string>
     <string name="_pref_key_notifications_full_sound_ringtone" translatable="false">key_notifications_full_sound_ringtone</string>

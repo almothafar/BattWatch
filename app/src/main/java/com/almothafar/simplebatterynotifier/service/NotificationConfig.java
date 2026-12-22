@@ -28,7 +28,8 @@ final class NotificationConfig {
 	final SoundPick alarmSound;
 	final boolean alertsAllowed;
 	final boolean soundsWhileSilenced;
-	final boolean vibrate;
+	/** The pattern to vibrate with, or null when Vibrate is off. */
+	final VibrationPattern vibration;
 	final boolean stickyNotification;
 
 	/**
@@ -51,7 +52,6 @@ final class NotificationConfig {
 		final boolean playAlertsWhenSilenced = AppPrefs.playAlertsWhenSilenced(context);
 		final boolean playCriticalWhenSilenced = AppPrefs.playCriticalWhenSilenced(context);
 		this.soundsWhileSilenced = QuietHours.soundsWhileSilenced(playAlertsWhenSilenced, type, playCriticalWhenSilenced);
-		this.vibrate = AppPrefs.vibrateEnabled(context);
 
 		// A switch EXPRESSION over the enum is exhaustive at compile time — the old int switch
 		// needed a default branch, which posted a completely blank notification on any invalid
@@ -66,9 +66,10 @@ final class NotificationConfig {
 		};
 		this.channelId = style.channelId();
 		this.iconRes = style.iconRes();
-		// The channel this alert posts on is what decides which sound pick applies, so the override-silent playback below can't
-		// end up on a different sound from the one the channel itself plays (#286).
+		// The channel this alert posts on is what decides which sound and vibration picks apply, so the override-silent playback can't end up on different ones
+		// from what the channel itself plays (#286, #449).
 		this.alarmSound = NotificationChannels.alertSound(context, this.channelId);
+		this.vibration = NotificationChannels.alertVibration(context, this.channelId);
 		this.ticker = style.ticker();
 		this.title = style.title();
 		this.content = style.content();

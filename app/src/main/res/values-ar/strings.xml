@@ -131,9 +131,10 @@
     <string name="notifications_warning_sound_ringtone">صوت مستوى التنبيه</string>
     <string name="notifications_default_sound_ringtone">الصوت الافتراضي</string>
     <!-- ما الذي تشمله كل فئة من أصوات التنبيهات (#307) -->
-    <string name="notifications_critical_sound_bucket">البطارية الحرجة، ارتفاع الحرارة</string>
-    <string name="notifications_warning_sound_bucket">انخفاض البطارية، الاستنزاف السريع، الشحن البطيء</string>
+    <string name="notifications_critical_bucket">البطارية الحرجة، ارتفاع الحرارة</string>
+    <string name="notifications_warning_bucket">انخفاض البطارية، الاستنزاف السريع، الشحن البطيء</string>
     <string name="notifications_default_sound_bucket">اكتمال الشحن، والتنبيهات التي ليس لها صوت خاص بها</string>
+    <string name="notifications_default_vibration_bucket">اكتمال الشحن، والتنبيهات التي ليس لها اهتزاز خاص بها</string>
     <!-- #426: أسماء الأصوات المضمّنة في التطبيق -->
     <string name="sound_name_clashing_strikes">ضربات متنافرة</string>
     <string name="sound_name_error_blips">صفيرات خطأ</string>
@@ -157,9 +158,18 @@
     <string name="sound_group_other">أخرى</string>
     <string name="sound_choice_phone_default">صوت الهاتف الافتراضي</string>
     <string name="sound_choice_from_phone">اختيار من الهاتف…</string>
-    <string name="sound_choice_default">الافتراضي</string>
+    <string name="choice_default">الافتراضي</string>
     <string name="sound_choice_phone_sound">صوت من هاتفك</string>
-    <string name="pref_ringtone_summary_with_bucket">%1$s · %2$s</string>
+    <string name="pref_summary_with_bucket">%1$s · %2$s</string>
+    <!-- #449: صفوف الاهتزاز وأسماء أنماطه -->
+    <string name="notifications_critical_vibration">اهتزاز المستوى الحرج</string>
+    <string name="notifications_warning_vibration">اهتزاز مستوى التنبيه</string>
+    <string name="notifications_default_vibration">الاهتزاز الافتراضي</string>
+    <string name="vibration_name_three_long">ثلاث اهتزازات طويلة</string>
+    <string name="vibration_name_tap_then_two">نبضة، ثم نبضتان سريعتان</string>
+    <string name="vibration_name_two_buzzes">اهتزازتان</string>
+    <string name="vibration_name_five_taps">خمس نبضات سريعة</string>
+    <string name="vibration_name_heartbeat">نبضات قلب</string>
     <string name="notify_for_warning_level">التنبيه لمستوى التحذير</string>
     <string name="notify_for_warning_level_summary_on">مستوى التحذير مفعل</string>
     <string name="notify_for_warning_level_summary_off">مستوى التحذير معطل</string>

@@ -19,7 +19,7 @@ import static java.util.Objects.nonNull;
 /**
  * The alert sound/vibration playback path (issue #166): plays the user's alarm sound (and optionally vibrates) while the phone is silenced, for an alert its
  * caller found may sound through that ({@code QuietHours.soundsWhileSilenced}, #448). In normal ringer mode the high-importance notification channel plays its
- * own sound — the same pick, resolved through {@code NotificationChannels.alertSound} — so this stays out of the way.
+ * own sound and vibration — the same picks, resolved through {@code NotificationChannels} — so this stays out of the way.
  * <p>
  * Split out of {@code NotificationService} so it owns its own thread pool. The single-thread executor runs for the app's lifetime and is reclaimed on process
  * death (there is no {@code Application} to hook an explicit shutdown to).
@@ -46,11 +46,11 @@ final class AlertSounds {
 	 * <p>
 	 * Callers decide whether this alert may sound now: that quiet hours allow it, and that it may play through silent mode and Do Not Disturb (#448).
 	 *
-	 * @param context The application context
-	 * @param sound   The alarm sound, which may be Silent
-	 * @param vibrate Whether the user enabled vibration
+	 * @param context   The application context
+	 * @param sound     The alarm sound, which may be Silent
+	 * @param vibration The pattern to vibrate with, or null when the user turned vibration off
 	 */
-	static void playAlarm(Context context, SoundPick sound, boolean vibrate) {
+	static void playAlarm(Context context, SoundPick sound, VibrationPattern vibration) {
 		final Uri soundUri = sound.uri();
 		final AudioManager audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
 		if (isNull(audioManager)) {
@@ -66,8 +66,8 @@ final class AlertSounds {
 				if (nonNull(soundUri)) {
 					SystemService.playSound(context, soundUri);
 				}
-				if (vibrate) {
-					SystemService.vibratePhone(context);
+				if (nonNull(vibration)) {
+					SystemService.vibratePhone(context, vibration);
 				}
 			});
 		}

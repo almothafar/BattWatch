@@ -2,6 +2,7 @@ package com.almothafar.simplebatterynotifier.ui.fragment;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Looper;
 
 import androidx.fragment.app.Fragment;
 import androidx.test.core.app.ApplicationProvider;
@@ -12,6 +13,7 @@ import com.almothafar.simplebatterynotifier.ui.SettingsActivity;
 import org.robolectric.android.controller.ActivityController;
 
 import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
 
 /**
  * Putting a settings screen on a {@link SettingsActivity} and getting it back, for the tests that exercise the preference screens themselves.
@@ -52,5 +54,20 @@ final class SettingsScreen {
 		final Fragment fragment = controller.get().getSupportFragmentManager().findFragmentById(R.id.settings_container);
 		assertTrue("no settings screen is showing", fragment instanceof GenericPreferenceFragment);
 		return (GenericPreferenceFragment) fragment;
+	}
+
+	/**
+	 * Press Back, and let the screen behind come to the front.
+	 *
+	 * @param controller the activity under test
+	 */
+	static void leave(ActivityController<SettingsActivity> controller) {
+		controller.get().getOnBackPressedDispatcher().onBackPressed();
+		idle();
+	}
+
+	/** Run everything queued on the main thread, such as a change of screen. */
+	static void idle() {
+		shadowOf(Looper.getMainLooper()).idle();
 	}
 }

@@ -75,7 +75,7 @@ public class AlertSoundDefaultsTest {
 
 		final String summary = summaryOf(R.string._pref_key_notifications_alert_sound_ringtone);
 		assertTrue(summary, summary.contains(context.getString(R.string.sound_name_knock_knock)));
-		assertTrue(summary, summary.contains(context.getString(R.string.notifications_critical_sound_bucket)));
+		assertTrue(summary, summary.contains(context.getString(R.string.notifications_critical_bucket)));
 		assertFalse(summary, summary.contains("sound_knock_knock"));
 	}
 

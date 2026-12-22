@@ -109,9 +109,10 @@
     <string name="notifications_alert_sound_ringtone">Kritik seviye sesi</string>
     <string name="notifications_warning_sound_ringtone">Uyarı seviyesi sesi</string>
     <string name="notifications_default_sound_ringtone">Varsayılan ses</string>
-    <string name="notifications_critical_sound_bucket">Kritik pil, yüksek sıcaklık</string>
-    <string name="notifications_warning_sound_bucket">Düşük pil, hızlı boşalma, yavaş şarj</string>
+    <string name="notifications_critical_bucket">Kritik pil, yüksek sıcaklık</string>
+    <string name="notifications_warning_bucket">Düşük pil, hızlı boşalma, yavaş şarj</string>
     <string name="notifications_default_sound_bucket">Tam şarj ve kendine ait sesi olmayan uyarılar</string>
+    <string name="notifications_default_vibration_bucket">Tam şarj ve kendine ait titreşimi olmayan uyarılar</string>
     <!-- #426: uygulamayla gelen uyarı seslerinin adları -->
     <string name="sound_name_clashing_strikes">Uyumsuz vuruşlar</string>
     <string name="sound_name_error_blips">Hata bipleri</string>
@@ -135,9 +136,18 @@
     <string name="sound_group_other">Diğer</string>
     <string name="sound_choice_phone_default">Telefonun varsayılan sesi</string>
     <string name="sound_choice_from_phone">Telefondan seç…</string>
-    <string name="sound_choice_default">Varsayılan</string>
+    <string name="choice_default">Varsayılan</string>
     <string name="sound_choice_phone_sound">Telefonunuzdan bir ses</string>
-    <string name="pref_ringtone_summary_with_bucket">%1$s · %2$s</string>
+    <string name="pref_summary_with_bucket">%1$s · %2$s</string>
+    <!-- #449: titreşim satırları ve desenlerin adları -->
+    <string name="notifications_critical_vibration">Kritik seviye titreşimi</string>
+    <string name="notifications_warning_vibration">Uyarı seviyesi titreşimi</string>
+    <string name="notifications_default_vibration">Varsayılan titreşim</string>
+    <string name="vibration_name_three_long">Üç uzun titreşim</string>
+    <string name="vibration_name_tap_then_two">Bir vuruş, ardından iki hızlı vuruş</string>
+    <string name="vibration_name_two_buzzes">İki titreşim</string>
+    <string name="vibration_name_five_taps">Beş hızlı vuruş</string>
+    <string name="vibration_name_heartbeat">Kalp atışı</string>
     <string name="notify_for_warning_level">Uyarı seviyesinde bildir</string>
     <string name="notify_for_warning_level_summary_on">Uyarı sesi açık</string>
     <string name="notify_for_warning_level_summary_off">Uyarı sesi kapalı</string>

@@ -7,7 +7,7 @@ import android.util.AttributeSet;
 import androidx.preference.Preference;
 
 import com.almothafar.simplebatterynotifier.R;
-import com.almothafar.simplebatterynotifier.service.SoundBucket;
+import com.almothafar.simplebatterynotifier.service.SeverityBucket;
 import com.almothafar.simplebatterynotifier.service.SoundPick;
 
 import static com.almothafar.simplebatterynotifier.util.BidiText.isolate;
@@ -15,7 +15,7 @@ import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 
 /**
- * One of the three sound rows on Notification behaviour: names the sound its {@link SoundBucket} plays and the alerts the bucket drives. A tap opens the
+ * One of the three sound rows on Notification behaviour: names the sound its {@link SeverityBucket} plays and the alerts the bucket drives. A tap opens the
  * sound list ({@code AlertSoundPickerFragment}, #427), which stores the pick under this row's key.
  * <p>
  * The row stores nothing itself, so a bucket nobody picked for follows its bundled default (#426).
@@ -104,7 +104,7 @@ public class AlertSoundPreference extends Preference {
 	private void updateSummary() {
 		final Context context = getContext();
 		// Only the three sound settings use this row, so the key always names a bucket.
-		final SoundPick sound = SoundBucket.forKey(context, getKey()).sound(context);
+		final SoundPick sound = SeverityBucket.forSoundKey(context, getKey()).sound(context);
 		setSummary(withBucketSummary(sound.name(context)));
 	}
 
@@ -123,6 +123,6 @@ public class AlertSoundPreference extends Preference {
 		if (isNull(bucketSummary)) {
 			return soundName;
 		}
-		return getContext().getString(R.string.pref_ringtone_summary_with_bucket, isolate(soundName), bucketSummary);
+		return getContext().getString(R.string.pref_summary_with_bucket, isolate(soundName), bucketSummary);
 	}
 }
