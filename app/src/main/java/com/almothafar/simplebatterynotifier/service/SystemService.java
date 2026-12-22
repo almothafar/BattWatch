@@ -51,11 +51,6 @@ public final class SystemService {
 	private static final String POWER_SUPPLY_DIR = "/sys/class/power_supply";
 	private static final String CHARGE_FULL_DESIGN_NODE = "charge_full_design";
 
-	// The single alert vibration pattern (issue #166): the alert channels' vibration and the manual
-	// silent-mode-override buzz in vibratePhone() both use it, so the two can't drift. Waveform is
-	// {delay, on, off, on, off} in milliseconds; -1 = don't repeat.
-	static final long[] VIBRATION_PATTERN = {0, 500, 250, 500, 250};
-
 	private SystemService() {
 		// Utility class - prevent instantiation
 	}
@@ -676,11 +671,12 @@ public final class SystemService {
 	}
 
 	/**
-	 * Vibrate the phone with a predefined pattern
+	 * Vibrate the phone with a pattern, once
 	 *
 	 * @param context The application context
+	 * @param pattern The pattern to vibrate with
 	 */
-	public static void vibratePhone(final Context context) {
+	public static void vibratePhone(Context context, VibrationPattern pattern) {
 		// Get Vibrator using modern API for S+ or legacy for older versions
 		final Vibrator vibrator;
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -702,8 +698,8 @@ public final class SystemService {
 		}
 
 		if (vibrator.hasVibrator()) {
-			// Use VibrationEffect for O+ (API 26 is minSdk, so this is always available)
-			vibrator.vibrate(VibrationEffect.createWaveform(VIBRATION_PATTERN, -1));
+			// Use VibrationEffect for O+ (API 26 is minSdk, so this is always available); -1 = don't repeat
+			vibrator.vibrate(VibrationEffect.createWaveform(pattern.timings(), -1));
 		} else {
 			Log.w(TAG, "Device cannot vibrate");
 		}

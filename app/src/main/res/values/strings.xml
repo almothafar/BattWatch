@@ -162,7 +162,8 @@
     <string name="sound_name_confirm_rise">Confirm rise</string>
     <string name="sound_name_confirm_chime">Confirm chime</string>
     <string name="sound_name_pizzicato_climb">Pizzicato climb</string>
-    <!-- The sound list a sound row opens (#427): headings, then the choices that are not bundled sounds -->
+    <!-- The sound list a sound row opens (#427): headings, then the choices that are not bundled sounds. "Default" also marks the default in the
+         vibration pattern list (#449). -->
     <string name="sound_group_critical">Critical</string>
     <string name="sound_group_warning">Warning</string>
     <string name="sound_group_positive">Positive</string>
@@ -173,6 +174,15 @@
     <string name="sound_choice_phone_sound">Sound from your phone</string>
     <!-- Sound name, then the alerts it covers -->
     <string name="pref_ringtone_summary_with_bucket">%1$s · %2$s</string>
+    <!-- The vibration rows (#449), named like the sound rows, then the patterns they pick from -->
+    <string name="notifications_critical_vibration">Critical level vibration</string>
+    <string name="notifications_warning_vibration">Warning level vibration</string>
+    <string name="notifications_default_vibration">Default vibration</string>
+    <string name="vibration_name_three_long">Three long buzzes</string>
+    <string name="vibration_name_tap_then_two">One tap, then two quick taps</string>
+    <string name="vibration_name_two_buzzes">Two buzzes</string>
+    <string name="vibration_name_five_taps">Five quick taps</string>
+    <string name="vibration_name_heartbeat">Heartbeat</string>
     <string name="notify_for_warning_level">Notify for warning level</string>
     <string name="notify_for_warning_level_summary_on">Warning sound enabled</string>
     <string name="notify_for_warning_level_summary_off">Warning sound disabled</string>
@@ -546,6 +556,9 @@
     <string name="_pref_value_charge_notification_style_toast" translatable="false">toast</string>
     <string name="_pref_key_temperatures_unit" translatable="false">key_temperatures_unit</string>
     <string name="_pref_key_notifications_vibrate" translatable="false">key_notifications_vibrate</string>
+    <string name="_pref_key_critical_vibration" translatable="false">key_critical_vibration</string>
+    <string name="_pref_key_warning_vibration" translatable="false">key_warning_vibration</string>
+    <string name="_pref_key_default_vibration" translatable="false">key_default_vibration</string>
     <string name="_pref_key_notifications_alert_sound_ringtone" translatable="false">key_notifications_alert_sound_ringtone</string>
     <string name="_pref_key_notify_for_full_level" translatable="false">key_notify_for_full_level</string>
     <string name="_pref_key_notifications_full_sound_ringtone" translatable="false">key_notifications_full_sound_ringtone</string>

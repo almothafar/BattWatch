@@ -21,6 +21,7 @@ import androidx.preference.TwoStatePreference;
 
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.service.NotificationService;
+import com.almothafar.simplebatterynotifier.service.SeverityBucket;
 import com.almothafar.simplebatterynotifier.util.AppPrefs;
 import com.almothafar.simplebatterynotifier.util.BatteryPercentFormatter;
 import com.almothafar.simplebatterynotifier.util.TemperatureUtils;
@@ -81,8 +82,22 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 				} else if (category.equals(getString(R.string.pref_category_behaviour))) {
 					setPreferencesFromResource(R.xml.pref_behaviour, rootKey);
 					titleRes = R.string.pref_header_behaviour;
+					nameVibrationPatterns();
 					syncQuietHoursRows();
 				}
+			}
+		}
+	}
+
+	/**
+	 * Have each vibration row name the pattern its bucket uses (#449). A provider rather than a fixed summary: it is asked again whenever the row is drawn, so
+	 * the row names a new pick once the pattern list is left.
+	 */
+	private void nameVibrationPatterns() {
+		for (final SeverityBucket bucket : SeverityBucket.values()) {
+			final Preference row = findPreference(bucket.vibrationKey(requireContext()));
+			if (nonNull(row)) {
+				row.setSummaryProvider(shown -> getString(bucket.vibration(requireContext()).nameRes()));
 			}
 		}
 	}
@@ -263,8 +278,8 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 		updatePreferencesSummary(sharedPreferences, pref);
 		syncQuietHoursRows();
 
-		// The Vibrate toggle and the per-severity sound picks are baked into the alert channels, which Android caches, so
-		// a change to one has to recreate them under new versioned IDs to take effect (#153, #286). Which preferences
+		// The Vibrate toggle and the per-severity sound and vibration picks are baked into the alert channels, which Android caches,
+		// so a change to one has to recreate them under new versioned IDs to take effect (#153, #286). Which preferences
 		// those are, and the recreation itself, both belong to the channel registry — this screen only reports the change.
 		NotificationService.refreshAlertChannelsIfAffected(requireContext(), key);
 	}

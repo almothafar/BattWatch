@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The radio at the end of a sound list row (#427). The row is the control, so the button takes no touches or focus of its own. CheckBoxPreference finds it
-     by the android:id/checkbox id and keeps it in step with the row. -->
+<!-- The radio at the end of a row in the sound list (#427) and the vibration pattern list (#449). The row is the control, so the button
+     takes no touches or focus of its own. CheckBoxPreference finds it by the android:id/checkbox id and keeps it in step with the row. -->
 <com.google.android.material.radiobutton.MaterialRadioButton xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/checkbox"
     android:layout_width="wrap_content"

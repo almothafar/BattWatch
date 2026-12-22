@@ -15,9 +15,9 @@ import static java.util.Objects.nonNull;
 /**
  * The sound a sound setting holds: Silent, one of the app's own sounds, the phone's default, or one sound from the phone's own list (#431).
  * <p>
- * A setting stores its sound as a string, and only this class and {@link SoundBucket}, which stores it, know how that string reads: empty is Silent, anything
- * else is a URI. Everything else gets a {@code SoundPick}, so nothing can take Silent for a missing value, or parse it into a {@link Uri} that plays nothing
- * only by accident (#286).
+ * A setting stores its sound as a string, and only this class and {@link SeverityBucket}, which stores it, know how that string reads: empty is Silent,
+ * anything else is a URI. Everything else gets a {@code SoundPick}, so nothing can take Silent for a missing value, or parse it into a {@link Uri} that plays
+ * nothing only by accident (#286).
  */
 public final class SoundPick {
 

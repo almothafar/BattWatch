@@ -8,11 +8,12 @@ import androidx.fragment.app.Fragment;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import com.almothafar.simplebatterynotifier.R;
-import com.almothafar.simplebatterynotifier.service.SoundBucket;
+import com.almothafar.simplebatterynotifier.service.SeverityBucket;
 import com.almothafar.simplebatterynotifier.ui.fragment.AlertSoundPickerFragment;
 import com.almothafar.simplebatterynotifier.ui.fragment.CardPreferenceFragment;
 import com.almothafar.simplebatterynotifier.ui.fragment.GenericPreferenceFragment;
 import com.almothafar.simplebatterynotifier.ui.fragment.NotificationDetailsFragment;
+import com.almothafar.simplebatterynotifier.ui.fragment.VibrationPatternPickerFragment;
 
 import java.util.Set;
 
@@ -69,7 +70,8 @@ public class SettingsActivity extends BaseActivity implements PreferenceFragment
 	 * routes a click here when {@code getFragment()} is non-null. Its value is no longer read.
 	 * <p>
 	 * The rows that open something else are told apart by their key, for the same reason: Status Notification, which opens the notification-details picker
-	 * (#357, #384), and the three sound rows on Notification behaviour, which open the sound list for their bucket (#427).
+	 * (#357, #384), and on Notification behaviour the three sound rows, which open the sound list for their bucket (#427), and the three vibration rows, which
+	 * open its pattern list (#449).
 	 * <p>
 	 * The title is not set here: the screen sets its own when it resumes (see the class doc).
 	 *
@@ -120,12 +122,17 @@ public class SettingsActivity extends BaseActivity implements PreferenceFragment
 	 *
 	 * @param pref the row that was clicked
 	 *
-	 * @return a sound row's sound list, the notification-details picker, or the preference screen the row's category extra names
+	 * @return a sound row's sound list, a vibration row's pattern list, the notification-details picker, or the preference screen the row's category extra
+	 * names
 	 */
 	private Fragment fragmentFor(Preference pref) {
-		final SoundBucket bucket = SoundBucket.forKey(this, pref.getKey());
-		if (nonNull(bucket)) {
-			return AlertSoundPickerFragment.forBucket(bucket);
+		final SeverityBucket soundBucket = SeverityBucket.forSoundKey(this, pref.getKey());
+		if (nonNull(soundBucket)) {
+			return AlertSoundPickerFragment.forBucket(soundBucket);
+		}
+		final SeverityBucket vibrationBucket = SeverityBucket.forVibrationKey(this, pref.getKey());
+		if (nonNull(vibrationBucket)) {
+			return VibrationPatternPickerFragment.forBucket(vibrationBucket);
 		}
 		final Fragment fragment = getString(R.string._pref_key_status_notification).equals(pref.getKey())
 		                          ? new NotificationDetailsFragment()

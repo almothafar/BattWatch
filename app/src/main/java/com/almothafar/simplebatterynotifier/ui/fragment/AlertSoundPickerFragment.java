@@ -14,7 +14,6 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.StringRes;
-import androidx.preference.CheckBoxPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceScreen;
@@ -22,7 +21,7 @@ import androidx.preference.PreferenceScreen;
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.service.BundledSound;
 import com.almothafar.simplebatterynotifier.service.NotificationService;
-import com.almothafar.simplebatterynotifier.service.SoundBucket;
+import com.almothafar.simplebatterynotifier.service.SeverityBucket;
 import com.almothafar.simplebatterynotifier.service.SoundPick;
 
 import static java.util.Objects.isNull;
@@ -38,7 +37,7 @@ import static java.util.Objects.nonNull;
  */
 public class AlertSoundPickerFragment extends CardPreferenceFragment {
 
-	/** Fragment argument naming the {@link SoundBucket} the list picks for. */
+	/** Fragment argument naming the {@link SeverityBucket} the list picks for. */
 	static final String ARG_BUCKET = "bucket";
 
 	// The rows that are not bundled sounds. A bundled sound's row is keyed by its constant's name.
@@ -47,7 +46,7 @@ public class AlertSoundPickerFragment extends CardPreferenceFragment {
 	static final String KEY_PHONE_SOUND = "phone_sound";
 	static final String KEY_CHOOSE_FROM_PHONE = "choose_from_phone";
 
-	private SoundBucket bucket;
+	private SeverityBucket bucket;
 	private ActivityResultLauncher<Intent> phoneList;
 	/** The last card: Phone default, Silent, the phone sound in use, and Choose from phone…. */
 	private PreferenceCategory other;
@@ -62,7 +61,7 @@ public class AlertSoundPickerFragment extends CardPreferenceFragment {
 	 *
 	 * @return the fragment, with its argument set
 	 */
-	public static AlertSoundPickerFragment forBucket(SoundBucket bucket) {
+	public static AlertSoundPickerFragment forBucket(SeverityBucket bucket) {
 		final AlertSoundPickerFragment fragment = new AlertSoundPickerFragment();
 		final Bundle args = new Bundle();
 		args.putString(ARG_BUCKET, bucket.name());
@@ -78,7 +77,7 @@ public class AlertSoundPickerFragment extends CardPreferenceFragment {
 	 */
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
-		bucket = SoundBucket.valueOf(requireArguments().getString(ARG_BUCKET));
+		bucket = SeverityBucket.valueOf(requireArguments().getString(ARG_BUCKET));
 		super.onCreate(savedInstanceState);
 		applied = current();
 		phoneList = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), this::onPhoneListAnswer);
@@ -125,7 +124,7 @@ public class AlertSoundPickerFragment extends CardPreferenceFragment {
 	@Override
 	public void onResume() {
 		super.onResume();
-		requireActivity().setTitle(bucket.titleRes());
+		requireActivity().setTitle(bucket.soundTitleRes());
 		showPick();
 	}
 
@@ -138,7 +137,7 @@ public class AlertSoundPickerFragment extends CardPreferenceFragment {
 		if (!pick.equals(applied)) {
 			applied = pick;
 			final Context context = requireContext();
-			NotificationService.refreshAlertChannelsIfAffected(context, bucket.key(context));
+			NotificationService.refreshAlertChannelsIfAffected(context, bucket.soundKey(context));
 		}
 	}
 
@@ -200,7 +199,7 @@ public class AlertSoundPickerFragment extends CardPreferenceFragment {
 	private boolean openPhoneList() {
 		final Intent intent = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
 		intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION);
-		intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, getString(bucket.titleRes()));
+		intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, getString(bucket.soundTitleRes()));
 		intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
 		intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true);
 		final Uri currentUri = current().uri();
@@ -292,13 +291,8 @@ public class AlertSoundPickerFragment extends CardPreferenceFragment {
 		return row;
 	}
 
-	/**
-	 * One choice in the list: a radio row whose tap is the pick, in place of the toggle the checkbox row it is built on would make.
-	 * <p>
-	 * Built on the checkbox row on purpose, the way Android's own Settings app builds its radio rows ({@code SelectorWithWidgetPreference}): the checkbox
-	 * row keeps the ticked state, draws it into the widget, and, when accessibility is on, updates the tapped row's widget straight after the tap.
-	 */
-	final class SoundChoice extends CheckBoxPreference {
+	/** One sound in the list. */
+	final class SoundChoice extends ChoiceRow {
 
 		/** The sound this row picks; the phone sound's row changes it when the phone list answers with another. */
 		private SoundPick pick;
@@ -306,9 +300,6 @@ public class AlertSoundPickerFragment extends CardPreferenceFragment {
 		SoundChoice(Context context, SoundPick pick) {
 			super(context);
 			this.pick = pick;
-			setWidgetLayoutResource(R.layout.preference_widget_sound_choice);
-			setPersistent(false);
-			setIconSpaceReserved(false);
 		}
 
 		@Override

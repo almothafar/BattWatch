@@ -51,7 +51,7 @@
          already wrong: switching off the low-battery alert greyed out the sound fast-drain and slow-charge still use.
 
          Each row opens the in-app sound list (#427). SettingsActivity routes it by key; android:fragment is only there because PreferenceFragmentCompat
-         ignores a click on a row without one. No android:defaultValue: an unpicked row plays its bucket's bundled sound (SoundBucket), and nothing is
+         ignores a click on a row without one. No android:defaultValue: an unpicked row plays its bucket's bundled sound (SeverityBucket), and nothing is
          stored until the user picks (#426). -->
     <PreferenceCategory
         android:title="@string/pref_cat_title_alert_sounds"
@@ -80,6 +80,8 @@
 
     </PreferenceCategory>
 
+    <!-- Vibrate, then a pattern per severity bucket (#449), which greys out while Vibrate is off. Each row opens the pattern list the way the sound rows above
+         open theirs, with android:fragment there for the same reason. GenericPreferenceFragment has each row name its pattern. -->
     <PreferenceCategory
         android:title="@string/pref_cat_title_vibration"
         app:iconSpaceReserved="false">
@@ -92,6 +94,27 @@
             android:switchTextOff="@string/off"
             android:switchTextOn="@string/on"
             android:title="@string/pref_title_vibrate"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:dependency="@string/_pref_key_notifications_vibrate"
+            android:fragment="com.almothafar.simplebatterynotifier.ui.fragment.VibrationPatternPickerFragment"
+            android:key="@string/_pref_key_critical_vibration"
+            android:title="@string/notifications_critical_vibration"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:dependency="@string/_pref_key_notifications_vibrate"
+            android:fragment="com.almothafar.simplebatterynotifier.ui.fragment.VibrationPatternPickerFragment"
+            android:key="@string/_pref_key_warning_vibration"
+            android:title="@string/notifications_warning_vibration"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:dependency="@string/_pref_key_notifications_vibrate"
+            android:fragment="com.almothafar.simplebatterynotifier.ui.fragment.VibrationPatternPickerFragment"
+            android:key="@string/_pref_key_default_vibration"
+            android:title="@string/notifications_default_vibration"
             app:iconSpaceReserved="false" />
 
     </PreferenceCategory>

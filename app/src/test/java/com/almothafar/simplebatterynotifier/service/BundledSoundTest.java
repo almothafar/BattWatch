@@ -28,7 +28,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
- * {@link BundledSound} and {@link SoundBucket} (#426): every bundled sound is a real file its URI finds, and each bucket starts on the sound picked for it.
+ * {@link BundledSound} and {@link SeverityBucket} (#426): every bundled sound is a real file its URI finds, and each bucket starts on the sound picked for it.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -83,17 +83,17 @@ public class BundledSoundTest {
 
 	@Test
 	public void eachBucket_startsOnTheSoundPickedForIt() {
-		assertSame(BundledSound.FALLING_ZAPS, SoundBucket.CRITICAL.defaultSound());
-		assertSame(BundledSound.LOW_QUESTION, SoundBucket.WARNING.defaultSound());
-		assertSame(BundledSound.CONFIRM_RISE, SoundBucket.DEFAULT.defaultSound());
+		assertSame(BundledSound.FALLING_ZAPS, SeverityBucket.CRITICAL.defaultSound());
+		assertSame(BundledSound.LOW_QUESTION, SeverityBucket.WARNING.defaultSound());
+		assertSame(BundledSound.CONFIRM_RISE, SeverityBucket.DEFAULT.defaultSound());
 	}
 
 	@Test
 	public void forKey_findsEachBucket_andNothingElse() {
-		assertSame(SoundBucket.CRITICAL, SoundBucket.forKey(context, context.getString(R.string._pref_key_notifications_alert_sound_ringtone)));
-		assertSame(SoundBucket.WARNING, SoundBucket.forKey(context, context.getString(R.string._pref_key_notifications_warning_sound_ringtone)));
-		assertSame(SoundBucket.DEFAULT, SoundBucket.forKey(context, context.getString(R.string._pref_key_notifications_full_sound_ringtone)));
-		assertNull(SoundBucket.forKey(context, context.getString(R.string._pref_key_notifications_vibrate)));
-		assertNull(SoundBucket.forKey(context, null));
+		assertSame(SeverityBucket.CRITICAL, SeverityBucket.forSoundKey(context, context.getString(R.string._pref_key_notifications_alert_sound_ringtone)));
+		assertSame(SeverityBucket.WARNING, SeverityBucket.forSoundKey(context, context.getString(R.string._pref_key_notifications_warning_sound_ringtone)));
+		assertSame(SeverityBucket.DEFAULT, SeverityBucket.forSoundKey(context, context.getString(R.string._pref_key_notifications_full_sound_ringtone)));
+		assertNull(SeverityBucket.forSoundKey(context, context.getString(R.string._pref_key_notifications_vibrate)));
+		assertNull(SeverityBucket.forSoundKey(context, null));
 	}
 }

@@ -129,7 +129,7 @@ public final class NotificationService {
 
 		// In normal ringer mode the channel sounds by itself. The app plays an alert only through silent mode and Do Not Disturb, and only one that may (#448).
 		if (config.alertsAllowed && config.soundsWhileSilenced) {
-			AlertSounds.playAlarm(context, config.alarmSound, config.vibrate);
+			AlertSounds.playAlarm(context, config.alarmSound, config.vibration);
 		}
 	}
 
@@ -310,7 +310,7 @@ public final class NotificationService {
 
 	/**
 	 * Re-create the alert channels if the preference that just changed is one they are built from — the "Vibrate"
-	 * toggle (issue #153) or a per-severity sound pick (issue #286).
+	 * toggle (issue #153), or a per-severity sound (issue #286) or vibration (#449) pick.
 	 * <p>
 	 * The test and the effect are one call rather than two, and both live behind this class rather than in the settings
 	 * screen. Split up, each half can be right while the pair does nothing: a picker added to the screen without being
@@ -492,9 +492,9 @@ public final class NotificationService {
 	 * and gating the alarm sound/vibration on the window — so a quiet-hours fix can't be applied to one
 	 * alert and missed on another.
 	 * <p>
-	 * None of the three has a sound picker of its own, so the sound comes from the severity bucket its channel belongs to
-	 * ({@link NotificationChannels#alertSound}) — the same resolution the channel itself was created with, rather than
-	 * the critical pref all three used to reach for regardless of severity (#286).
+	 * None of the three has a sound or vibration picker of its own, so both come from the severity bucket its channel belongs to
+	 * ({@link NotificationChannels#alertSound}, {@link NotificationChannels#alertVibration}) — the same resolution the channel itself was
+	 * created with, rather than the critical pref all three used to reach for regardless of severity (#286).
 	 *
 	 * @param context The application context
 	 * @param spec    What to show: channel, id, icon and text content
@@ -510,7 +510,8 @@ public final class NotificationService {
 		// None of the three is the critical alert, so they play in silent mode and Do Not Disturb only while every alert does (#448).
 		if (routing.withinWindow() && AppPrefs.playAlertsWhenSilenced(context)) {
 			final SoundPick sound = NotificationChannels.alertSound(context, spec.audibleChannelId());
-			AlertSounds.playAlarm(context, sound, AppPrefs.vibrateEnabled(context));
+			final VibrationPattern vibration = NotificationChannels.alertVibration(context, spec.audibleChannelId());
+			AlertSounds.playAlarm(context, sound, vibration);
 		}
 	}
 

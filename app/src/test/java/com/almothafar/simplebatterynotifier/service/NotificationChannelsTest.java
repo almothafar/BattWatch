@@ -25,6 +25,7 @@ import org.robolectric.annotation.Config;
 import java.util.Arrays;
 import java.util.Collection;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -33,7 +34,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * {@link NotificationChannels} — the channel registry's two settings-driven behaviours: the versioned IDs that let a
- * changed setting apply at all (issue #153), and the per-severity sound each alert channel is created with (#286).
+ * changed setting apply at all (issue #153), and the per-severity sound (#286) and vibration (#449) each alert channel is created with.
  */
 @RunWith(Enclosed.class)
 public class NotificationChannelsTest {
@@ -50,6 +51,12 @@ public class NotificationChannelsTest {
 	private static final String FALLING_ZAPS = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_falling_zaps";
 	private static final String LOW_QUESTION = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_low_question";
 	private static final String CONFIRM_RISE = "android.resource://com.almothafar.simplebatterynotifier/raw/sound_confirm_rise";
+
+	/** The patterns as Android takes them (#449), restated so a change to the enum's timings can't pass here unnoticed. */
+	private static final long[] THREE_LONG = {0, 800, 300, 800, 300, 800};
+	private static final long[] TAP_THEN_TWO = {0, 150, 500, 150, 150, 150};
+	private static final long[] TWO_BUZZES = {0, 500, 250, 500};
+	private static final long[] HEARTBEAT = {0, 120, 120, 120, 600, 120, 120, 120};
 
 	/** What the settings screen used to store the first time it was shown, and what the phone's own picker stores for "Default". */
 	private static final String PHONE_DEFAULT = "content://settings/system/notification_sound";
@@ -220,6 +227,108 @@ public class NotificationChannelsTest {
 	}
 
 	/**
+	 * The pattern each alert channel is created with (#449), which on Android 8+ is what the alert vibrates with.
+	 */
+	@RunWith(RobolectricTestRunner.class)
+	@Config(sdk = 34)
+	public static class ChannelVibrations {
+
+		private Context context;
+		private NotificationManager manager;
+
+		@Before
+		public void setUp() {
+			context = ApplicationProvider.getApplicationContext();
+			manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+		}
+
+		@Test
+		public void unpicked_eachChannelVibratesWithItsLevelsPattern() {
+			NotificationChannels.ensureChannels(context);
+
+			assertVibrates(THREE_LONG, NotificationChannels.CHANNEL_ID_CRITICAL);
+			assertVibrates(THREE_LONG, NotificationChannels.CHANNEL_ID_TEMPERATURE);
+			assertVibrates(TAP_THEN_TWO, NotificationChannels.CHANNEL_ID_WARNING);
+			assertVibrates(TAP_THEN_TWO, NotificationChannels.CHANNEL_ID_FAST_DRAIN);
+			assertVibrates(TAP_THEN_TWO, NotificationChannels.CHANNEL_ID_SLOW_CHARGE);
+			assertVibrates(TWO_BUZZES, NotificationChannels.CHANNEL_ID_FULL);
+		}
+
+		@Test
+		public void aPick_reachesItsLevelsChannels_andNoOther() {
+			SeverityBucket.WARNING.storeVibration(context, VibrationPattern.HEARTBEAT);
+
+			NotificationChannels.ensureChannels(context);
+
+			assertVibrates(HEARTBEAT, NotificationChannels.CHANNEL_ID_WARNING);
+			assertVibrates(HEARTBEAT, NotificationChannels.CHANNEL_ID_FAST_DRAIN);
+			assertVibrates(HEARTBEAT, NotificationChannels.CHANNEL_ID_SLOW_CHARGE);
+			assertVibrates(THREE_LONG, NotificationChannels.CHANNEL_ID_CRITICAL);
+			assertVibrates(TWO_BUZZES, NotificationChannels.CHANNEL_ID_FULL);
+		}
+
+		@Test
+		public void withVibrateOff_noChannelVibrates_whateverIsPicked() {
+			PreferenceManager.getDefaultSharedPreferences(context)
+			                 .edit()
+			                 .putBoolean(context.getString(R.string._pref_key_notifications_vibrate), false)
+			                 .commit();
+			SeverityBucket.CRITICAL.storeVibration(context, VibrationPattern.HEARTBEAT);
+
+			NotificationChannels.ensureChannels(context);
+
+			for (String baseId : BASE_CHANNEL_IDS) {
+				assertFalse(baseId + " vibrates while Vibrate is off", currentChannel(context, manager, baseId).shouldVibrate());
+			}
+		}
+
+		/** An install from before #449 has channels that all vibrate the same, and its user has no reason to touch a setting (generation 4). */
+		@Test
+		public void anUpgradedInstall_getsTheNewPatterns_onceAndWithoutOrphans() {
+			seedGeneration3Install(5);
+			final String oldId = NotificationChannels.versionedChannelId(NotificationChannels.CHANNEL_ID_CRITICAL, 5);
+
+			NotificationChannels.ensureChannels(context);
+
+			assertVibrates(THREE_LONG, NotificationChannels.CHANNEL_ID_CRITICAL);
+			assertNull("the old channel was left behind in system settings", manager.getNotificationChannel(oldId));
+
+			final int afterMigration = channelVersion(context);
+			NotificationChannels.ensureChannels(context);
+			assertEquals("the migration ran twice, throwing away the user's own changes in Android's settings", afterMigration, channelVersion(context));
+		}
+
+		/** The step to generation 3 forgot saved phone defaults. On an install already past it, a saved phone default is the user's pick (#426). */
+		@Test
+		public void anUpgradedInstall_keepsAPickedPhoneDefaultSound() {
+			pickSound(context, R.string._pref_key_notifications_alert_sound_ringtone, PHONE_DEFAULT);
+			seedGeneration3Install(5);
+
+			NotificationChannels.ensureChannels(context);
+
+			assertEquals(Uri.parse(PHONE_DEFAULT), currentChannel(context, manager, NotificationChannels.CHANNEL_ID_CRITICAL).getSound());
+		}
+
+		/** An install as generation 3 left it: every channel on the one pattern, at some settings version. */
+		private void seedGeneration3Install(int version) {
+			setChannelVersion(context, version);
+			PreferenceManager.getDefaultSharedPreferences(context).edit().putInt("alert_channel_definition", 3).commit();
+			final NotificationChannel old = new NotificationChannel(
+					NotificationChannels.versionedChannelId(NotificationChannels.CHANNEL_ID_CRITICAL, version),
+					"Critical", NotificationManager.IMPORTANCE_HIGH);
+			old.enableVibration(true);
+			old.setVibrationPattern(new long[]{0, 500, 250, 500, 250});
+			manager.createNotificationChannel(old);
+		}
+
+		private void assertVibrates(long[] expected, String baseChannelId) {
+			final NotificationChannel channel = currentChannel(context, manager, baseChannelId);
+			assertTrue(baseChannelId + " does not vibrate", channel.shouldVibrate());
+			assertArrayEquals(baseChannelId + " vibrates with another pattern", expected, channel.getVibrationPattern());
+		}
+	}
+
+	/**
 	 * A changed setting has to re-version the channels to take effect, and an install on an older definition has to be
 	 * re-versioned without changing any setting at all (#153/#286).
 	 * <p>
@@ -296,6 +405,13 @@ public class NotificationChannelsTest {
 			assertReVersions(R.string._pref_key_notifications_alert_sound_ringtone);
 			assertReVersions(R.string._pref_key_notifications_warning_sound_ringtone);
 			assertReVersions(R.string._pref_key_notifications_full_sound_ringtone);
+		}
+
+		@Test
+		public void everyVibrationPickReVersions() {
+			assertReVersions(R.string._pref_key_critical_vibration);
+			assertReVersions(R.string._pref_key_warning_vibration);
+			assertReVersions(R.string._pref_key_default_vibration);
 		}
 
 		@Test

@@ -138,6 +138,15 @@
     <string name="sound_choice_default">Varsayılan</string>
     <string name="sound_choice_phone_sound">Telefonunuzdan bir ses</string>
     <string name="pref_ringtone_summary_with_bucket">%1$s · %2$s</string>
+    <!-- #449: titreşim satırları ve desenlerin adları -->
+    <string name="notifications_critical_vibration">Kritik seviye titreşimi</string>
+    <string name="notifications_warning_vibration">Uyarı seviyesi titreşimi</string>
+    <string name="notifications_default_vibration">Varsayılan titreşim</string>
+    <string name="vibration_name_three_long">Üç uzun titreşim</string>
+    <string name="vibration_name_tap_then_two">Bir vuruş, ardından iki hızlı vuruş</string>
+    <string name="vibration_name_two_buzzes">İki titreşim</string>
+    <string name="vibration_name_five_taps">Beş hızlı vuruş</string>
+    <string name="vibration_name_heartbeat">Kalp atışı</string>
     <string name="notify_for_warning_level">Uyarı seviyesinde bildir</string>
     <string name="notify_for_warning_level_summary_on">Uyarı sesi açık</string>
     <string name="notify_for_warning_level_summary_off">Uyarı sesi kapalı</string>
