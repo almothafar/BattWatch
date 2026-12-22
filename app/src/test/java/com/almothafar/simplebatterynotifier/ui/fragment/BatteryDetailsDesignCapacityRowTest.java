@@ -19,7 +19,7 @@ import androidx.test.core.app.ApplicationProvider;
 
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.service.BatteryHealthTracker;
-import com.almothafar.simplebatterynotifier.ui.DesignCapacityDialog;
+import com.almothafar.simplebatterynotifier.ui.BatteryInsightsActivity;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -56,15 +56,13 @@ public class BatteryDetailsDesignCapacityRowTest {
 	}
 
 	@Test
-	public void tapToSet_opensTheDesignCapacityDialog() {
+	public void tapToSet_opensTheDialog_emptyAndClaimingNoEstimate_whenNothingIsMeasured() {
 		final TextView designCapacity = valueCellOf(showDetails(), R.string.design_capacity);
 		assertEquals("premise: nothing entered yet", context.getString(R.string.battery_value_tap_to_set), designCapacity.getText().toString());
 
 		designCapacity.performClick();
 
-		// Nothing entered and nothing measured, so the field is empty and the text claims no estimate (#459).
-		assertEquals("", inputOf(latestDialog()).getText().toString());
-		assertEquals(context.getString(R.string.design_capacity_dialog_message), messageOf(latestDialog()));
+		assertDialogHolds("", R.string.design_capacity_dialog_message);
 	}
 
 	@Test
@@ -73,21 +71,20 @@ public class BatteryDetailsDesignCapacityRowTest {
 
 		valueCellOf(showDetails(), R.string.design_capacity).performClick();
 
-		assertEquals("4421", inputOf(latestDialog()).getText().toString());
-		assertEquals(context.getString(R.string.design_capacity_dialog_message_estimate), messageOf(latestDialog()));
+		assertDialogHolds("4421", R.string.design_capacity_dialog_message_estimate);
 	}
 
 	@Test
-	public void reopenedWithAValueEntered_theDialogShowsIt_andDoesNotCallItAnEstimate() {
-		// The row is no button once it shows a value; Battery insights reopens the dialog from its card. The phone still measures 4421 mAh.
+	public void reopenedFromBatteryInsights_theDialogShowsTheStoredValue_andDoesNotCallItAnEstimate() {
+		// The row is no button once it shows a value, so the card in Battery insights is the way back. The phone still measures 4421 mAh.
 		measureA4421MahBattery();
 		BatteryHealthTracker.setDesignCapacity(context, 4500);
-		showDetails();
 
-		DesignCapacityDialog.show(activity, () -> { });
+		try (ActivityController<BatteryInsightsActivity> insights = Robolectric.buildActivity(BatteryInsightsActivity.class).setup()) {
+			insights.get().findViewById(R.id.designCapacityCard).performClick();
 
-		assertEquals("4500", inputOf(latestDialog()).getText().toString());
-		assertEquals(context.getString(R.string.design_capacity_dialog_message), messageOf(latestDialog()));
+			assertDialogHolds("4500", R.string.design_capacity_dialog_message);
+		}
 	}
 
 	@Test
@@ -183,6 +180,13 @@ public class BatteryDetailsDesignCapacityRowTest {
 			}
 		}
 		throw new AssertionError("no " + label + " row");
+	}
+
+	/** The dialog that is up holds {@code field} in its input, under the text {@code messageRes} (#459). */
+	private void assertDialogHolds(String field, int messageRes) {
+		final AlertDialog dialog = latestDialog();
+		assertEquals("the field", field, inputOf(dialog).getText().toString());
+		assertEquals("the text above it", context.getString(messageRes), messageOf(dialog));
 	}
 
 	private static AlertDialog latestDialog() {
