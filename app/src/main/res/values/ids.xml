@@ -5,4 +5,6 @@
     <item name="notification_details_action_move_down" type="id" />
     <!-- The details table's arrival fade on a value cell (#417), kept so the next refresh can stop it -->
     <item name="details_value_arrival_fade" type="id" />
+    <!-- The message bar MainActivity showed last (#455), kept so a bar waiting for another to leave is not garbage-collected before its turn -->
+    <item name="latest_message_bar" type="id" />
 </resources>

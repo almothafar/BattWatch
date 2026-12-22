@@ -83,7 +83,8 @@ public class GaugeThemeToggleTest {
 	/**
 	 * Run the main looper until the offer is on screen, and fail saying so if it never arrives (#343).
 	 * <p>
-	 * TODO(#343): a mitigation, not a diagnosis — the root cause is still unknown and that issue stays open for it.
+	 * Waiting alone did not cure #343: a bar whose turn had not come could be garbage-collected, and then none ever came. {@code MainActivity} now holds on to
+	 * its bars (#455).
 	 * <p>
 	 * {@code SnackbarManager} shows one bar at a time and hands them to {@code BaseTransientBottomBar.showView} — the call that attaches the view this looks
 	 * up — through the main looper. When a bar is already current, the new one waits in {@code nextSnackbar} until the old one's dismissal comes back round.

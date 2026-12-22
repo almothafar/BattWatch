@@ -7,6 +7,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.Looper;
 import android.text.Spanned;
 import android.text.style.URLSpan;
@@ -18,6 +19,7 @@ import androidx.test.core.app.ApplicationProvider;
 
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.service.PowerConnectionService;
+import com.almothafar.simplebatterynotifier.util.AppPrefs;
 
 import org.junit.After;
 import org.junit.Before;
@@ -44,6 +46,7 @@ import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -349,6 +352,34 @@ public class FirstLaunchTipTest {
 		}
 	}
 
+	/**
+	 * A denial while the theme offer is up: the denial bar has to wait until the offer has left, and {@code SnackbarManager} holds a waiting bar only weakly.
+	 * A garbage collection in that moment used to take it, and no bar came (#455).
+	 */
+	@Test
+	public void aDenialBarWaitingForAnotherToLeave_survivesAGarbageCollection() {
+		installedAt(application, INSTALLED_AT, INSTALLED_AT);
+		recordAnEarlierLaunch(application);
+		service = Robolectric.buildService(PowerConnectionService.class).create();
+		AppPrefs.setThemeLeftSystem(application, true);
+
+		try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup()) {
+			final MainActivity activity = controller.get();
+			final TextView offer = awaitBar(activity);
+			assertNotNull("premise: the theme offer is up", offer);
+			assertNotEquals(application.getString(R.string.notifications_permission_rationale), offer.getText().toString());
+
+			deliverAnswer(activity, questionOf(activity), false);
+			// Runs once the offer has started to leave and the new bar's fonts have loaded: until then, the loading holds the bar too.
+			new Handler(Looper.getMainLooper()).post(System::gc);
+
+			shadowOf(Looper.getMainLooper()).idle();
+			final TextView bar = awaitBar(activity);
+			assertNotNull("the denial bar was lost while it waited", bar);
+			assertEquals(application.getString(R.string.notifications_permission_rationale), bar.getText().toString());
+		}
+	}
+
 	/** Grant notifications up front, so the launch asks no question and the tip has nothing to wait for. */
 	private void allowNotifications() {
 		shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
@@ -379,13 +410,18 @@ public class FirstLaunchTipTest {
 	 * @param granted  whether the user allowed notifications
 	 */
 	private void answer(MainActivity activity, PermissionsRequest question, boolean granted) {
+		deliverAnswer(activity, question, granted);
+		shadowOf(Looper.getMainLooper()).idle();
+	}
+
+	/** {@link #answer}, stopping short of what the app has queued on the main thread in response. */
+	private void deliverAnswer(MainActivity activity, PermissionsRequest question, boolean granted) {
 		shadowOf(Looper.getMainLooper()).idleFor(USER_READS_THE_QUESTION);
 		if (granted) {
 			allowNotifications();
 		}
 		final int result = granted ? PackageManager.PERMISSION_GRANTED : PackageManager.PERMISSION_DENIED;
 		activity.onRequestPermissionsResult(question.requestCode, question.requestedPermissions, new int[]{result});
-		shadowOf(Looper.getMainLooper()).idle();
 	}
 
 	/**
