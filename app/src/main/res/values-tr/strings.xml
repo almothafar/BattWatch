@@ -310,7 +310,8 @@
     <string name="health_measured_info_dialog_message">Bu sağlık değeri, pilinizin ölçülen kapasitesini girdiğiniz tasarım kapasitesiyle karşılaştırır. Ölçülen kapasite, zaman içinde alınan çok sayıda ölçümün ortalamasıdır; bu yüzden her yenilemede sıçramak yerine sabit kalır. Min ve maks değerleri bu ölçümlerin dağılımını gösterir.</string>
     <string name="set_design_capacity_action">Doğru sağlık değeri için nominal kapasiteyi girin</string>
     <string name="design_capacity_dialog_title">Pil tasarım kapasitesi</string>
-    <string name="design_capacity_dialog_message">Pilinizin üretici özelliklerinde yazan nominal kapasitesini mAh cinsinden girin. Ölçüme dayalı bir tahmini önceden doldurduk — doğru bir sağlık değeri için onaylayın ya da düzeltin.</string>
+    <string name="design_capacity_dialog_message">Doğru bir sağlık değeri için pilinizin üretici özelliklerinde yazan nominal kapasitesini mAh cinsinden girin.</string>
+    <string name="design_capacity_dialog_message_estimate">Pilinizin üretici özelliklerinde yazan nominal kapasitesini mAh cinsinden girin. Ölçüme dayalı bir tahmini önceden doldurduk — doğru bir sağlık değeri için onaylayın ya da düzeltin.</string>
     <string name="design_capacity_hint">Kapasite (mAh)</string>
     <string name="capacity_unit_mah">mAh</string>
     <string name="look_up_my_model">Modelimi ara</string>

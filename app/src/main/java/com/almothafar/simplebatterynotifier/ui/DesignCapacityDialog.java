@@ -27,9 +27,10 @@ import static java.util.Objects.isNull;
  * The dialog for setting, editing or clearing the battery's design (rated) capacity. Battery insights opens it from its design-capacity card, and the details
  * table from its "tap to set" row (#437), so both screens set the value the same way.
  * <p>
- * The input is prefilled with the stored value, or — when unset — with the measured full-capacity estimate, so the user only has to confirm or correct it.
- * A "look up my model" action opens a web search for the device's rated capacity. Saving an empty field clears the value and reverts to the cycle-based
- * estimate.
+ * The input is prefilled with the stored value, or — when unset — with the measured full-capacity estimate (the stable learned average once one has formed,
+ * #116), so the user only has to confirm or correct it. The message mentions the estimate only when the input holds it: a phone that can't measure one leaves
+ * the input empty (#459). A "look up my model" action opens a web search for the device's rated capacity. Saving an empty field clears the value and reverts
+ * to the cycle-based estimate.
  */
 public final class DesignCapacityDialog {
 
@@ -46,12 +47,16 @@ public final class DesignCapacityDialog {
 	 * @param onSaved run after a value was saved or cleared, so the caller can show the new one
 	 */
 	public static void show(Context context, Runnable onSaved) {
+		final int stored = BatteryHealthTracker.getDesignCapacity(context);
+		final int prefilledEstimate = stored > 0
+		                              ? 0
+		                              : BatteryCapacityTracker.stableOrLiveCapacityMah(context, BatteryCapacityTracker.getCapacitySummary(context));
 		final TextInputLayout field = new TextInputLayout(context);
-		final TextInputEditText input = addPrefilledInput(field);
+		final TextInputEditText input = addInput(field, stored > 0 ? stored : prefilledEstimate);
 
 		final AlertDialog dialog = new MaterialAlertDialogBuilder(context)
 				.setTitle(R.string.design_capacity_dialog_title)
-				.setMessage(R.string.design_capacity_dialog_message)
+				.setMessage(prefilledEstimate > 0 ? R.string.design_capacity_dialog_message_estimate : R.string.design_capacity_dialog_message)
 				.setView(indented(context, field))
 				.setPositiveButton(R.string.save, null) // overridden below to validate without dismissing
 				.setNeutralButton(R.string.look_up_my_model, null)
@@ -94,14 +99,14 @@ public final class DesignCapacityDialog {
 	}
 
 	/**
-	 * Fills the outlined capacity field with its number input, prefilled with the stored value, else the measured capacity (the stable learned average once
-	 * one has formed, #116), else left empty.
+	 * Fills the outlined capacity field with its number input.
 	 *
-	 * @param field the empty field
+	 * @param field   the empty field
+	 * @param prefill the capacity the input starts with, in mAh, or 0 or less to leave it empty
 	 *
 	 * @return the input, now inside the field
 	 */
-	private static TextInputEditText addPrefilledInput(TextInputLayout field) {
+	private static TextInputEditText addInput(TextInputLayout field, int prefill) {
 		final Context context = field.getContext();
 		field.setBoxBackgroundMode(TextInputLayout.BOX_BACKGROUND_OUTLINE);
 		field.setHint(context.getString(R.string.design_capacity_hint));
@@ -112,8 +117,6 @@ public final class DesignCapacityDialog {
 		input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(MAX_DESIGN_CAPACITY_DIGITS)});
 		field.addView(input);
 
-		final int stored = BatteryHealthTracker.getDesignCapacity(context);
-		final int prefill = stored > 0 ? stored : BatteryCapacityTracker.stableOrLiveCapacityMah(context, BatteryCapacityTracker.getCapacitySummary(context));
 		if (prefill > 0) {
 			input.setText(String.valueOf(prefill));
 			input.setSelection(String.valueOf(prefill).length());
