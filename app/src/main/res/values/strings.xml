@@ -421,7 +421,9 @@
     <string name="health_measured_info_dialog_message">This health figure compares your battery\'s measured capacity against the design capacity you entered. The measured capacity is averaged over many readings taken over time, so it stays steady instead of jumping with each refresh. The min and max show the spread of those readings.</string>
     <string name="set_design_capacity_action">Set rated capacity for accurate health</string>
     <string name="design_capacity_dialog_title">Battery design capacity</string>
-    <string name="design_capacity_dialog_message">Enter your battery\'s rated capacity in mAh from the manufacturer\'s specs. We\'ve prefilled a measured estimate — confirm or correct it for an accurate health figure.</string>
+    <!-- Shown when the field holds nothing, or the value entered before; the _estimate message is for a field holding the measured estimate (#459) -->
+    <string name="design_capacity_dialog_message">Enter your battery\'s rated capacity in mAh from the manufacturer\'s specs for an accurate health figure.</string>
+    <string name="design_capacity_dialog_message_estimate">Enter your battery\'s rated capacity in mAh from the manufacturer\'s specs. We\'ve prefilled a measured estimate — confirm or correct it for an accurate health figure.</string>
     <string name="design_capacity_hint">Capacity (mAh)</string>
     <!-- Unit symbol (milliamp-hours); shown as the capacity field's suffix -->
     <string name="capacity_unit_mah">mAh</string>

@@ -19,6 +19,7 @@ import androidx.test.core.app.ApplicationProvider;
 
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.service.BatteryHealthTracker;
+import com.almothafar.simplebatterynotifier.ui.DesignCapacityDialog;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -61,16 +62,32 @@ public class BatteryDetailsDesignCapacityRowTest {
 
 		designCapacity.performClick();
 
+		// Nothing entered and nothing measured, so the field is empty and the text claims no estimate (#459).
+		assertEquals("", inputOf(latestDialog()).getText().toString());
 		assertEquals(context.getString(R.string.design_capacity_dialog_message), messageOf(latestDialog()));
 	}
 
 	@Test
-	public void theDialog_comesPrefilledWithTheMeasuredCapacity() {
+	public void theDialog_comesPrefilledWithTheMeasuredCapacity_andSaysSo() {
 		measureA4421MahBattery();
 
 		valueCellOf(showDetails(), R.string.design_capacity).performClick();
 
 		assertEquals("4421", inputOf(latestDialog()).getText().toString());
+		assertEquals(context.getString(R.string.design_capacity_dialog_message_estimate), messageOf(latestDialog()));
+	}
+
+	@Test
+	public void reopenedWithAValueEntered_theDialogShowsIt_andDoesNotCallItAnEstimate() {
+		// The row is no button once it shows a value; Battery insights reopens the dialog from its card. The phone still measures 4421 mAh.
+		measureA4421MahBattery();
+		BatteryHealthTracker.setDesignCapacity(context, 4500);
+		showDetails();
+
+		DesignCapacityDialog.show(activity, () -> { });
+
+		assertEquals("4500", inputOf(latestDialog()).getText().toString());
+		assertEquals(context.getString(R.string.design_capacity_dialog_message), messageOf(latestDialog()));
 	}
 
 	@Test
