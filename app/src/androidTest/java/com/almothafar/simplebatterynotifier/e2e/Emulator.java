@@ -1,5 +1,9 @@
 package com.almothafar.simplebatterynotifier.e2e;
 
+import static org.junit.Assert.assertFalse;
+
+import static java.util.Objects.isNull;
+
 import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationManager;
@@ -10,12 +14,15 @@ import android.os.Build;
 import android.os.SystemClock;
 import android.service.notification.StatusBarNotification;
 
+import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiDevice;
+import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
 
+import com.almothafar.simplebatterynotifier.ui.MainActivity;
 import com.almothafar.simplebatterynotifier.util.AppPrefs;
 
 import java.io.IOException;
@@ -24,15 +31,18 @@ import java.io.IOException;
  * What the on-device tests (#446) do around the app: ready the emulator, fake the battery, and watch the notifications reach the shade.
  * <p>
  * The battery is faked through {@code dumpsys battery}, which sends the same {@code ACTION_BATTERY_CHANGED} broadcasts a real battery does, so the app's
- * monitoring takes them as it would on a phone. {@link #restoreBattery()} hands the battery back to the emulator.
+ * monitoring takes them as it would on a phone. {@link #putBack} hands the battery back to the emulator.
  */
 final class Emulator {
 
 	/** The temperature {@link #holdBattery()} holds the battery at, 30.0 °C, in the tenths of a degree that {@code BatteryManager} reports. */
 	static final int HELD_TEMPERATURE = 300;
 
-	/** How long a notification gets to show: a post goes through the system's notification service before the shade draws it. */
-	private static final long NOTIFICATION_TIMEOUT_MS = 10_000;
+	/**
+	 * How long a notification gets to show: a post goes through the system's notification service before the shade draws it. Long, because an emulator that has
+	 * only just booted for the first time can take over 10 s.
+	 */
+	private static final long NOTIFICATION_TIMEOUT_MS = 30_000;
 
 	/** The package that draws the notification shade. */
 	private static final String SYSTEM_UI = "com.android.systemui";
@@ -51,8 +61,12 @@ final class Emulator {
 
 	/**
 	 * Ready the emulator and the app before the app opens: allow its notifications and mark the first-launch tip shown, so the first launch asks nothing, and
-	 * turn off heads-up pop-ups. A pop-up from one test, such as the charger notification its battery reset posts, would otherwise sit over the next test's
-	 * toolbar and catch its taps.
+	 * turn off heads-up pop-ups and animations. A pop-up from one test, such as the charger notification its battery reset posts, would otherwise sit over the
+	 * next test's toolbar and catch its taps. The home screen's gauge keeps moving, so with animations on the tests wait for a screen that is rarely idle, and
+	 * a run can stall for minutes.
+	 * <p>
+	 * It also posts a notification to sit above the app's silent status notification. The shade expands whichever comes first, and the expanded status
+	 * notification lists every detail in place of the line of chosen ones the tests read.
 	 *
 	 * @throws IOException when the emulator's shell cannot be reached
 	 */
@@ -62,7 +76,23 @@ final class Emulator {
 			automation.grantRuntimePermission(app().getPackageName(), Manifest.permission.POST_NOTIFICATIONS);
 		}
 		AppPrefs.setFirstLaunchTipShown(app());
-		device().executeShellCommand("settings put global heads_up_notifications_enabled 0");
+		final UiDevice device = device();
+		device.executeShellCommand("settings put global heads_up_notifications_enabled 0");
+		for (final String scale : new String[] {"window_animation_scale", "transition_animation_scale", "animator_duration_scale"}) {
+			device.executeShellCommand("settings put global " + scale + " 0");
+		}
+		device.executeShellCommand("cmd notification post e2e above-the-status-notification");
+		dismissNotRespondingDialog(device);
+	}
+
+	/**
+	 * Put the battery on an AC charger, charging.
+	 *
+	 * @throws IOException when the emulator's shell cannot be reached
+	 */
+	static void plugIn() throws IOException {
+		fakeBattery("set ac 1");
+		fakeBattery("set status " + BatteryManager.BATTERY_STATUS_CHARGING);
 	}
 
 	/**
@@ -85,15 +115,6 @@ final class Emulator {
 	 */
 	static void holdBattery() throws IOException {
 		fakeBattery("set temp " + HELD_TEMPERATURE);
-	}
-
-	/**
-	 * Give the battery back to the emulator, whatever a test faked.
-	 *
-	 * @throws IOException when the emulator's shell cannot be reached
-	 */
-	static void restoreBattery() throws IOException {
-		fakeBattery("reset");
 	}
 
 	/**
@@ -137,10 +158,32 @@ final class Emulator {
 	}
 
 	/**
-	 * Leave for the home screen, which also closes the shade.
+	 * Put the emulator and the app back after a test that faked the battery: leave for the home screen, which also closes the shade, give the battery back,
+	 * return to the default notification details, and close the app.
+	 *
+	 * @param home the test's home screen
+	 * @throws IOException when the emulator's shell cannot be reached
 	 */
-	static void goHome() {
+	static void putBack(ActivityScenario<MainActivity> home) throws IOException {
 		device().pressHome();
+		fakeBattery("reset");
+		AppPrefs.setNotificationDetails(app(), AppPrefs.DEFAULT_NOTIFICATION_DETAILS);
+		home.close();
+	}
+
+	/**
+	 * Press Wait when a "System UI isn't responding" dialog is up, or one for another part of the system. On a slow machine the emulator can boot into one, and
+	 * it stays over the app and takes the tests' taps until someone answers it. The app's own dialog is a fault to report, so it fails the test instead.
+	 */
+	private static void dismissNotRespondingDialog(UiDevice device) throws IOException {
+		final UiObject2 wait = device.findObject(By.res("android:id/aerr_wait"));
+		if (isNull(wait)) {
+			return;
+		}
+		// The window is named after the process that froze, whatever language the dialog is in.
+		final String windows = device.executeShellCommand("dumpsys window windows");
+		assertFalse("the app isn't responding", windows.contains("Application Not Responding: " + app().getPackageName()));
+		wait.click();
 	}
 
 	private static void fakeBattery(String setting) throws IOException {

@@ -21,7 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      SYSTEM_IMAGE: system-images;android-36;google_apis;x86_64
+      # Plain Android, without Google's apps: they keep a fresh emulator busy for minutes, and BattWatch uses none of them.
+      SYSTEM_IMAGE: system-images;android-36;default;x86_64
       # Every adb and Gradle call below goes to this emulator.
       ANDROID_SERIAL: emulator-5554
 
@@ -49,7 +50,13 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # Booted in the background while Gradle builds, so the two waits overlap.
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build the app and its tests
+        run: ./gradlew assembleDebug assembleDebugAndroidTest assembleRelease --stacktrace
+
+      # After the build, not beside it: the two fight over the CPU, so the job gets no shorter, and the emulator boots with System UI frozen more often (#458).
       - name: Start the emulator
         run: |
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
@@ -60,12 +67,6 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd --name e2e --package "$SYSTEM_IMAGE" --device pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd e2e -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Build the app and its tests
-        run: ./gradlew assembleDebug assembleDebugAndroidTest assembleRelease --stacktrace
 
       - name: Wait for the emulator
         run: |
@@ -80,10 +81,6 @@ jobs:
             sleep 2
           done
           echo "Booted $SECONDS s into this step"
-          # Animations off, as Espresso asks.
-          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
-            "$adb" shell settings put global "$scale" 0
-          done
 
       - name: Run the on-device tests
         run: ./gradlew connectedDebugAndroidTest --stacktrace

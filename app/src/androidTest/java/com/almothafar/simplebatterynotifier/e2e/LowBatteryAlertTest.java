@@ -33,9 +33,7 @@ public class LowBatteryAlertTest {
 
 	@After
 	public void putTheEmulatorBack() throws IOException {
-		Emulator.goHome();
-		Emulator.restoreBattery();
-		home.close();
+		Emulator.putBack(home);
 	}
 
 	@Test
