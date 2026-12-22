@@ -7,4 +7,5 @@ Alerts vibrate with a pattern per severity, so they can be told apart by feel (#
 - **One pattern in three lengths** (short, normal, long): turned down in #449. A pattern tells the levels apart by feel, a length doesn't.
 - **Patterns built in, with no setting**: turned down in #449, since letting users choose is what the issue was about.
 - **A switch that turns the patterns off**: turned down in #449. Picking Two buzzes on every row already does that.
+- **A small dialog for picking**, as #449's mock drew it: turned down when it was built. It closes at the first tap, so trying five patterns would mean opening it five times, and each pick would re-create the alert channels. The full list works like the sound list: tap as many as you like, and the channels are re-created once, on leaving.
 - **One short buzz and One long buzz as the two extra choices**: felt on the phone next to Five quick taps and Heartbeat, and not picked.

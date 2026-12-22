@@ -89,7 +89,7 @@ public class BundledSoundTest {
 	}
 
 	@Test
-	public void forKey_findsEachBucket_andNothingElse() {
+	public void forSoundKey_findsEachBucket_andNothingElse() {
 		assertSame(SeverityBucket.CRITICAL, SeverityBucket.forSoundKey(context, context.getString(R.string._pref_key_notifications_alert_sound_ringtone)));
 		assertSame(SeverityBucket.WARNING, SeverityBucket.forSoundKey(context, context.getString(R.string._pref_key_notifications_warning_sound_ringtone)));
 		assertSame(SeverityBucket.DEFAULT, SeverityBucket.forSoundKey(context, context.getString(R.string._pref_key_notifications_full_sound_ringtone)));

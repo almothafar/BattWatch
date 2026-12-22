@@ -123,6 +123,6 @@ public class AlertSoundPreference extends Preference {
 		if (isNull(bucketSummary)) {
 			return soundName;
 		}
-		return getContext().getString(R.string.pref_ringtone_summary_with_bucket, isolate(soundName), bucketSummary);
+		return getContext().getString(R.string.pref_summary_with_bucket, isolate(soundName), bucketSummary);
 	}
 }

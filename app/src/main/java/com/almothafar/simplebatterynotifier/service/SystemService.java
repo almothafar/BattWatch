@@ -677,21 +677,7 @@ public final class SystemService {
 	 * @param pattern The pattern to vibrate with
 	 */
 	public static void vibratePhone(Context context, VibrationPattern pattern) {
-		// Get Vibrator using modern API for S+ or legacy for older versions
-		final Vibrator vibrator;
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-			final VibratorManager vibratorManager = (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
-			if (isNull(vibratorManager)) {
-				Log.w(TAG, "VibratorManager service unavailable");
-				return;
-			}
-			vibrator = vibratorManager.getDefaultVibrator();
-		} else {
-			// VIBRATOR_SERVICE deprecated in API 31, but required for API 26-30 (minSdk is 26)
-			@SuppressWarnings("deprecation") final Vibrator systemService = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
-			vibrator = systemService;
-		}
-
+		final Vibrator vibrator = vibrator(context);
 		if (isNull(vibrator)) {
 			Log.w(TAG, "Vibrator service unavailable");
 			return;
@@ -702,6 +688,19 @@ public final class SystemService {
 			vibrator.vibrate(VibrationEffect.createWaveform(pattern.timings(), -1));
 		} else {
 			Log.w(TAG, "Device cannot vibrate");
+		}
+	}
+
+	/**
+	 * Stop a vibration {@link #vibratePhone} started from this context, if it still runs. Android stops only what was started through the same context's
+	 * vibrator, so a screen that stops its preview can't cut off an alert, which vibrates from the monitoring service's.
+	 *
+	 * @param context The context the vibration was started from
+	 */
+	public static void stopVibration(Context context) {
+		final Vibrator vibrator = vibrator(context);
+		if (nonNull(vibrator)) {
+			vibrator.cancel();
 		}
 	}
 
@@ -749,6 +748,23 @@ public final class SystemService {
 				mediaPlayer.release();
 			}
 		}
+	}
+
+	/**
+	 * The phone's vibrator, through the service each API level has.
+	 *
+	 * @param context any context of this app
+	 *
+	 * @return the vibrator, or null when the service is unavailable
+	 */
+	private static Vibrator vibrator(Context context) {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+			final VibratorManager vibratorManager = (VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+			return isNull(vibratorManager) ? null : vibratorManager.getDefaultVibrator();
+		}
+		// VIBRATOR_SERVICE deprecated in API 31, but required for API 26-30 (minSdk is 26)
+		@SuppressWarnings("deprecation") final Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+		return vibrator;
 	}
 
 	/**

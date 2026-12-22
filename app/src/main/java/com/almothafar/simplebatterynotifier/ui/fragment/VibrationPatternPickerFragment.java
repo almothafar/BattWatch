@@ -6,25 +6,14 @@ import android.os.Bundle;
 import androidx.preference.PreferenceScreen;
 
 import com.almothafar.simplebatterynotifier.R;
-import com.almothafar.simplebatterynotifier.service.NotificationService;
 import com.almothafar.simplebatterynotifier.service.SeverityBucket;
 import com.almothafar.simplebatterynotifier.service.SystemService;
 import com.almothafar.simplebatterynotifier.service.VibrationPattern;
 
 /**
- * The pattern list a vibration row opens (#449): the five vibration patterns, the same for all three rows.
- * <p>
- * Works like the sound list ({@link AlertSoundPickerFragment}): a tap stores the pick and plays it once, and the alert channels are re-created once, when the
- * list is left, rather than on every tap.
+ * The pattern list a vibration row opens (#449): the five vibration patterns, the same for all three rows. A tap plays its pattern once.
  */
-public class VibrationPatternPickerFragment extends CardPreferenceFragment {
-
-	/** Fragment argument naming the {@link SeverityBucket} the list picks for. */
-	static final String ARG_BUCKET = "bucket";
-
-	private SeverityBucket bucket;
-	/** The pattern the alert channels were last built with, so leaving re-creates them only after a change. */
-	private VibrationPattern applied;
+public class VibrationPatternPickerFragment extends BucketPickerFragment<VibrationPattern> {
 
 	/**
 	 * The list for one vibration row.
@@ -34,23 +23,7 @@ public class VibrationPatternPickerFragment extends CardPreferenceFragment {
 	 * @return the fragment, with its argument set
 	 */
 	public static VibrationPatternPickerFragment forBucket(SeverityBucket bucket) {
-		final VibrationPatternPickerFragment fragment = new VibrationPatternPickerFragment();
-		final Bundle args = new Bundle();
-		args.putString(ARG_BUCKET, bucket.name());
-		fragment.setArguments(args);
-		return fragment;
-	}
-
-	/**
-	 * Read which bucket this list is for.
-	 *
-	 * @param savedInstanceState unused; the pick is stored on every tap
-	 */
-	@Override
-	public void onCreate(Bundle savedInstanceState) {
-		bucket = SeverityBucket.valueOf(requireArguments().getString(ARG_BUCKET));
-		super.onCreate(savedInstanceState);
-		applied = current();
+		return pickingFor(new VibrationPatternPickerFragment(), bucket);
 	}
 
 	/**
@@ -68,31 +41,33 @@ public class VibrationPatternPickerFragment extends CardPreferenceFragment {
 			final PatternChoice row = new PatternChoice(context, pattern);
 			row.setKey(pattern.name());
 			row.setTitle(pattern.nameRes());
-			if (pattern == bucket.defaultVibration()) {
-				row.setSummary(R.string.sound_choice_default);
+			if (pattern == bucket().defaultVibration()) {
+				row.setSummary(R.string.choice_default);
 			}
 			screen.addPreference(row);
 		}
 		showPick();
 	}
 
-	/** Title the screen after the row that opened it. */
+	/** @return the pattern the bucket vibrates with now: the stored pick, or its default */
 	@Override
-	public void onResume() {
-		super.onResume();
-		requireActivity().setTitle(bucket.vibrationTitleRes());
+	VibrationPattern current() {
+		return bucket().vibration(requireContext());
 	}
 
-	/** Re-create the alert channels if the pick changed, so the next alert vibrates with it. */
 	@Override
-	public void onPause() {
-		super.onPause();
-		final VibrationPattern pick = current();
-		if (pick != applied) {
-			applied = pick;
-			final Context context = requireContext();
-			NotificationService.refreshAlertChannelsIfAffected(context, bucket.vibrationKey(context));
-		}
+	String pickKey(Context context) {
+		return bucket().vibrationKey(context);
+	}
+
+	@Override
+	int titleRes() {
+		return bucket().vibrationTitleRes();
+	}
+
+	@Override
+	void stopPreview() {
+		SystemService.stopVibration(requireContext());
 	}
 
 	/**
@@ -102,7 +77,7 @@ public class VibrationPatternPickerFragment extends CardPreferenceFragment {
 	 */
 	private void choose(VibrationPattern pattern) {
 		if (pattern != current()) {
-			bucket.storeVibration(requireContext(), pattern);
+			bucket().storeVibration(requireContext(), pattern);
 		}
 		showPick();
 		SystemService.vibratePhone(requireContext(), pattern);
@@ -116,11 +91,6 @@ public class VibrationPatternPickerFragment extends CardPreferenceFragment {
 			final PatternChoice row = (PatternChoice) screen.getPreference(i);
 			row.setChecked(row.pattern == pick);
 		}
-	}
-
-	/** @return the pattern the bucket vibrates with now: the stored pick, or its default */
-	private VibrationPattern current() {
-		return bucket.vibration(requireContext());
 	}
 
 	/** One pattern in the list. */

@@ -50,8 +50,8 @@ public class AlertSoundBucketTest {
 	public void everySoundPicker_namesTheAlertsItDrives() {
 		showScreen(R.string.pref_category_behaviour);
 
-		assertBucket(R.string._pref_key_notifications_alert_sound_ringtone, R.string.notifications_critical_sound_bucket);
-		assertBucket(R.string._pref_key_notifications_warning_sound_ringtone, R.string.notifications_warning_sound_bucket);
+		assertBucket(R.string._pref_key_notifications_alert_sound_ringtone, R.string.notifications_critical_bucket);
+		assertBucket(R.string._pref_key_notifications_warning_sound_ringtone, R.string.notifications_warning_bucket);
 		assertBucket(R.string._pref_key_notifications_full_sound_ringtone, R.string.notifications_default_sound_bucket);
 	}
 

@@ -66,8 +66,8 @@ final class NotificationConfig {
 		};
 		this.channelId = style.channelId();
 		this.iconRes = style.iconRes();
-		// The channel this alert posts on is what decides which sound and vibration picks apply, so the override-silent playback
-		// can't end up on different ones from what the channel itself plays (#286, #449).
+		// The channel this alert posts on is what decides which sound and vibration picks apply, so the override-silent playback can't end up on different ones
+		// from what the channel itself plays (#286, #449).
 		this.alarmSound = NotificationChannels.alertSound(context, this.channelId);
 		this.vibration = NotificationChannels.alertVibration(context, this.channelId);
 		this.ticker = style.ticker();

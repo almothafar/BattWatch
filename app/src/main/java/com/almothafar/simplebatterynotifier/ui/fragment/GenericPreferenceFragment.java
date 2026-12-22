@@ -90,14 +90,18 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 	}
 
 	/**
-	 * Have each vibration row name the pattern its bucket uses (#449). A provider rather than a fixed summary: it is asked again whenever the row is drawn, so
-	 * the row names a new pick once the pattern list is left.
+	 * Have each vibration row name the pattern its bucket uses, before the alerts it covers, which are the summary the XML gives it (#449). A provider rather
+	 * than a fixed summary: it is asked again whenever the row is drawn, so the row names a new pick once the pattern list is left.
 	 */
 	private void nameVibrationPatterns() {
 		for (final SeverityBucket bucket : SeverityBucket.values()) {
 			final Preference row = findPreference(bucket.vibrationKey(requireContext()));
 			if (nonNull(row)) {
-				row.setSummaryProvider(shown -> getString(bucket.vibration(requireContext()).nameRes()));
+				final CharSequence alerts = row.getSummary();
+				row.setSummaryProvider(shown -> {
+					final String pattern = getString(bucket.vibration(requireContext()).nameRes());
+					return getString(R.string.pref_summary_with_bucket, pattern, alerts);
+				});
 			}
 		}
 	}
@@ -278,9 +282,9 @@ public class GenericPreferenceFragment extends CardPreferenceFragment
 		updatePreferencesSummary(sharedPreferences, pref);
 		syncQuietHoursRows();
 
-		// The Vibrate toggle and the per-severity sound and vibration picks are baked into the alert channels, which Android caches,
-		// so a change to one has to recreate them under new versioned IDs to take effect (#153, #286). Which preferences
-		// those are, and the recreation itself, both belong to the channel registry — this screen only reports the change.
+		// The Vibrate toggle and the per-severity sound and vibration picks are baked into the alert channels, which Android caches, so a change to one has to
+		// recreate them under new versioned IDs to take effect (#153, #286). Which preferences those are, and the recreation itself, both belong to the channel
+		// registry — this screen only reports the change.
 		NotificationService.refreshAlertChannelsIfAffected(requireContext(), key);
 	}
 

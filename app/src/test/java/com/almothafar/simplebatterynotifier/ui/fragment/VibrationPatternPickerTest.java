@@ -1,10 +1,7 @@
 package com.almothafar.simplebatterynotifier.ui.fragment;
 
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Looper;
 import android.os.Vibrator;
 
 import androidx.fragment.app.Fragment;
@@ -31,6 +28,10 @@ import org.robolectric.annotation.Config;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.almothafar.simplebatterynotifier.ui.fragment.AlertChannelsTestSupport.channelVersion;
+import static com.almothafar.simplebatterynotifier.ui.fragment.AlertChannelsTestSupport.liveCriticalChannel;
+import static com.almothafar.simplebatterynotifier.ui.fragment.SettingsScreen.idle;
+import static com.almothafar.simplebatterynotifier.ui.fragment.SettingsScreen.leave;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -52,12 +53,9 @@ public class VibrationPatternPickerTest {
 	private static final String DEFAULT_KEY = "key_default_vibration";
 	private static final long[] THREE_LONG = {0, 800, 300, 800, 300, 800};
 	private static final long[] HEARTBEAT = {0, 120, 120, 120, 600, 120, 120, 120};
-	/** Restated rather than read from {@code NotificationChannels}, which is package-private to the service package. */
-	private static final String CRITICAL_BASE_ID = "battery_critical";
 
 	private final Context context = ApplicationProvider.getApplicationContext();
 	private final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-	private final NotificationManager manager = context.getSystemService(NotificationManager.class);
 	private ActivityController<SettingsActivity> controller;
 
 	@Before
@@ -74,10 +72,10 @@ public class VibrationPatternPickerTest {
 	}
 
 	@Test
-	public void eachRow_namesItsPattern() {
-		assertEquals(context.getString(R.string.vibration_name_three_long), summaryOf(CRITICAL_KEY));
-		assertEquals(context.getString(R.string.vibration_name_tap_then_two), summaryOf(WARNING_KEY));
-		assertEquals(context.getString(R.string.vibration_name_two_buzzes), summaryOf(DEFAULT_KEY));
+	public void eachRow_namesItsPattern_thenTheAlertsItCovers() {
+		assertEquals("Three long buzzes · Critical battery, high temperature", summaryOf(CRITICAL_KEY));
+		assertEquals("One tap, then two quick taps · Low battery, fast-drain, slow-charging", summaryOf(WARNING_KEY));
+		assertEquals("Two buzzes · Full charge, and alerts without a vibration of their own", summaryOf(DEFAULT_KEY));
 	}
 
 	@Test
@@ -105,8 +103,8 @@ public class VibrationPatternPickerTest {
 	@Test
 	public void aTap_storesAndPlaysThePattern_andLeavingPutsItOnTheChannel() {
 		final VibrationPatternPickerFragment list = openList(CRITICAL_KEY);
-		final String channelBefore = liveCriticalChannel().getId();
-		assertArrayEquals(THREE_LONG, liveCriticalChannel().getVibrationPattern());
+		final String channelBefore = liveCriticalChannel(context).getId();
+		assertArrayEquals(THREE_LONG, liveCriticalChannel(context).getVibrationPattern());
 
 		row(list, VibrationPattern.HEARTBEAT).performClick();
 
@@ -114,38 +112,50 @@ public class VibrationPatternPickerTest {
 		assertArrayEquals(HEARTBEAT, shadowOf(context.getSystemService(Vibrator.class)).getPattern());
 		assertEquals("the pattern has to play once, not over and over", -1, shadowOf(context.getSystemService(Vibrator.class)).getRepeat());
 		assertEquals(List.of(VibrationPattern.HEARTBEAT.name()), tickedKeys(list));
-		assertEquals("the channels were re-created on a tap, not on leaving", channelBefore, liveCriticalChannel().getId());
+		assertEquals("the channels were re-created on a tap, not on leaving", channelBefore, liveCriticalChannel(context).getId());
 
-		leave();
+		leave(controller);
 
-		assertNotEquals(channelBefore, liveCriticalChannel().getId());
-		assertArrayEquals(HEARTBEAT, liveCriticalChannel().getVibrationPattern());
-		assertEquals(context.getString(R.string.vibration_name_heartbeat), summaryOf(CRITICAL_KEY));
+		assertNotEquals(channelBefore, liveCriticalChannel(context).getId());
+		assertArrayEquals(HEARTBEAT, liveCriticalChannel(context).getVibrationPattern());
+		assertEquals("Heartbeat · Critical battery, high temperature", summaryOf(CRITICAL_KEY));
+	}
+
+	/** The longest pattern runs for three seconds, so without this it would go on buzzing over the screen behind the list. */
+	@Test
+	public void leaving_stopsThePatternStillPlaying() {
+		final VibrationPatternPickerFragment list = openList(WARNING_KEY);
+
+		row(list, VibrationPattern.THREE_LONG).performClick();
+		assertFalse("the pattern was stopped before the list was left", shadowOf(context.getSystemService(Vibrator.class)).isCancelled());
+		leave(controller);
+
+		assertTrue("the pattern goes on after the list is left", shadowOf(context.getSystemService(Vibrator.class)).isCancelled());
 	}
 
 	/** Each re-creation leaves a deleted channel in the count Android shows for the app, so trying patterns out must not add one per tap. */
 	@Test
 	public void severalTaps_reCreateTheChannelsOnce() {
 		final VibrationPatternPickerFragment list = openList(CRITICAL_KEY);
-		final int versionBefore = channelVersion();
+		final int versionBefore = channelVersion(context);
 
 		row(list, VibrationPattern.FIVE_TAPS).performClick();
 		row(list, VibrationPattern.TWO_BUZZES).performClick();
 		row(list, VibrationPattern.HEARTBEAT).performClick();
-		leave();
+		leave(controller);
 
-		assertEquals(versionBefore + 1, channelVersion());
+		assertEquals(versionBefore + 1, channelVersion(context));
 	}
 
 	@Test
 	public void leavingWithoutAChange_leavesTheChannelsAlone() {
 		final VibrationPatternPickerFragment list = openList(CRITICAL_KEY);
-		final int versionBefore = channelVersion();
+		final int versionBefore = channelVersion(context);
 
 		row(list, VibrationPattern.THREE_LONG).performClick();
-		leave();
+		leave(controller);
 
-		assertEquals(versionBefore, channelVersion());
+		assertEquals(versionBefore, channelVersion(context));
 		assertFalse("tapping the default stored it, so a later default would not reach this level", prefs.contains(CRITICAL_KEY));
 	}
 
@@ -162,8 +172,8 @@ public class VibrationPatternPickerTest {
 			assertEquals(context.getString(patterns[i].nameRes()), screen.getPreference(i).getTitle().toString());
 		}
 		assertEquals(List.of(defaultPattern.name()), tickedKeys(list));
-		assertEquals(context.getString(R.string.sound_choice_default), row(list, defaultPattern).getSummary().toString());
-		leave();
+		assertEquals(context.getString(R.string.choice_default), row(list, defaultPattern).getSummary().toString());
+		leave(controller);
 	}
 
 	private VibrationPatternPickerFragment openList(String key) {
@@ -172,15 +182,6 @@ public class VibrationPatternPickerTest {
 		final Fragment shown = controller.get().getSupportFragmentManager().findFragmentById(R.id.settings_container);
 		assertTrue("the vibration row did not open the pattern list", shown instanceof VibrationPatternPickerFragment);
 		return (VibrationPatternPickerFragment) shown;
-	}
-
-	private void leave() {
-		controller.get().getOnBackPressedDispatcher().onBackPressed();
-		idle();
-	}
-
-	private static void idle() {
-		shadowOf(Looper.getMainLooper()).idle();
 	}
 
 	private <T extends Preference> T settingsRow(String key) {
@@ -208,23 +209,5 @@ public class VibrationPatternPickerTest {
 			}
 		}
 		return ticked;
-	}
-
-	private int channelVersion() {
-		return prefs.getInt("alert_channel_version", 1);
-	}
-
-	/**
-	 * The critical alert's channel as the system currently holds it, found by ID prefix rather than by rebuilding the version suffix.
-	 *
-	 * @return the live critical alert channel
-	 */
-	private NotificationChannel liveCriticalChannel() {
-		for (NotificationChannel channel : manager.getNotificationChannels()) {
-			if (channel.getId().equals(CRITICAL_BASE_ID) || channel.getId().startsWith(CRITICAL_BASE_ID + "_v")) {
-				return channel;
-			}
-		}
-		throw new AssertionError("there is no critical alert channel");
 	}
 }

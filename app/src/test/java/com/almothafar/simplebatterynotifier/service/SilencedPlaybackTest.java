@@ -134,6 +134,32 @@ public class SilencedPlaybackTest {
 		assertArrayEquals(VibrationPattern.FIVE_TAPS.timings(), patternPlayed());
 	}
 
+	/** Fast drain and slow charge share high temperature's path but not its level, so a path that took the critical level's pattern would fail here. */
+	@Test
+	public void aFastDrainAlert_vibratesWithTheWarningLevelsPattern() throws Exception {
+		save(R.string._pref_key_play_alerts_when_silenced, true);
+
+		NotificationService.sendFastDrainNotification(context, 30, 20, 10);
+
+		assertTrue(appPlayedAnAlert());
+		assertArrayEquals(VibrationPattern.TAP_THEN_TWO.timings(), patternPlayed());
+	}
+
+	@Test
+	public void aSlowChargeWarning_vibratesWithTheWarningLevelsPattern() throws Exception {
+		save(R.string._pref_key_play_alerts_when_silenced, true);
+		// By default a slow-charge warning is a silent toast; as a notification it plays like any other alert.
+		PreferenceManager.getDefaultSharedPreferences(context)
+		                 .edit()
+		                 .putString(context.getString(R.string._pref_key_charge_notification_style), NotificationService.CHARGE_STYLE_NOTIFICATION)
+		                 .commit();
+
+		NotificationService.sendSlowChargeWarning(context, 5);
+
+		assertTrue(appPlayedAnAlert());
+		assertArrayEquals(VibrationPattern.TAP_THEN_TWO.timings(), patternPlayed());
+	}
+
 	/** With Vibrate off and the sound on Silent, the app has nothing left to play, on either path. */
 	@Test
 	public void withVibrateOff_nothingVibrates() throws Exception {

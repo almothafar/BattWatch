@@ -493,8 +493,8 @@ public final class NotificationService {
 	 * alert and missed on another.
 	 * <p>
 	 * None of the three has a sound or vibration picker of its own, so both come from the severity bucket its channel belongs to
-	 * ({@link NotificationChannels#alertSound}, {@link NotificationChannels#alertVibration}) — the same resolution the channel itself was
-	 * created with, rather than the critical pref all three used to reach for regardless of severity (#286).
+	 * ({@link NotificationChannels#alertSound}, {@link NotificationChannels#alertVibration}) — the same resolution the channel itself was created with, rather
+	 * than the critical pref all three used to reach for regardless of severity (#286).
 	 *
 	 * @param context The application context
 	 * @param spec    What to show: channel, id, icon and text content

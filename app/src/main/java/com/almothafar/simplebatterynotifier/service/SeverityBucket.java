@@ -8,6 +8,8 @@ import androidx.preference.PreferenceManager;
 
 import com.almothafar.simplebatterynotifier.R;
 
+import java.util.function.Function;
+
 import static java.util.Objects.isNull;
 
 /**
@@ -33,7 +35,7 @@ public enum SeverityBucket {
 			R.string._pref_key_warning_vibration,
 			R.string.notifications_warning_vibration,
 			VibrationPattern.TAP_THEN_TWO),
-	/** Full charge, the plug-in ding, and any alert without a sound of its own. */
+	/** Full charge, the plug-in ding, and any alert the other two don't cover. */
 	DEFAULT(
 			R.string._pref_key_notifications_full_sound_ringtone,
 			R.string.notifications_default_sound_ringtone,
@@ -193,12 +195,7 @@ public enum SeverityBucket {
 	 * @return the bucket whose sound is stored under that key, or null when the key is not a sound setting
 	 */
 	public static SeverityBucket forSoundKey(Context context, String key) {
-		for (SeverityBucket bucket : values()) {
-			if (bucket.soundKey(context).equals(key)) {
-				return bucket;
-			}
-		}
-		return null;
+		return keyedBy(key, bucket -> bucket.soundKey(context));
 	}
 
 	/**
@@ -210,8 +207,20 @@ public enum SeverityBucket {
 	 * @return the bucket whose pattern is stored under that key, or null when the key is not a vibration setting
 	 */
 	public static SeverityBucket forVibrationKey(Context context, String key) {
+		return keyedBy(key, bucket -> bucket.vibrationKey(context));
+	}
+
+	/**
+	 * The bucket that stores one of its settings under a preference key.
+	 *
+	 * @param key   a preference key, possibly null
+	 * @param keyOf the key of the setting to match, for each bucket
+	 *
+	 * @return the matching bucket, or null when there is none
+	 */
+	private static SeverityBucket keyedBy(String key, Function<SeverityBucket, String> keyOf) {
 		for (SeverityBucket bucket : values()) {
-			if (bucket.vibrationKey(context).equals(key)) {
+			if (keyOf.apply(bucket).equals(key)) {
 				return bucket;
 			}
 		}

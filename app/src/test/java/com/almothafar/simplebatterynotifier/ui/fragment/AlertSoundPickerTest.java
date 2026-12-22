@@ -1,14 +1,11 @@
 package com.almothafar.simplebatterynotifier.ui.fragment;
 
 import android.app.Activity;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.RingtoneManager;
 import android.net.Uri;
-import android.os.Looper;
 
 import androidx.fragment.app.Fragment;
 import androidx.preference.Preference;
@@ -36,6 +33,10 @@ import org.robolectric.shadows.ShadowActivity;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.almothafar.simplebatterynotifier.ui.fragment.AlertChannelsTestSupport.channelVersion;
+import static com.almothafar.simplebatterynotifier.ui.fragment.AlertChannelsTestSupport.liveCriticalChannel;
+import static com.almothafar.simplebatterynotifier.ui.fragment.SettingsScreen.idle;
+import static com.almothafar.simplebatterynotifier.ui.fragment.SettingsScreen.leave;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -76,12 +77,9 @@ public class AlertSoundPickerTest {
 			BundledSound.CONFIRM_RISE,
 			BundledSound.CONFIRM_CHIME,
 			BundledSound.PIZZICATO_CLIMB);
-	/** Restated rather than read from {@code NotificationChannels}, which is package-private to the service package. */
-	private static final String CRITICAL_BASE_ID = "battery_critical";
 
 	private final Context context = ApplicationProvider.getApplicationContext();
 	private final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-	private final NotificationManager manager = context.getSystemService(NotificationManager.class);
 	private ActivityController<SettingsActivity> controller;
 
 	@Before
@@ -108,50 +106,50 @@ public class AlertSoundPickerTest {
 		assertEquals(context.getString(R.string.sound_group_other), screen.getPreference(3).getTitle().toString());
 
 		assertEquals(List.of(BundledSound.FALLING_ZAPS.name()), tickedKeys(list));
-		assertEquals(context.getString(R.string.sound_choice_default), row(list, BundledSound.FALLING_ZAPS.name()).getSummary().toString());
+		assertEquals(context.getString(R.string.choice_default), row(list, BundledSound.FALLING_ZAPS.name()).getSummary().toString());
 	}
 
 	@Test
 	public void aTap_storesAndPlaysTheSound_andLeavingPutsItOnTheChannel() {
 		final AlertSoundPickerFragment list = openCriticalList();
-		final String channelBefore = liveCriticalChannel().getId();
+		final String channelBefore = liveCriticalChannel(context).getId();
 
 		row(list, BundledSound.GLASS_CLINKS.name()).performClick();
 
 		assertEquals(GLASS_CLINKS, prefs.getString(criticalKey(), null));
 		assertEquals(List.of(Uri.parse(GLASS_CLINKS)), PhoneRingtones.played);
 		assertEquals(List.of(BundledSound.GLASS_CLINKS.name()), tickedKeys(list));
-		assertEquals("the channels were re-created on a tap, not on leaving", channelBefore, liveCriticalChannel().getId());
+		assertEquals("the channels were re-created on a tap, not on leaving", channelBefore, liveCriticalChannel(context).getId());
 
-		leave();
+		leave(controller);
 
-		assertNotEquals(channelBefore, liveCriticalChannel().getId());
-		assertEquals(Uri.parse(GLASS_CLINKS), liveCriticalChannel().getSound());
+		assertNotEquals(channelBefore, liveCriticalChannel(context).getId());
+		assertEquals(Uri.parse(GLASS_CLINKS), liveCriticalChannel(context).getSound());
 	}
 
 	/** Each re-creation leaves a deleted channel in the count Android shows for the app, so trying sounds out must not add one per tap. */
 	@Test
 	public void severalTaps_reCreateTheChannelsOnce() {
 		final AlertSoundPickerFragment list = openCriticalList();
-		final int versionBefore = channelVersion();
+		final int versionBefore = channelVersion(context);
 
 		row(list, BundledSound.GLASS_CLINKS.name()).performClick();
 		row(list, BundledSound.SPARKLE.name()).performClick();
 		row(list, BundledSound.ERROR_BLIPS.name()).performClick();
-		leave();
+		leave(controller);
 
-		assertEquals(versionBefore + 1, channelVersion());
+		assertEquals(versionBefore + 1, channelVersion(context));
 	}
 
 	@Test
 	public void leavingWithoutAChange_leavesTheChannelsAlone() {
 		final AlertSoundPickerFragment list = openCriticalList();
-		final String channelBefore = liveCriticalChannel().getId();
+		final String channelBefore = liveCriticalChannel(context).getId();
 
 		row(list, BundledSound.FALLING_ZAPS.name()).performClick();
-		leave();
+		leave(controller);
 
-		assertEquals(channelBefore, liveCriticalChannel().getId());
+		assertEquals(channelBefore, liveCriticalChannel(context).getId());
 		assertFalse("tapping the default stored it, so a later default would not reach this bucket", prefs.contains(criticalKey()));
 	}
 
@@ -160,10 +158,10 @@ public class AlertSoundPickerTest {
 		final AlertSoundPickerFragment list = openCriticalList();
 
 		row(list, AlertSoundPickerFragment.KEY_SILENT).performClick();
-		leave();
+		leave(controller);
 
 		assertEquals("", prefs.getString(criticalKey(), null));
-		assertNull(liveCriticalChannel().getSound());
+		assertNull(liveCriticalChannel(context).getSound());
 	}
 
 	@Test
@@ -208,10 +206,10 @@ public class AlertSoundPickerTest {
 		shadowOf(controller.get()).receiveResult(request.intent, Activity.RESULT_OK, answer(PHONE_SOUND));
 		controller.start().resume();
 		idle();
-		leave();
+		leave(controller);
 
 		assertEquals(PHONE_SOUND, prefs.getString(criticalKey(), null));
-		assertEquals(Uri.parse(PHONE_SOUND), liveCriticalChannel().getSound());
+		assertEquals(Uri.parse(PHONE_SOUND), liveCriticalChannel(context).getSound());
 	}
 
 	/** Silent has no URI, so the phone's list opens with no current sound rather than a null one, as it did before #431. */
@@ -245,10 +243,10 @@ public class AlertSoundPickerTest {
 		controller.get().getActivityResultRegistry().dispatchResult(requestCode, Activity.RESULT_OK, answer(PHONE_SOUND));
 		controller.start().resume();
 		idle();
-		leave();
+		leave(controller);
 
 		assertEquals(PHONE_SOUND, prefs.getString(criticalKey(), null));
-		assertEquals(Uri.parse(PHONE_SOUND), liveCriticalChannel().getSound());
+		assertEquals(Uri.parse(PHONE_SOUND), liveCriticalChannel(context).getSound());
 	}
 
 	@Test
@@ -256,7 +254,7 @@ public class AlertSoundPickerTest {
 		final AlertSoundPickerFragment list = openCriticalList();
 
 		row(list, BundledSound.SPARKLE.name()).performClick();
-		leave();
+		leave(controller);
 
 		final Preference soundRow = SettingsScreen.current(controller).findPreference(criticalKey());
 		assertNotNull(soundRow);
@@ -273,15 +271,6 @@ public class AlertSoundPickerTest {
 		final Fragment shown = controller.get().getSupportFragmentManager().findFragmentById(R.id.settings_container);
 		assertTrue("the sound row did not open the sound list", shown instanceof AlertSoundPickerFragment);
 		return (AlertSoundPickerFragment) shown;
-	}
-
-	private void leave() {
-		controller.get().getOnBackPressedDispatcher().onBackPressed();
-		idle();
-	}
-
-	private static void idle() {
-		shadowOf(Looper.getMainLooper()).idle();
 	}
 
 	private void assertHeading(PreferenceScreen screen, int index, int titleRes, List<BundledSound> sounds) {
@@ -320,23 +309,5 @@ public class AlertSoundPickerTest {
 
 	private String criticalKey() {
 		return context.getString(R.string._pref_key_notifications_alert_sound_ringtone);
-	}
-
-	private int channelVersion() {
-		return prefs.getInt("alert_channel_version", 1);
-	}
-
-	/**
-	 * The critical alert's channel as the system currently holds it, found by ID prefix rather than by rebuilding the version suffix.
-	 *
-	 * @return the live critical alert channel
-	 */
-	private NotificationChannel liveCriticalChannel() {
-		for (NotificationChannel channel : manager.getNotificationChannels()) {
-			if (channel.getId().equals(CRITICAL_BASE_ID) || channel.getId().startsWith(CRITICAL_BASE_ID + "_v")) {
-				return channel;
-			}
-		}
-		throw new AssertionError("there is no critical alert channel");
 	}
 }
