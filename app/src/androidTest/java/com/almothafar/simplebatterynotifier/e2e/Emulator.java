@@ -1,5 +1,7 @@
 package com.almothafar.simplebatterynotifier.e2e;
 
+import static java.util.Objects.nonNull;
+
 import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationManager;
@@ -14,6 +16,7 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.UiDevice;
+import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
 
 import com.almothafar.simplebatterynotifier.util.AppPrefs;
@@ -74,6 +77,7 @@ final class Emulator {
 			device().executeShellCommand("settings put global " + scale + " 0");
 		}
 		device().executeShellCommand("cmd notification post e2e above-the-status-notification");
+		dismissNotRespondingDialog();
 	}
 
 	/**
@@ -162,6 +166,17 @@ final class Emulator {
 	 */
 	static void goHome() {
 		device().pressHome();
+	}
+
+	/**
+	 * Press Wait when a "System UI isn't responding" dialog is up. On a slow machine the emulator can boot into one, and it stays over the app and takes the
+	 * tests' taps until someone answers it.
+	 */
+	private static void dismissNotRespondingDialog() {
+		final UiObject2 wait = device().findObject(By.res("android:id/aerr_wait"));
+		if (nonNull(wait)) {
+			wait.click();
+		}
 	}
 
 	private static void fakeBattery(String setting) throws IOException {
