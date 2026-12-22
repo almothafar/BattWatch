@@ -37,7 +37,7 @@ import java.io.IOException;
 @RunWith(AndroidJUnit4.class)
 public class DesignCapacityEntryTest {
 
-	/** No round number, so it can't be mistaken for a capacity the emulator measured or reported itself. */
+	/** Not a round number, so it can't be mistaken for a capacity the emulator measured or reported itself. */
 	private static final String CAPACITY = "4321";
 
 	private ActivityScenario<MainActivity> home;
@@ -59,7 +59,7 @@ public class DesignCapacityEntryTest {
 	@Test
 	public void tapToSet_thenSave_showsTheCapacityInItsRow() {
 		onView(designCapacityReading(Emulator.app().getString(R.string.battery_value_tap_to_set))).perform(scrollTo(), click());
-		// Not typeText: it brings up the keyboard, which moves the dialog, and a tap already aimed at Save would land outside it and close it.
+		// Not typeText: it brings up the keyboard, which moves the dialog, and a tap already aimed at Save can land outside it and close it.
 		onView(isAssignableFrom(EditText.class)).inRoot(isDialog()).perform(replaceText(CAPACITY));
 		onView(withText(R.string.save)).inRoot(isDialog()).perform(click());
 
