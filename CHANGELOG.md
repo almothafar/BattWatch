@@ -1,5 +1,24 @@
 # Changelog
 
+## [3.5.0](https://github.com/almothafar/BattWatch/compare/v3.4.0...v3.5.0) (2026-12-22)
+
+
+### Features
+
+* give each alert level its own vibration pattern ([#456](https://github.com/almothafar/BattWatch/issues/456)) ([cc674d4](https://github.com/almothafar/BattWatch/commit/cc674d4d76ae520638e911f100f26154806f7e50))
+* keep alerts silent in silent mode and Do Not Disturb by default, except critical ones ([#450](https://github.com/almothafar/BattWatch/issues/450)) ([f7bb3a4](https://github.com/almothafar/BattWatch/commit/f7bb3a4f95ac89bae850c36d596b148dffec7bcd))
+* make "tap to set" on design capacity look tappable ([#451](https://github.com/almothafar/BattWatch/issues/451)) ([147377c](https://github.com/almothafar/BattWatch/commit/147377cf56c469624b56305c177ab7e2b5711e17))
+* show a personality message while the chosen notification details are on their way ([#452](https://github.com/almothafar/BattWatch/issues/452)) ([9a2ee4d](https://github.com/almothafar/BattWatch/commit/9a2ee4d70a4c9816ce24f7c2d0765f5ae4b5f20c))
+
+
+### Bug Fixes
+
+* apply a sound or vibration pick the app died on at its next start ([#462](https://github.com/almothafar/BattWatch/issues/462)) ([af21ac0](https://github.com/almothafar/BattWatch/commit/af21ac096c195e0d4a1cc83d9a58f7fde300e616))
+* keep a message bar that waits its turn from being lost ([#461](https://github.com/almothafar/BattWatch/issues/461)) ([d63f03a](https://github.com/almothafar/BattWatch/commit/d63f03a6a5c2c971579d2ceee1aaf9a0c5bbed56))
+* mention a measured estimate in the design capacity dialog only when the field holds one ([#460](https://github.com/almothafar/BattWatch/issues/460)) ([2db25d5](https://github.com/almothafar/BattWatch/commit/2db25d54f2616783ed5cbe9ce996d94cb7b55cd7))
+* open the design capacity dialog from the details table's tap to set ([#438](https://github.com/almothafar/BattWatch/issues/438)) ([c5a705e](https://github.com/almothafar/BattWatch/commit/c5a705ea622e96f91da86c161d900ec5366e5ead))
+* take the rate from the level drop when the current is too small to trust ([#442](https://github.com/almothafar/BattWatch/issues/442)) ([c8ce4b4](https://github.com/almothafar/BattWatch/commit/c8ce4b467a084f456ef9f8a27d72e18438929979))
+
 ## [3.4.0](https://github.com/almothafar/BattWatch/compare/v3.3.1...v3.4.0) (2026-12-16)
 
 
