@@ -51,8 +51,9 @@ final class Emulator {
 
 	/**
 	 * Ready the emulator and the app before the app opens: allow its notifications and mark the first-launch tip shown, so the first launch asks nothing, and
-	 * turn off heads-up pop-ups. A pop-up from one test, such as the charger notification its battery reset posts, would otherwise sit over the next test's
-	 * toolbar and catch its taps.
+	 * turn off heads-up pop-ups and animations. A pop-up from one test, such as the charger notification its battery reset posts, would otherwise sit over the
+	 * next test's toolbar and catch its taps. The home screen's gauge keeps moving, so with animations on the tests wait for a screen that is rarely idle, and
+	 * a run can stall for minutes.
 	 *
 	 * @throws IOException when the emulator's shell cannot be reached
 	 */
@@ -63,6 +64,19 @@ final class Emulator {
 		}
 		AppPrefs.setFirstLaunchTipShown(app());
 		device().executeShellCommand("settings put global heads_up_notifications_enabled 0");
+		for (final String scale : new String[] {"window_animation_scale", "transition_animation_scale", "animator_duration_scale"}) {
+			device().executeShellCommand("settings put global " + scale + " 0");
+		}
+	}
+
+	/**
+	 * Put the battery on an AC charger, charging.
+	 *
+	 * @throws IOException when the emulator's shell cannot be reached
+	 */
+	static void plugIn() throws IOException {
+		fakeBattery("set ac 1");
+		fakeBattery("set status " + BatteryManager.BATTERY_STATUS_CHARGING);
 	}
 
 	/**

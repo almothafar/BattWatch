@@ -80,10 +80,6 @@ jobs:
             sleep 2
           done
           echo "Booted $SECONDS s into this step"
-          # Animations off, as Espresso asks.
-          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
-            "$adb" shell settings put global "$scale" 0
-          done
 
       - name: Run the on-device tests
         run: ./gradlew connectedDebugAndroidTest --stacktrace
