@@ -22,7 +22,9 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
 import java.time.Duration;
+import java.util.concurrent.atomic.AtomicBoolean;
 
+import static com.almothafar.simplebatterynotifier.ui.WaitingBarTestSupport.collectWhileABarWaits;
 import static java.util.Objects.isNull;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -83,7 +85,8 @@ public class GaugeThemeToggleTest {
 	/**
 	 * Run the main looper until the offer is on screen, and fail saying so if it never arrives (#343).
 	 * <p>
-	 * TODO(#343): a mitigation, not a diagnosis — the root cause is still unknown and that issue stays open for it.
+	 * Waiting alone did not cure #343: a bar whose turn had not come could be garbage-collected, and then none ever came. {@code MainActivity} now holds on to
+	 * its bars (#455).
 	 * <p>
 	 * {@code SnackbarManager} shows one bar at a time and hands them to {@code BaseTransientBottomBar.showView} — the call that attaches the view this looks
 	 * up — through the main looper. When a bar is already current, the new one waits in {@code nextSnackbar} until the old one's dismissal comes back round.
@@ -279,6 +282,28 @@ public class GaugeThemeToggleTest {
 			RuntimeEnvironment.setQualifiers("+land");
 			controller.configurationChange();
 			awaitOffer(controller.get(), "the offer did not come back with the recreated activity");
+		}
+	}
+
+	/**
+	 * The offer, too, must not be lost to a garbage collection while it waits for another bar to leave (#343, #455). Here the other bar is still up on an
+	 * earlier screen.
+	 */
+	@Test
+	@Config(qualifiers = "notnight")
+	public void anOfferWaitingForAnotherBarToLeave_survivesAGarbageCollection() {
+		AppPrefs.setThemeLeftSystem(ApplicationProvider.getApplicationContext(), true);
+
+		try (ActivityController<MainActivity> earlier = Robolectric.buildActivity(MainActivity.class).setup();
+		     ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class)) {
+			awaitOffer(earlier.get());
+
+			controller.create();
+			final AtomicBoolean collected = collectWhileABarWaits();
+			controller.start().postCreate(null).resume().visible();
+
+			awaitOffer(controller.get(), "the offer was lost while it waited");
+			assertTrue("premise: the collection ran", collected.get());
 		}
 	}
 

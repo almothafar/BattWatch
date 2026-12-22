@@ -18,6 +18,7 @@ import androidx.test.core.app.ApplicationProvider;
 
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.service.PowerConnectionService;
+import com.almothafar.simplebatterynotifier.util.AppPrefs;
 
 import org.junit.After;
 import org.junit.Before;
@@ -31,6 +32,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowActivity.PermissionsRequest;
 
 import java.time.Duration;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.dialogOf;
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.drainStartedActivities;
@@ -40,6 +42,7 @@ import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSup
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.popupOf;
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.recordAnEarlierLaunch;
 import static com.almothafar.simplebatterynotifier.ui.KeepMonitoringPopupTestSupport.tap;
+import static com.almothafar.simplebatterynotifier.ui.WaitingBarTestSupport.collectWhileABarWaits;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 import static org.junit.Assert.assertEquals;
@@ -50,7 +53,8 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 /**
- * The tip on keeping monitoring running, shown once on the first launch of a fresh install (#411), on the real {@link MainActivity}.
+ * The tip on keeping monitoring running, shown once on the first launch of a fresh install (#411), on the real {@link MainActivity}. The question about
+ * notifications and the bar a denial brings are covered here too, since the tip waits for the one and holds back the other.
  * <p>
  * Monitoring is "on" through a real {@link PowerConnectionService} wherever a test opens the app a second time or recreates it, because {@code MainActivity}'s
  * own start of the service is only recorded by Robolectric, never run, and a launch that finds it off reports an outage instead (#410).
@@ -349,6 +353,34 @@ public class FirstLaunchTipTest {
 		}
 	}
 
+	/**
+	 * A denial while the theme offer is up: the denial bar has to wait until the offer has left, and {@code SnackbarManager} holds a waiting bar only weakly.
+	 * A garbage collection in that moment used to take it, and no bar came (#455).
+	 */
+	@Test
+	public void aDenialBarWaitingForAnotherToLeave_survivesAGarbageCollection() {
+		installedAt(application, INSTALLED_AT, INSTALLED_AT);
+		recordAnEarlierLaunch(application);
+		service = Robolectric.buildService(PowerConnectionService.class).create();
+		AppPrefs.setThemeLeftSystem(application, true);
+
+		try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup()) {
+			final MainActivity activity = controller.get();
+			deliverAnswer(activity, questionOf(activity), false);
+			// Asked after the denial, because reading the question takes most of the offer's time: once the offer has gone, nothing has to wait.
+			final TextView offer = barText(activity);
+			assertNotNull("premise: the theme offer is still up", offer);
+			assertEquals(application.getString(R.string.theme_staying_light), offer.getText().toString());
+			final AtomicBoolean collected = collectWhileABarWaits();
+
+			shadowOf(Looper.getMainLooper()).idle();
+			assertTrue("premise: the collection ran", collected.get());
+			final TextView bar = awaitBar(activity);
+			assertNotNull("the denial bar was lost while it waited", bar);
+			assertEquals(application.getString(R.string.notifications_permission_rationale), bar.getText().toString());
+		}
+	}
+
 	/** Grant notifications up front, so the launch asks no question and the tip has nothing to wait for. */
 	private void allowNotifications() {
 		shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
@@ -370,22 +402,27 @@ public class FirstLaunchTipTest {
 	/**
 	 * Answer the notification-permission question, as the system would when the user taps Allow or Don't allow.
 	 * <p>
-	 * The answer comes a moment after the launch, as it does from a user reading the question. An answer in the same instant as the launch loses its bar under
-	 * Robolectric: one shown then never reaches the view tree, while one shown 600 ms later does. A bar shown at the denial would then be invisible to this
-	 * test, which is exactly the mistake it guards against.
+	 * The answer comes a moment after the launch, as it does from a user reading the question. A bar shown in the same instant as the launch comes and goes
+	 * within one {@code idle()}, which plays the launch's animations to their end and moves the clock almost 5 s. A bar shown at the denial would then be
+	 * invisible to this test, which is exactly the mistake it guards against.
 	 *
 	 * @param activity the activity the answer goes to, which after a recreate is not the one that asked
 	 * @param question the question being answered
 	 * @param granted  whether the user allowed notifications
 	 */
 	private void answer(MainActivity activity, PermissionsRequest question, boolean granted) {
+		deliverAnswer(activity, question, granted);
+		shadowOf(Looper.getMainLooper()).idle();
+	}
+
+	/** {@link #answer}, stopping short of what the app has queued on the main thread in response. */
+	private void deliverAnswer(MainActivity activity, PermissionsRequest question, boolean granted) {
 		shadowOf(Looper.getMainLooper()).idleFor(USER_READS_THE_QUESTION);
 		if (granted) {
 			allowNotifications();
 		}
 		final int result = granted ? PackageManager.PERMISSION_GRANTED : PackageManager.PERMISSION_DENIED;
 		activity.onRequestPermissionsResult(question.requestCode, question.requestedPermissions, new int[]{result});
-		shadowOf(Looper.getMainLooper()).idle();
 	}
 
 	/**
