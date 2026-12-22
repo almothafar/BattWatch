@@ -7,7 +7,7 @@ The old `Live` (current plus watts) and `Average` (average current plus %/h) lin
 ## Considered Options
 
 - **Filter the expanded view by the choice**: rejected for the reason above, as in 0002.
-- **A separate switch to hide the expanded view's rate lines**, which the old show-rate switch used to do: rejected. The expanded view only opens when the user drags the notification down, so it is already out of sight by default, and a switch would be a form of hiding. Revisit if a user asks.
+- **A separate switch to hide the expanded view's rate lines**, which the old show-rate switch used to do: rejected. The expanded view stays closed until the user drags the notification down, unless it comes first in the shade, where Android opens it by itself (#458), and a switch would be a form of hiding. Revisit if a user asks.
 - **Screen lines under Time** (the time remaining is projected from them) **or under Speed** (they are drain figures): rejected. Each line starts with an average current, so it reads best beside the Current line's own average.
 
 ## Consequences

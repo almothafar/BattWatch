@@ -56,7 +56,7 @@ jobs:
       - name: Build the app and its tests
         run: ./gradlew assembleDebug assembleDebugAndroidTest assembleRelease --stacktrace
 
-      # After the build, not beside it: the two fight over the CPU, so the job gets no shorter, and the starved emulator can boot with System UI frozen (#458).
+      # After the build, not beside it: the two fight over the CPU, so the job gets no shorter, and the emulator boots with System UI frozen more often (#458).
       - name: Start the emulator
         run: |
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
