@@ -35,6 +35,7 @@ import java.util.List;
 
 import static com.almothafar.simplebatterynotifier.ui.fragment.AlertChannelsTestSupport.channelVersion;
 import static com.almothafar.simplebatterynotifier.ui.fragment.AlertChannelsTestSupport.liveCriticalChannel;
+import static com.almothafar.simplebatterynotifier.ui.fragment.AlertChannelsTestSupport.startTheAppAgain;
 import static com.almothafar.simplebatterynotifier.ui.fragment.SettingsScreen.idle;
 import static com.almothafar.simplebatterynotifier.ui.fragment.SettingsScreen.leave;
 import static org.junit.Assert.assertEquals;
@@ -47,7 +48,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 /**
  * The sound list a sound row opens (#427): what it lists, what a tap stores and plays, and that a pick reaches the live channel once the list is left —
- * including one answered by the phone's own list after the screen was rebuilt (#303, #305).
+ * including one answered by the phone's own list after the screen was rebuilt (#303, #305) — or when the app starts again after dying with it open (#457).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, shadows = PhoneRingtones.class)
@@ -151,6 +152,18 @@ public class AlertSoundPickerTest {
 
 		assertEquals(channelBefore, liveCriticalChannel(context).getId());
 		assertFalse("tapping the default stored it, so a later default would not reach this bucket", prefs.contains(criticalKey()));
+	}
+
+	/** The app can die with the list open, so it never gets to re-create the channels on leaving. Its next start does it instead (#457). */
+	@Test
+	public void aPickTheAppDiedOn_reachesTheChannelWhenTheAppStartsAgain() {
+		final AlertSoundPickerFragment list = openCriticalList();
+		row(list, BundledSound.GLASS_CLINKS.name()).performClick();
+		assertEquals("the channel had the pick already, so this test proves nothing", Uri.parse(FALLING_ZAPS), liveCriticalChannel(context).getSound());
+
+		startTheAppAgain();
+
+		assertEquals(Uri.parse(GLASS_CLINKS), liveCriticalChannel(context).getSound());
 	}
 
 	@Test

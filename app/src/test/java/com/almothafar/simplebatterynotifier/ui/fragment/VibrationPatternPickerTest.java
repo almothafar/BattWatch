@@ -30,6 +30,7 @@ import java.util.List;
 
 import static com.almothafar.simplebatterynotifier.ui.fragment.AlertChannelsTestSupport.channelVersion;
 import static com.almothafar.simplebatterynotifier.ui.fragment.AlertChannelsTestSupport.liveCriticalChannel;
+import static com.almothafar.simplebatterynotifier.ui.fragment.AlertChannelsTestSupport.startTheAppAgain;
 import static com.almothafar.simplebatterynotifier.ui.fragment.SettingsScreen.idle;
 import static com.almothafar.simplebatterynotifier.ui.fragment.SettingsScreen.leave;
 import static org.junit.Assert.assertArrayEquals;
@@ -42,7 +43,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 /**
  * The vibration rows on Notification behaviour and the pattern list they open (#449): what the list holds, what a tap stores and plays, and that a pick
- * reaches the live channel once the list is left.
+ * reaches the live channel once the list is left, or when the app starts again after dying with the list open (#457).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -157,6 +158,64 @@ public class VibrationPatternPickerTest {
 
 		assertEquals(versionBefore, channelVersion(context));
 		assertFalse("tapping the default stored it, so a later default would not reach this level", prefs.contains(CRITICAL_KEY));
+	}
+
+	/** The app can die with the list open, so it never gets to re-create the channels on leaving. Its next start does it instead (#457), once. */
+	@Test
+	public void aPickTheAppDiedOn_reachesTheChannelWhenTheAppStartsAgain() {
+		final VibrationPatternPickerFragment list = openList(CRITICAL_KEY);
+		final int versionBefore = channelVersion(context);
+		row(list, VibrationPattern.HEARTBEAT).performClick();
+		assertArrayEquals("the channel had the pick already, so this test proves nothing", THREE_LONG, liveCriticalChannel(context).getVibrationPattern());
+
+		startTheAppAgain();
+		startTheAppAgain();
+
+		assertArrayEquals(HEARTBEAT, liveCriticalChannel(context).getVibrationPattern());
+		assertEquals(versionBefore + 1, channelVersion(context));
+	}
+
+	@Test
+	public void aPickAppliedOnLeaving_isNotAppliedAgainWhenTheAppStarts() {
+		final VibrationPatternPickerFragment list = openList(CRITICAL_KEY);
+		row(list, VibrationPattern.HEARTBEAT).performClick();
+		leave(controller);
+		final int versionBefore = channelVersion(context);
+
+		startTheAppAgain();
+
+		assertEquals(versionBefore, channelVersion(context));
+	}
+
+	/** Trying patterns out and going back to the first one changes nothing, now or when the app next starts. */
+	@Test
+	public void endingOnTheFirstPattern_leavesTheChannelsAlone() {
+		final VibrationPatternPickerFragment list = openList(CRITICAL_KEY);
+		final int versionBefore = channelVersion(context);
+
+		row(list, VibrationPattern.HEARTBEAT).performClick();
+		row(list, VibrationPattern.THREE_LONG).performClick();
+		leave(controller);
+		startTheAppAgain();
+
+		assertEquals(versionBefore, channelVersion(context));
+	}
+
+	/**
+	 * The status notification is rebuilt on every battery change, so one can come between two taps. It must not re-create the channels for the first, nor lose
+	 * the pick for the app's next start.
+	 */
+	@Test
+	public void aBatteryChangeWhileTheListIsOpen_leavesTheChannelsAlone_andKeepsThePick() {
+		final VibrationPatternPickerFragment list = openList(CRITICAL_KEY);
+		final int versionBefore = channelVersion(context);
+
+		row(list, VibrationPattern.HEARTBEAT).performClick();
+		NotificationService.buildOngoingNotification(context, null);
+
+		assertEquals(versionBefore, channelVersion(context));
+		startTheAppAgain();
+		assertArrayEquals(HEARTBEAT, liveCriticalChannel(context).getVibrationPattern());
 	}
 
 	/** Open one row's list, check it, and go back. */

@@ -331,6 +331,28 @@ public final class NotificationService {
 	}
 
 	/**
+	 * Re-create the alert channels for a sound or vibration pick the app died on before its list was left (#457). Called as the app starts; does nothing when
+	 * every pick reached the channels.
+	 *
+	 * @param callerContext The caller's context; the channels are named in the app's language whatever language it speaks (see {@link AppLanguage})
+	 */
+	public static void applyPickLeftBehind(Context callerContext) {
+		final String prefKey = NotificationChannels.pickKeyToApply(callerContext);
+		if (nonNull(prefKey)) {
+			NotificationChannels.refreshAlertChannels(AppLanguage.applyTo(callerContext), prefKey);
+		}
+	}
+
+	/**
+	 * Leave nothing for {@link #applyPickLeftBehind} to do, when a sound or vibration list is left on the pick it opened with.
+	 *
+	 * @param context The application context
+	 */
+	public static void forgetPickToApply(Context context) {
+		NotificationChannels.forgetPickToApply(context);
+	}
+
+	/**
 	 * ID of the persistent status notification (used by the foreground service).
 	 *
 	 * @return The ongoing notification ID
