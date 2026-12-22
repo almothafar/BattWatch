@@ -119,7 +119,7 @@ public enum SeverityBucket {
 	 * @param sound   the picked sound
 	 */
 	public void storeSound(Context context, SoundPick sound) {
-		prefs(context).edit().putString(soundKey(context), sound.stored()).apply();
+		NotificationChannels.storePick(context, soundKey(context), sound.stored());
 	}
 
 	/**
@@ -183,7 +183,7 @@ public enum SeverityBucket {
 	 * @param pattern the picked pattern
 	 */
 	public void storeVibration(Context context, VibrationPattern pattern) {
-		prefs(context).edit().putString(vibrationKey(context), pattern.storageId()).apply();
+		NotificationChannels.storePick(context, vibrationKey(context), pattern.storageId());
 	}
 
 	/**

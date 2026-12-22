@@ -35,6 +35,7 @@ import java.util.List;
 
 import static com.almothafar.simplebatterynotifier.ui.fragment.AlertChannelsTestSupport.channelVersion;
 import static com.almothafar.simplebatterynotifier.ui.fragment.AlertChannelsTestSupport.liveCriticalChannel;
+import static com.almothafar.simplebatterynotifier.ui.fragment.AlertChannelsTestSupport.startTheAppAgain;
 import static com.almothafar.simplebatterynotifier.ui.fragment.SettingsScreen.idle;
 import static com.almothafar.simplebatterynotifier.ui.fragment.SettingsScreen.leave;
 import static org.junit.Assert.assertEquals;
@@ -151,6 +152,18 @@ public class AlertSoundPickerTest {
 
 		assertEquals(channelBefore, liveCriticalChannel(context).getId());
 		assertFalse("tapping the default stored it, so a later default would not reach this bucket", prefs.contains(criticalKey()));
+	}
+
+	/** The app can die with the list open, so it never gets to re-create the channels on leaving. Its next start does it instead (#457). */
+	@Test
+	public void aPickTheAppDiedOn_reachesTheChannelWhenTheAppStartsAgain() {
+		final AlertSoundPickerFragment list = openCriticalList();
+		row(list, BundledSound.GLASS_CLINKS.name()).performClick();
+		assertEquals("the channel had the pick already, so this test proves nothing", Uri.parse(FALLING_ZAPS), liveCriticalChannel(context).getSound());
+
+		startTheAppAgain();
+
+		assertEquals(Uri.parse(GLASS_CLINKS), liveCriticalChannel(context).getSound());
 	}
 
 	@Test

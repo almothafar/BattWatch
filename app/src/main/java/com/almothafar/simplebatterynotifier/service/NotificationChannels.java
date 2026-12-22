@@ -58,6 +58,9 @@ final class NotificationChannels {
 	// predate issue #286. Deliberately separate from the version above, which counts the user's own setting changes and
 	// so already reads 2 or more on any install that ever toggled Vibrate.
 	private static final String PREF_ALERT_CHANNEL_DEFINITION = "alert_channel_definition";
+	// The key of a sound or vibration setting picked since the alert channels were last created, so they don't have the pick yet. Absent when they are up to
+	// date.
+	private static final String PREF_PICK_TO_APPLY = "alert_channel_pick_to_apply";
 
 	/**
 	 * The generation of channel definitions this build creates. Raising it re-versions every install's alert channels
@@ -136,6 +139,41 @@ final class NotificationChannels {
 		final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		reVersionAlertChannels(context, manager, prefs, changedKey);
 		ensureChannels(context);
+	}
+
+	/**
+	 * Store a sound or vibration pick, and note in the same write that the alert channels don't have it yet (#457).
+	 * <p>
+	 * Its list re-creates the channels when it is left, which never happens if the app dies while the list is open: the settings then showed the new pick while
+	 * alerts kept the old one. The note is read as the app starts ({@link NotificationService#applyPickLeftBehind}) and not in {@link #ensureChannels}, which
+	 * runs on every battery change and so would re-create the channels while the user is still trying picks out.
+	 *
+	 * @param context The application context
+	 * @param prefKey the setting the pick is for
+	 * @param pick    the pick, as stored
+	 */
+	static void storePick(Context context, String prefKey, String pick) {
+		PreferenceManager.getDefaultSharedPreferences(context).edit().putString(prefKey, pick).putString(PREF_PICK_TO_APPLY, prefKey).apply();
+	}
+
+	/**
+	 * The setting whose pick the alert channels don't have yet.
+	 *
+	 * @param context The application context
+	 *
+	 * @return its preference key, or null when the channels are up to date
+	 */
+	static String pickToApply(Context context) {
+		return PreferenceManager.getDefaultSharedPreferences(context).getString(PREF_PICK_TO_APPLY, null);
+	}
+
+	/**
+	 * Note that the alert channels are up to date after all, because the pick is back to what they were created with.
+	 *
+	 * @param context The application context
+	 */
+	static void forgetPickToApply(Context context) {
+		PreferenceManager.getDefaultSharedPreferences(context).edit().remove(PREF_PICK_TO_APPLY).apply();
 	}
 
 	/**
@@ -362,6 +400,7 @@ final class NotificationChannels {
 		prefs.edit()
 		     .putInt(PREF_ALERT_CHANNEL_VERSION, oldVersion + 1)
 		     .putInt(PREF_ALERT_CHANNEL_DEFINITION, ALERT_CHANNEL_DEFINITION)
+		     .remove(PREF_PICK_TO_APPLY)
 		     .apply();
 	}
 

@@ -16,6 +16,8 @@ import com.almothafar.simplebatterynotifier.BidiVisualOrder;
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.service.NotificationService;
 import com.almothafar.simplebatterynotifier.service.PowerConnectionService;
+import com.almothafar.simplebatterynotifier.service.SeverityBucket;
+import com.almothafar.simplebatterynotifier.service.VibrationPattern;
 
 import org.junit.After;
 import org.junit.Before;
@@ -139,6 +141,18 @@ public class NotificationLanguageTest {
 		final String text = textOf(shadowOf(notificationManager()).getAllNotifications().get(0));
 		assertTrue(text, text.contains("حرارة"));
 		BidiVisualOrder.assertRendersAsWritten(text, "46.0 °C");
+	}
+
+	/** The channels re-created as the app starts, for a pick it died on (#457), are named with no screen open either. */
+	@Test
+	public void theAlertChannels_reCreatedAsTheAppStarts_areNamedInTheAppLanguage() {
+		chooseArabic();
+		SeverityBucket.CRITICAL.storeVibration(context, VibrationPattern.HEARTBEAT);
+
+		NotificationService.applyPickLeftBehind(context);
+
+		final List<String> names = notificationManager().getNotificationChannels().stream().map(channel -> channel.getName().toString()).toList();
+		assertTrue(names.toString(), names.contains("تنبيهات البطارية الحرجة"));
 	}
 
 	@Test

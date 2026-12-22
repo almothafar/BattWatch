@@ -5,6 +5,9 @@ import android.app.NotificationManager;
 import android.content.Context;
 
 import androidx.preference.PreferenceManager;
+import androidx.test.core.app.ApplicationProvider;
+
+import com.almothafar.simplebatterynotifier.BattWatchApplication;
 
 /**
  * The alert channels as the system holds them, for the tests of the two lists that change them: the sound list (#427) and the vibration pattern list (#449).
@@ -42,5 +45,10 @@ final class AlertChannelsTestSupport {
 	 */
 	static int channelVersion(Context context) {
 		return PreferenceManager.getDefaultSharedPreferences(context).getInt("alert_channel_version", 1);
+	}
+
+	/** Start the app again, as after it died: its start runs, and no screen left open was ever paused (#457). */
+	static void startTheAppAgain() {
+		ApplicationProvider.<BattWatchApplication>getApplicationContext().onCreate();
 	}
 }

@@ -12,7 +12,8 @@ import com.almothafar.simplebatterynotifier.service.SeverityBucket;
  * The list a sound row (#427) or a vibration row (#449) opens, to pick for the row's {@link SeverityBucket}.
  * <p>
  * A tap stores the pick and plays it. The alert channels are re-created once, when the list is left, rather than on every tap: Android only takes a channel's
- * sound and vibration when the channel is created, and every re-creation adds one more deleted channel to the count the system shows for the app.
+ * sound and vibration when the channel is created, and every re-creation adds one more deleted channel to the count the system shows for the app. If the app
+ * dies before the list is left, its next start re-creates them (#457).
  *
  * @param <P> what the list picks, compared with {@code equals}
  */
@@ -66,11 +67,14 @@ abstract class BucketPickerFragment<P> extends CardPreferenceFragment {
 		super.onPause();
 		stopPreview();
 		final P pick = current();
-		if (!pick.equals(applied)) {
-			applied = pick;
-			final Context context = requireContext();
-			NotificationService.refreshAlertChannelsIfAffected(context, pickKey(context));
+		final Context context = requireContext();
+		if (pick.equals(applied)) {
+			// The user may have tapped others and come back to it, which leaves the next start nothing to apply.
+			NotificationService.forgetPickToApply(context);
+			return;
 		}
+		applied = pick;
+		NotificationService.refreshAlertChannelsIfAffected(context, pickKey(context));
 	}
 
 	/** @return the bucket this list picks for */
