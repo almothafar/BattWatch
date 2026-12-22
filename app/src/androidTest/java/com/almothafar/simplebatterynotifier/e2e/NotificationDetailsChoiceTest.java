@@ -49,10 +49,7 @@ public class NotificationDetailsChoiceTest {
 
 	@After
 	public void putTheEmulatorBack() throws IOException {
-		Emulator.goHome();
-		Emulator.restoreBattery();
-		AppPrefs.setNotificationDetails(Emulator.app(), AppPrefs.DEFAULT_NOTIFICATION_DETAILS);
-		home.close();
+		Emulator.putBack(home);
 	}
 
 	@Test
