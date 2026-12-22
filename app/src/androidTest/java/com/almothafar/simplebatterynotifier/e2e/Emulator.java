@@ -31,8 +31,11 @@ final class Emulator {
 	/** The temperature {@link #holdBattery()} holds the battery at, 30.0 °C, in the tenths of a degree that {@code BatteryManager} reports. */
 	static final int HELD_TEMPERATURE = 300;
 
-	/** How long a notification gets to show: a post goes through the system's notification service before the shade draws it. */
-	private static final long NOTIFICATION_TIMEOUT_MS = 10_000;
+	/**
+	 * How long a notification gets to show: a post goes through the system's notification service before the shade draws it. Long, because an emulator that has
+	 * only just booted for the first time can take over 10 s.
+	 */
+	private static final long NOTIFICATION_TIMEOUT_MS = 30_000;
 
 	/** The package that draws the notification shade. */
 	private static final String SYSTEM_UI = "com.android.systemui";
@@ -54,6 +57,9 @@ final class Emulator {
 	 * turn off heads-up pop-ups and animations. A pop-up from one test, such as the charger notification its battery reset posts, would otherwise sit over the
 	 * next test's toolbar and catch its taps. The home screen's gauge keeps moving, so with animations on the tests wait for a screen that is rarely idle, and
 	 * a run can stall for minutes.
+	 * <p>
+	 * It also posts a notification to sit above the app's silent status notification. The shade expands whichever comes first, and the expanded status
+	 * notification lists every detail in place of the line of chosen ones the tests read.
 	 *
 	 * @throws IOException when the emulator's shell cannot be reached
 	 */
@@ -67,6 +73,7 @@ final class Emulator {
 		for (final String scale : new String[] {"window_animation_scale", "transition_animation_scale", "animator_duration_scale"}) {
 			device().executeShellCommand("settings put global " + scale + " 0");
 		}
+		device().executeShellCommand("cmd notification post e2e above-the-status-notification");
 	}
 
 	/**
