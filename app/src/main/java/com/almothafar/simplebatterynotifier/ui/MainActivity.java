@@ -566,18 +566,15 @@ public class MainActivity extends BaseActivity {
 	 * Shows a Snackbar when permission is denied, with action to open notification settings
 	 */
 	private void showPermissionDeniedSnackbar() {
-		showBar(Snackbar.make(
-				findViewById(R.id.containerLayout),
-				R.string.notifications_permission_rationale,
-				Snackbar.LENGTH_LONG
-		).setAction(R.string.open_settings, v -> openNotificationSettings()));
+		showBar(Snackbar.make(findViewById(R.id.containerLayout), R.string.notifications_permission_rationale, Snackbar.LENGTH_LONG)
+				.setAction(R.string.open_settings, v -> openNotificationSettings()));
 	}
 
 	/**
 	 * Show a message bar, and hold on to it until the next one. Only one bar shows at a time, and {@code SnackbarManager} keeps one that waits for another to
 	 * leave by a weak reference alone, so a garbage collection could take it before its turn, and it never came (#455).
 	 * <p>
-	 * Held as a tag on the view the bars sit in, not in a field: nothing reads it back, and R8 removes a field that is only written from the release build.
+	 * Held as a tag on the layout's root view, not in a field: nothing reads it back, and R8 removes a field that is only written from the release build.
 	 *
 	 * @param bar the bar to show
 	 */
