@@ -493,6 +493,7 @@
     <string name="feedback_dialog_title">Send feedback</string>
     <string name="feedback_option_github">Report on GitHub</string>
     <string name="feedback_option_email">Email the developer</string>
+    <string name="feedback_option_rate">Rate on Google Play</string>
     <!-- %1$s is the app version, e.g. 2.0.71 -->
     <string name="feedback_email_subject">BattWatch feedback (v%1$s)</string>
     <string name="no_email_app">No email app found</string>
@@ -608,6 +609,8 @@
     <string name="_pref_key_first_launch_tip_shown" translatable="false">key_first_launch_tip_shown</string>
     <!-- #333: set when the gauge toggle took the user off "System default"; cleared once the snackbar offering it back has been shown -->
     <string name="_pref_key_theme_left_system" translatable="false">key_theme_left_system</string>
+    <!-- #172: when the app last asked for a review on Google Play, in epoch milliseconds -->
+    <string name="_pref_key_review_asked_at" translatable="false">key_review_asked_at</string>
 
     <string name="_pref_value_temperatures_unit_c" translatable="false">celsius</string>
     <string name="_pref_value_temperatures_unit_f" translatable="false">fahrenheit</string>
@@ -617,6 +620,7 @@
     <!-- External endpoints — single source of truth for the links/emails used in code -->
     <string name="feedback_github_url" translatable="false">https://github.com/almothafar/BattWatch/issues/new/choose</string>
     <string name="feedback_support_email" translatable="false">support@almothafar.com</string>
+    <string name="play_store_url" translatable="false">https://play.google.com/store/apps/details?id=com.almothafar.simplebatterynotifier</string>
 
     <!-- Accessibility -->
     <!-- %1$s, not %1$d: the level arrives already formatted so the digits stay Western in every locale (#96/#273).

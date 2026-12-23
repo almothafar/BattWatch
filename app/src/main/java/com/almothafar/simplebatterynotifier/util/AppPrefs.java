@@ -50,8 +50,9 @@ import static java.util.Objects.nonNull;
  * {@code pref_alerts.xml}, the theme picker's in {@code pref_general.xml} and the quiet switches' in {@code pref_behaviour.xml}. A comment ties each pair,
  * and {@code AppPrefsTest} asserts they stay equal.
  * Remaining settings migrate incrementally; new ones (the
- * charge target #263, the unplug reminder #264, the notification details #357) are born here, along with two values that are no setting at all: the pending
- * "match my phone" offer (#333), and whether the app has been opened on this install (#410), which lives in a file of its own ({@link #INSTALL_PREFS_FILE}).
+ * charge target #263, the unplug reminder #264, the notification details #357) are born here, along with three values that are no setting at all: the pending
+ * "match my phone" offer (#333), when a review was last asked for (#172), and whether the app has been opened on this install (#410), which lives in a file of
+ * its own ({@link #INSTALL_PREFS_FILE}).
  */
 public final class AppPrefs {
 
@@ -532,6 +533,29 @@ public final class AppPrefs {
 	 */
 	public static void setFirstLaunchTipShown(Context context) {
 		installPrefs(context).edit().putBoolean(context.getString(R.string._pref_key_first_launch_tip_shown), true).apply();
+	}
+
+	/**
+	 * When the app last asked for a review on Google Play (#172).
+	 * <p>
+	 * Kept with the settings, so a backup carries it to a new phone: the user is the same one, and has been asked.
+	 *
+	 * @param context Application context
+	 *
+	 * @return epoch milliseconds, or 0 when it never asked
+	 */
+	public static long reviewAskedAt(Context context) {
+		return prefs(context).getLong(context.getString(R.string._pref_key_review_asked_at), 0);
+	}
+
+	/**
+	 * Record that the app asked for a review on Google Play (#172).
+	 *
+	 * @param context Application context
+	 * @param when    the time of the ask, in epoch milliseconds
+	 */
+	public static void setReviewAskedAt(Context context, long when) {
+		prefs(context).edit().putLong(context.getString(R.string._pref_key_review_asked_at), when).apply();
 	}
 
 	/**

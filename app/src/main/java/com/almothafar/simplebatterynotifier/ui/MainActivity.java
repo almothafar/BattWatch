@@ -70,6 +70,9 @@ public class MainActivity extends BaseActivity {
 	 */
 	private static final int THEME_HINT_DURATION_MS = 7_000;
 
+	/** Google Play's own app, so the Play page opens there rather than in a browser. */
+	private static final String PLAY_STORE_PACKAGE = "com.android.vending";
+
 	private static final String STATE_PERMISSION_PENDING = "notificationPermissionPending";
 	private static final String STATE_BAR_OWED_ON_RETURN = "permissionBarOwedOnReturn";
 
@@ -781,20 +784,21 @@ public class MainActivity extends BaseActivity {
 	}
 
 	/**
-	 * Show the feedback chooser: report on GitHub, or email the developer.
+	 * Show the feedback chooser: report on GitHub, email the developer, or rate on Google Play.
 	 */
 	private void showFeedbackChooser() {
 		final CharSequence[] options = {
 				getString(R.string.feedback_option_github),
-				getString(R.string.feedback_option_email)
+				getString(R.string.feedback_option_email),
+				getString(R.string.feedback_option_rate)
 		};
 		new MaterialAlertDialogBuilder(this)
 				.setTitle(R.string.feedback_dialog_title)
 				.setItems(options, (dialog, which) -> {
-					if (which == 0) {
-						openGitHubIssues();
-					} else {
-						emailDeveloper();
+					switch (which) {
+						case 0 -> openInBrowser(Uri.parse(getString(R.string.feedback_github_url)));
+						case 1 -> emailDeveloper();
+						default -> openPlayPage();
 					}
 				})
 				.setNegativeButton(android.R.string.cancel, null)
@@ -802,12 +806,27 @@ public class MainActivity extends BaseActivity {
 	}
 
 	/**
-	 * Open the GitHub issue-template chooser in a browser.
+	 * Open the app's page on Google Play, in the Play app or else in a browser (#172). The page and not the review card: Google limits how often the card
+	 * shows, so a menu item that asked for it could do nothing.
 	 */
-	private void openGitHubIssues() {
-		final Uri uri = Uri.parse(getString(R.string.feedback_github_url));
+	private void openPlayPage() {
+		final Uri page = Uri.parse(getString(R.string.play_store_url));
 		try {
-			startActivity(new Intent(Intent.ACTION_VIEW, uri));
+			startActivity(new Intent(Intent.ACTION_VIEW, page).setPackage(PLAY_STORE_PACKAGE));
+		} catch (ActivityNotFoundException e) {
+			Log.i(TAG, "No Google Play app, so the page opens in a browser");
+			openInBrowser(page);
+		}
+	}
+
+	/**
+	 * Open a web page in the browser.
+	 *
+	 * @param page the page's address
+	 */
+	private void openInBrowser(Uri page) {
+		try {
+			startActivity(new Intent(Intent.ACTION_VIEW, page));
 		} catch (ActivityNotFoundException e) {
 			Toast.makeText(this, R.string.no_browser_found, Toast.LENGTH_SHORT).show();
 		}

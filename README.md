@@ -94,14 +94,16 @@ git clone https://github.com/almothafar/BattWatch.git
 cd BattWatch
 
 # Build debug APK
-./gradlew assembleDebug
+./gradlew assembleFossDebug
 
 # Build release APK
-./gradlew assembleRelease
+./gradlew assembleFossRelease
 
 # Run unit tests
-./gradlew test
+./gradlew testFossDebugUnitTest
 ```
+
+There are two builds of the same app: `foss`, above, is open source throughout, and `play`, the one on Google Play, adds Google's closed-source library for its in-app review card. For that one, write `Play` in place of `Foss`.
 
 ### Requirements
 - **JDK 25+** (Java 25)
@@ -117,12 +119,12 @@ The project has a focused unit-test suite (JUnit; Robolectric and Mockito are av
 
 Run tests with:
 ```bash
-./gradlew test
+./gradlew testFossDebugUnitTest
 ```
 
 View test reports at:
 ```
-app/build/reports/tests/testDebugUnitTest/index.html
+app/build/reports/tests/testFossDebugUnitTest/index.html
 ```
 
 ### CI/CD

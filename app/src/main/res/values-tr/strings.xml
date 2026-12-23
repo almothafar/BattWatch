@@ -359,6 +359,7 @@
     <string name="feedback_dialog_title">Geri bildirim gönder</string>
     <string name="feedback_option_github">GitHub\'da bildir</string>
     <string name="feedback_option_email">Geliştiriciye e-posta gönder</string>
+    <string name="feedback_option_rate">Google Play\'de puanla</string>
     <string name="feedback_email_subject">BattWatch geri bildirimi (v%1$s)</string>
     <string name="no_email_app">E-posta uygulaması bulunamadı</string>
 

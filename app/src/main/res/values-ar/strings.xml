@@ -425,6 +425,7 @@
     <string name="feedback_dialog_title">إرسال ملاحظات</string>
     <string name="feedback_option_github">الإبلاغ عبر GitHub</string>
     <string name="feedback_option_email">مراسلة المطوّر</string>
+    <string name="feedback_option_rate">التقييم على Google Play</string>
     <!-- %1$s is the app version, e.g. 2.0.71 -->
     <string name="feedback_email_subject">ملاحظات حول تطبيق BattWatch (v%1$s)</string>
     <string name="no_email_app">لا يوجد تطبيق بريد</string>

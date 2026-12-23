@@ -2,6 +2,8 @@ package com.almothafar.simplebatterynotifier.ui;
 
 import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -9,12 +11,14 @@ import android.widget.Toast;
 import androidx.appcompat.widget.Toolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.almothafar.simplebatterynotifier.R;
+import com.almothafar.simplebatterynotifier.model.BatteryDO;
 import com.almothafar.simplebatterynotifier.model.BatteryHealthGrade;
 import com.almothafar.simplebatterynotifier.service.BatteryCapacityTracker;
 import com.almothafar.simplebatterynotifier.service.BatteryHealthTracker;
 import com.almothafar.simplebatterynotifier.service.BatteryTemperatureTracker;
 import com.almothafar.simplebatterynotifier.service.SystemService;
 import com.almothafar.simplebatterynotifier.ui.widget.MinMaxRangeView;
+import com.almothafar.simplebatterynotifier.util.AppPrefs;
 import com.almothafar.simplebatterynotifier.util.BatteryPercentFormatter;
 import com.almothafar.simplebatterynotifier.util.TemperatureUtils;
 
@@ -24,6 +28,12 @@ import static java.util.Objects.isNull;
  * Activity displaying battery health insights including charge cycles and estimated health.
  */
 public class BatteryInsightsActivity extends BaseActivity {
+
+	/** How long the screen is left alone before Google's review card may come up over it (#172), so the figures the user came for get read first. */
+	private static final long REVIEW_DELAY_MS = 3_000;
+
+	private final Handler handler = new Handler(Looper.getMainLooper());
+	private final Runnable reviewTask = this::askForReviewInAGoodMoment;
 
 	private TextView healthPercentageText;
 	private TextView healthStatusText;
@@ -37,6 +47,10 @@ public class BatteryInsightsActivity extends BaseActivity {
 	private TextView measuredCapacityText;
 	private MinMaxRangeView measuredCapacityRange;
 	private MinMaxRangeView temperatureRange;
+
+	// The health figure on screen, kept for the review ask (#172): the grade, and whether the app trusts the reading behind it.
+	private BatteryHealthGrade shownGrade;
+	private boolean readingTrusted;
 
 	@Override
 	protected void onCreate(final Bundle savedInstanceState) {
@@ -88,6 +102,34 @@ public class BatteryInsightsActivity extends BaseActivity {
 		super.onResume();
 		// Refresh data when returning to the activity
 		updateHealthData();
+		handler.postDelayed(reviewTask, REVIEW_DELAY_MS);
+	}
+
+	@Override
+	protected void onPause() {
+		super.onPause();
+		handler.removeCallbacks(reviewTask);
+	}
+
+	/**
+	 * Ask for a review on Google Play if this is a good moment for it (#172); {@link ReviewMoment} says what makes one.
+	 */
+	private void askForReviewInAGoodMoment() {
+		final BatteryDO batteryDO = SystemService.getBatteryInfo(this);
+		if (isNull(batteryDO)) {
+			// Without a level there is no telling whether the battery is low, so this visit goes without.
+			return;
+		}
+		final ReviewMoment moment = new ReviewMoment(
+				shownGrade,
+				readingTrusted,
+				batteryDO.getBatteryPercentageInt(),
+				AppPrefs.warningLevel(this),
+				BatteryHealthTracker.getDaysSinceFirstUse(this),
+				AppPrefs.reviewAskedAt(this));
+		if (moment.isGood(System.currentTimeMillis())) {
+			ReviewCard.show(this);
+		}
 	}
 
 	/**
@@ -110,6 +152,7 @@ public class BatteryInsightsActivity extends BaseActivity {
 		// it, but flag it with a tappable warning that explains why (and the failing-battery edge case).
 		final boolean unreliable = BatteryHealthTracker.isBatteryReadingUnreliable(this, capacityMah);
 		healthWarningIcon.setVisibility(unreliable ? View.VISIBLE : View.GONE);
+		readingTrusted = !unreliable;
 
 		// Averaged measured capacity with its min/max spread (#116).
 		showMeasuredCapacity(capacity, unreliable);
@@ -147,6 +190,7 @@ public class BatteryInsightsActivity extends BaseActivity {
 		final BatteryHealthGrade grade = measured
 		                                 ? BatteryHealthTracker.gradeForPercentage(measuredHealth)
 		                                 : BatteryHealthTracker.gradeForCycles(cycles);
+		shownGrade = grade;
 
 		// Update health percentage and color it based on grade. The formatter is the whole figure — it supplies the digits and the '%', and keeps the digits
 		// Western in every locale (#96/#273). No string resource sits behind it: one did, and once the formatter owned the sign it had no text left but its own
