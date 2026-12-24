@@ -25,7 +25,7 @@ The version lives in **`.release-please-manifest.json`** and nowhere else. `app/
 
 **release-please** owns the number. Merging normal PRs makes it keep a standing "Release" PR that bumps the manifest + `CHANGELOG.md` from the Conventional Commit titles (`feat` → minor, `fix` → patch, breaking → major). Merging that Release PR is what cuts a version. Never bump a version by editing a file yourself.
 
-Building the upload APK is manual (from a local machine) — the pipeline only decides the number and records what changed; it does not publish the APK.
+Building the upload APK is manual (from a local machine) — the pipeline only decides the number and records what changed; it does not publish the APK. Google Play gets the `play` build (`playRelease` in IntelliJ's signed bundle wizard), never `foss`, which has the same ID and version but no review card (`docs/adr/0011-the-review-card-is-in-the-play-build-only.md`).
 
 ## Reference
 

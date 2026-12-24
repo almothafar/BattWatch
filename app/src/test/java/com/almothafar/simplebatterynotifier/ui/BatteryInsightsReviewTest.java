@@ -10,6 +10,7 @@ import androidx.preference.PreferenceManager;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.almothafar.simplebatterynotifier.model.BatteryHealthGrade;
+import com.almothafar.simplebatterynotifier.receiver.BatteryLevelReceiver;
 import com.almothafar.simplebatterynotifier.service.BatteryHealthTracker;
 import com.almothafar.simplebatterynotifier.util.AppPrefs;
 
@@ -109,6 +110,18 @@ public class BatteryInsightsReviewTest {
 	}
 
 	@Test
+	public void aHotBattery_isNoTimeToAsk_untilItHasCooled() {
+		monitoringSees(50);
+		assertNotAskedOnAVisit();
+
+		monitoringSees(30);
+		try (ActivityController<BatteryInsightsActivity> insights = open()) {
+			wait(UNTIL_ASKED);
+			card.verify(() -> ReviewCard.show(insights.get()));
+		}
+	}
+
+	@Test
 	public void aWornBattery_isNoTimeToAsk() {
 		BatteryHealthTracker.addTestChargeCycles(application, 600);
 
@@ -156,11 +169,19 @@ public class BatteryInsightsReviewTest {
 	}
 
 	private void publishBattery(int level) {
-		final Intent battery = new Intent(Intent.ACTION_BATTERY_CHANGED)
+		application.sendStickyBroadcast(battery(level));
+		shadowOf(Looper.getMainLooper()).idle();
+	}
+
+	/** Hand the monitoring a reading at this temperature, in °C, so that it raises or ends the high-temperature alert (45 °C by default) itself. */
+	private void monitoringSees(int celsius) {
+		new BatteryLevelReceiver().onReceive(application, battery(80).putExtra(BatteryManager.EXTRA_TEMPERATURE, celsius * 10));
+	}
+
+	private static Intent battery(int level) {
+		return new Intent(Intent.ACTION_BATTERY_CHANGED)
 				.putExtra(BatteryManager.EXTRA_LEVEL, level)
 				.putExtra(BatteryManager.EXTRA_SCALE, 100)
 				.putExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_DISCHARGING);
-		application.sendStickyBroadcast(battery);
-		shadowOf(Looper.getMainLooper()).idle();
 	}
 }

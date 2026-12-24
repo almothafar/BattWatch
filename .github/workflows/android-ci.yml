@@ -42,8 +42,8 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      # The two builds differ in one class (ADR 0011), so the whole suite runs on the play build, and the foss build runs only the test that no Google library
-      # got into it. A plain `test` would run the suite four times, not two.
+      # The two builds differ in one class (ADR 0011), so the whole suite runs on the play build, and the foss build runs only the test that no closed-source
+      # Google library got into it. A plain `test` would run the suite four times, not two.
       - name: Run unit tests
         run: ./gradlew testPlayDebugUnitTest testPlayReleaseUnitTest testFossReleaseUnitTest --tests '*NoGoogleLibrariesTest' --stacktrace
 

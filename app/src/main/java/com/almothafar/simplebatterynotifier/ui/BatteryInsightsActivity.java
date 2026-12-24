@@ -13,6 +13,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.almothafar.simplebatterynotifier.R;
 import com.almothafar.simplebatterynotifier.model.BatteryDO;
 import com.almothafar.simplebatterynotifier.model.BatteryHealthGrade;
+import com.almothafar.simplebatterynotifier.receiver.BatteryLevelReceiver;
 import com.almothafar.simplebatterynotifier.service.BatteryCapacityTracker;
 import com.almothafar.simplebatterynotifier.service.BatteryHealthTracker;
 import com.almothafar.simplebatterynotifier.service.BatteryTemperatureTracker;
@@ -125,6 +126,7 @@ public class BatteryInsightsActivity extends BaseActivity {
 				readingTrusted,
 				batteryDO.getBatteryPercentageInt(),
 				AppPrefs.warningLevel(this),
+				BatteryLevelReceiver.isTemperatureAlertOn(this),
 				BatteryHealthTracker.getDaysSinceFirstUse(this),
 				AppPrefs.reviewAskedAt(this));
 		if (moment.isGood(System.currentTimeMillis())) {

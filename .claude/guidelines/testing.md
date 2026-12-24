@@ -19,7 +19,7 @@ The project uses **JUnit 4** for pure logic, with **Robolectric** and **Mockito*
 - New business logic (thresholds, state machines, parsing) should ship with tests that would fail on regression.
 
 ### Two builds, `play` and `foss`
-- They differ in one class, `ui/ReviewCard` ([ADR 0011](../../docs/adr/0011-the-review-card-is-in-the-play-build-only.md)). Tests go in `src/test` and run on both; `src/testPlay` and `src/testFoss` hold only what is about that difference.
+- They differ in one class, `ui/ReviewCard` ([ADR 0011](../../docs/adr/0011-the-review-card-is-in-the-play-build-only.md)). Tests go in `src/test`, which both share; `src/testPlay` and `src/testFoss` hold only what is about that difference. CI runs the whole suite on the play build, and on the foss build only the test that no closed-source Google library got in.
 - Day to day, run the play build's: `./gradlew testPlayDebugUnitTest` and `./gradlew :app:lintPlayDebug`. A plain `./gradlew test` runs the suite four times.
 
 ### On-device tests (Espresso + UI Automator)

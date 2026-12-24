@@ -11,46 +11,79 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * When the app asks for a review on Google Play (#172). Each test spoils one condition of a moment that is good otherwise.
+ * When the app asks for a review on Google Play (#172). The fields hold a good moment, and each test spoils one condition of it.
  */
 public class ReviewMomentTest {
 
 	private static final long NOW = 1_800_000_000_000L;
-	private static final long NEVER_ASKED = 0;
+
+	private BatteryHealthGrade grade = BatteryHealthGrade.EXCELLENT;
+	private boolean readingTrusted = true;
+	private int level = 41;
+	private final int warningLevel = 40;
+	private boolean temperatureAlertOn = false;
+	private int daysInUse = 14;
+	private long lastAskedAt = 0;
 
 	@Test
 	public void aHealthyBattery_twoWeeksIn_neverAsked_isAGoodMoment() {
-		assertTrue(new ReviewMoment(BatteryHealthGrade.EXCELLENT, true, 41, 40, 14, NEVER_ASKED).isGood(NOW));
+		assertTrue(isGoodMoment());
 	}
 
 	@Test
 	public void onlyAnExcellentOrGoodBattery_isGoodNews() {
-		for (final BatteryHealthGrade grade : BatteryHealthGrade.values()) {
-			final boolean goodNews = grade == BatteryHealthGrade.EXCELLENT || grade == BatteryHealthGrade.GOOD;
-			assertEquals(grade.name(), goodNews, new ReviewMoment(grade, true, 80, 40, 30, NEVER_ASKED).isGood(NOW));
+		for (final BatteryHealthGrade each : BatteryHealthGrade.values()) {
+			grade = each;
+			assertEquals(each.name(), each == BatteryHealthGrade.EXCELLENT || each == BatteryHealthGrade.GOOD, isGoodMoment());
 		}
 	}
 
 	@Test
 	public void aReadingTheAppDoesNotTrust_isNoGoodNews() {
-		assertFalse(new ReviewMoment(BatteryHealthGrade.EXCELLENT, false, 80, 40, 30, NEVER_ASKED).isGood(NOW));
+		readingTrusted = false;
+
+		assertFalse(isGoodMoment());
 	}
 
 	@Test
 	public void atTheWarningLevel_itStaysQuiet() {
-		assertFalse(new ReviewMoment(BatteryHealthGrade.EXCELLENT, true, 40, 40, 30, NEVER_ASKED).isGood(NOW));
+		level = warningLevel;
+
+		assertFalse(isGoodMoment());
+	}
+
+	@Test
+	public void whileATemperatureAlertIsOn_itStaysQuiet() {
+		temperatureAlertOn = true;
+
+		assertFalse(isGoodMoment());
 	}
 
 	@Test
 	public void beforeTwoWeeksOfUse_itStaysQuiet() {
-		assertFalse(new ReviewMoment(BatteryHealthGrade.EXCELLENT, true, 80, 40, 13, NEVER_ASKED).isGood(NOW));
+		daysInUse = 13;
+
+		assertFalse(isGoodMoment());
 	}
 
 	@Test
 	public void itAsksAgain_onlyOnceFourMonthsHavePassed() {
-		final long askedAt = NOW - TimeUnit.DAYS.toMillis(120);
+		lastAskedAt = NOW - TimeUnit.DAYS.toMillis(120);
+		assertTrue(isGoodMoment());
 
-		assertFalse(new ReviewMoment(BatteryHealthGrade.EXCELLENT, true, 80, 40, 200, askedAt + 1).isGood(NOW));
-		assertTrue(new ReviewMoment(BatteryHealthGrade.EXCELLENT, true, 80, 40, 200, askedAt).isGood(NOW));
+		lastAskedAt++;
+		assertFalse(isGoodMoment());
+	}
+
+	private boolean isGoodMoment() {
+		final ReviewMoment moment = new ReviewMoment(
+				grade,
+				readingTrusted,
+				level,
+				warningLevel,
+				temperatureAlertOn,
+				daysInUse,
+				lastAskedAt);
+		return moment.isGood(NOW);
 	}
 }

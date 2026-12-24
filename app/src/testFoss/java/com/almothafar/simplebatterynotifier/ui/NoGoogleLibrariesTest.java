@@ -12,8 +12,8 @@ public class NoGoogleLibrariesTest {
 
 	@Test
 	public void theReviewCardAndPlayServices_areNotInThisBuild() {
-		// The names are the ones the play build's ReviewCard and its test import, so a rename there can't leave this looking for classes nobody ships.
-		assertThrows(ClassNotFoundException.class, () -> Class.forName("com.google.android.play.core.review.ReviewManager"));
-		assertThrows(ClassNotFoundException.class, () -> Class.forName("com.google.android.gms.tasks.Task"));
+		for (final String name : ReviewLibraryClasses.NAMES) {
+			assertThrows(name, ClassNotFoundException.class, () -> Class.forName(name));
+		}
 	}
 }

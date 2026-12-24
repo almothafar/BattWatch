@@ -63,7 +63,7 @@ android {
     }
 
     // Two builds from one branch (#172, ADR 0011), the same app but for one class, ui/ReviewCard: "play" shows Google's review card, and "foss" carries no
-    // Google library, for F-Droid (#4) and an APK outside Play (#436).
+    // closed-source Google library, for F-Droid (#4) and an APK outside Play (#436).
     flavorDimensions = ['store']
     productFlavors {
         play {
@@ -106,7 +106,7 @@ android {
         // Internal identifiers/defaults are marked translatable="false" so they're exempt.
         error 'MissingTranslation'
 
-        // The "keep it there" half of #245 (get lintDebug to zero warnings and keep it there): lint aborts on errors only, so without this a new
+        // The "keep it there" half of #245 (get lint to zero warnings and keep it there): lint aborts on errors only, so without this a new
         // warning lands silently and the count creeps back up. Deliberately no lint-baseline.xml, which would hide the debt instead of paying it.
         // Accepted cost: an AGP or lint upgrade can add checks and turn CI red with no code change; the answer is to clear or narrowly suppress the
         // new warning, never to switch this off.

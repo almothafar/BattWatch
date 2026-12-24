@@ -80,6 +80,17 @@ public class BatteryLevelReceiver extends BroadcastReceiver {
 	}
 
 	/**
+	 * Whether a high-temperature alert is on: one was sent, and the battery hasn't cooled enough since to end the hot spell.
+	 *
+	 * @param context The application context
+	 *
+	 * @return true from the alert until the hot spell ends
+	 */
+	public static boolean isTemperatureAlertOn(Context context) {
+		return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PREF_TEMPERATURE_ALERTED, false);
+	}
+
+	/**
 	 * The charge-session reset both unplug paths share: re-arm the full-battery alert and the
 	 * critical/warning de-dupe, and forget any full alert that was on screen. Keeping this in one
 	 * place is what makes the transition path ({@link #onChargerDisconnected}) and the state-driven
