@@ -11,6 +11,7 @@ import com.google.android.play.core.review.ReviewManagerFactory;
 
 /**
  * Google Play's in-app review card (#172). This is the play build's version; the foss build has one of the same name that does nothing (ADR 0011).
+ * Google's library is closed source; the License section of README.md has the GPL exception that allows it.
  */
 final class ReviewCard {
 
