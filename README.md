@@ -94,14 +94,16 @@ git clone https://github.com/almothafar/BattWatch.git
 cd BattWatch
 
 # Build debug APK
-./gradlew assembleDebug
+./gradlew assembleFossDebug
 
 # Build release APK
-./gradlew assembleRelease
+./gradlew assembleFossRelease
 
 # Run unit tests
-./gradlew test
+./gradlew testFossDebugUnitTest
 ```
+
+There are two builds of the same app: `foss`, above, is open source throughout, and `play`, the one on Google Play, adds Google's closed-source library for its in-app review card. For that one, write `Play` in place of `Foss`.
 
 ### Requirements
 - **JDK 25+** (Java 25)
@@ -117,12 +119,12 @@ The project has a focused unit-test suite (JUnit; Robolectric and Mockito are av
 
 Run tests with:
 ```bash
-./gradlew test
+./gradlew testFossDebugUnitTest
 ```
 
 View test reports at:
 ```
-app/build/reports/tests/testDebugUnitTest/index.html
+app/build/reports/tests/testFossDebugUnitTest/index.html
 ```
 
 ### CI/CD
@@ -145,6 +147,8 @@ Before submitting:
 3. Add tests for new features
 4. Update documentation as needed
 
+By opening a pull request, you agree that your contribution is licensed under the GNU GPL v3.0 together with the [exception for Google's review library](#exception-for-googles-review-library) below.
+
 > The repo keeps two editions of the same standards: [`CODE_REVIEW_GUIDELINES.md`](CODE_REVIEW_GUIDELINES.md) is the human-facing one for contributors and reviewers; [`.claude/guidelines.md`](.claude/guidelines.md) is the machine-facing one, imported by [`CLAUDE.md`](CLAUDE.md) so it loads into every AI agent session, with the situational detail split into [`.claude/guidelines/`](.claude/guidelines/). Keep the two editions in sync when standards change.
 
 ---
@@ -153,6 +157,13 @@ Before submitting:
 Licensed under the **GNU General Public License v3.0** — see the [LICENSE.md](LICENSE.md) file.
 
 This is free, open-source software: you may use, study, modify, and share it, **including commercially**. The one condition is copyleft — if you distribute this app or a derivative of it, you must keep it open source under GPLv3 and make your source code available. Closed-source / proprietary forks are not permitted.
+
+### Exception for Google's review library
+The `play` build includes Google's in-app review library, which is closed source. The GPL alone would not let anyone else share a build that contains it, so this permission is added. The `foss` build doesn't need it.
+
+> **Additional permission under GNU GPL version 3 section 7**
+>
+> If you modify this Program, or any covered work, by linking or combining it with Google's Play In-App Review library (`com.google.android.play:review`) and the Google libraries it depends on (`com.google.android.play:core-common`, `com.google.android.gms:play-services-basement` and `com.google.android.gms:play-services-tasks`), or a modified version of those libraries, containing parts covered by the terms of the Play Core Software Development Kit Terms of Service or the Android Software Development Kit License, the licensors of this Program grant you additional permission to convey the resulting work.
 
 Copyright © 2024–2026 Al-Mothafar Al-Hasan
 

@@ -62,6 +62,19 @@ android {
         }
     }
 
+    // Two builds from one branch (#172, ADR 0011), the same app but for one class, ui/ReviewCard: "play" shows Google's review card, and "foss" carries no
+    // closed-source Google library, for F-Droid (#4) and an APK outside Play (#436).
+    flavorDimensions = ['store']
+    productFlavors {
+        play {
+            dimension = 'store'
+            isDefault = true
+        }
+        foss {
+            dimension = 'store'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled = true
@@ -93,7 +106,7 @@ android {
         // Internal identifiers/defaults are marked translatable="false" so they're exempt.
         error 'MissingTranslation'
 
-        // The "keep it there" half of #245 (get lintDebug to zero warnings and keep it there): lint aborts on errors only, so without this a new
+        // The "keep it there" half of #245 (get lint to zero warnings and keep it there): lint aborts on errors only, so without this a new
         // warning lands silently and the count creeps back up. Deliberately no lint-baseline.xml, which would hide the debt instead of paying it.
         // Accepted cost: an AGP or lint upgrade can add checks and turn CI red with no code change; the answer is to clear or narrowly suppress the
         // new warning, never to switch this off.
@@ -106,7 +119,7 @@ android {
 tasks.matching { it.name ==~ /connected.*AndroidTest/ }.configureEach {
     doFirst {
         if (!(System.getenv('ANDROID_SERIAL') ?: '').startsWith('emulator-')) {
-            throw new GradleException('Name the emulator to test on, never a phone: ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest')
+            throw new GradleException('Name the emulator to test on, never a phone: ANDROID_SERIAL=emulator-5554 ./gradlew connectedPlayDebugAndroidTest')
         }
     }
 }
@@ -121,6 +134,9 @@ dependencies {
     implementation 'androidx.preference:preference:1.2.1'     // AndroidX settings UI
     implementation 'androidx.activity:activity:1.13.0'        // Activity Result API (for ringtone picker)
     implementation 'androidx.cardview:cardview:1.0.0'         // CardView for battery insights
+
+    // Google's in-app review card (#172). Closed source, so in the play build only: a plain "implementation" would put it in the foss one too.
+    playImplementation 'com.google.android.play:review:2.0.2'
 
     // Testing dependencies (latest versions)
     testImplementation 'junit:junit:4.13.2'                   // JUnit 4 (Android standard)

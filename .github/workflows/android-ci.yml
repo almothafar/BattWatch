@@ -42,19 +42,21 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      # The two builds differ in one class (ADR 0011), so the whole suite runs on the play build, and the foss build runs only the test that no closed-source
+      # Google library got into it. A plain `test` would run the suite four times, not two.
       - name: Run unit tests
-        run: ./gradlew test --stacktrace
+        run: ./gradlew testPlayDebugUnitTest testPlayReleaseUnitTest testFossReleaseUnitTest --tests '*NoGoogleLibrariesTest' --stacktrace
 
       # Lint is not part of assemble, so it needs its own step — without one it silently rots
       # (that is how the formatted="false" blocker in #146 and the RestrictedApi errors in #242
       # both reached master). It runs before the APK builds because it is the cheaper gate.
       - name: Run lint
-        run: ./gradlew :app:lintDebug --stacktrace
+        run: ./gradlew :app:lintPlayDebug --stacktrace
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: ./gradlew assemblePlayDebug --stacktrace
 
-      - name: Build release APK
+      - name: Build release APKs (play and foss)
         run: ./gradlew assembleRelease --stacktrace
 
       - name: Upload test results
@@ -72,7 +74,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: lint-report
-          path: app/build/reports/lint-results-debug.*
+          path: app/build/reports/lint-results-playDebug.*
           retention-days: 30
 
       - name: Upload APK artifacts
@@ -81,8 +83,9 @@ jobs:
         with:
           name: apk-builds
           path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/play/debug/*.apk
+            app/build/outputs/apk/play/release/*.apk
+            app/build/outputs/apk/foss/release/*.apk
           retention-days: 30
 
       - name: Test Report Summary
@@ -90,7 +93,7 @@ jobs:
         run: |
           echo "## Test Results Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          if [ -f app/build/test-results/testDebugUnitTest/TEST-*.xml ]; then
+          if compgen -G 'app/build/test-results/testPlayDebugUnitTest/TEST-*.xml' > /dev/null; then
             echo "✅ Unit tests completed" >> $GITHUB_STEP_SUMMARY
           else
             echo "❌ Unit tests failed or not found" >> $GITHUB_STEP_SUMMARY
@@ -103,4 +106,4 @@ jobs:
           echo "## Build Artifacts" >> $GITHUB_STEP_SUMMARY
           echo "- ✅ Lint passed with no errors" >> $GITHUB_STEP_SUMMARY
           echo "- ✅ Debug APK built successfully" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Release APK built successfully" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Release APKs built successfully (play and foss)" >> $GITHUB_STEP_SUMMARY

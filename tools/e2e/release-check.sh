@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# The release-APK check (#446): install the release build, R8 shrinking and all, on a running emulator, open it, and check that monitoring and the status
+# The release-APK check (#446): install the play release build, R8 shrinking and all, on a running emulator, open it, and check that monitoring and the status
 # notification come up and nothing crashed. Phone testing uses debug builds, so this is where a shrinking problem at start-up shows.
 #
-# Run from the repo root after ./gradlew assembleRelease, with ANDROID_SERIAL naming the emulator (adb devices). It refuses anything else: it uninstalls the app
-# first, and a phone's copy would lose its settings and history.
+# Run from the repo root after ./gradlew assemblePlayRelease, with ANDROID_SERIAL naming the emulator (adb devices). It refuses anything else: it uninstalls the
+# app first, and a phone's copy would lose its settings and history.
 set -euo pipefail
 
 package=com.almothafar.simplebatterynotifier
-unsigned=app/build/outputs/apk/release/app-release-unsigned.apk
+unsigned=app/build/outputs/apk/play/release/app-play-release-unsigned.apk
 
 case "${ANDROID_SERIAL:-}" in
 	emulator-*) ;;

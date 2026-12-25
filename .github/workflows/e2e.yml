@@ -21,7 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      # Plain Android, without Google's apps: they keep a fresh emulator busy for minutes, and BattWatch uses none of them.
+      # Plain Android, without Google's apps: they keep a fresh emulator busy for minutes, and nothing checked here needs them. The app asks Google Play for its
+      # review card only after 14 days of use (ADR 0011).
       SYSTEM_IMAGE: system-images;android-36;default;x86_64
       # Every adb and Gradle call below goes to this emulator.
       ANDROID_SERIAL: emulator-5554
@@ -54,7 +55,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build the app and its tests
-        run: ./gradlew assembleDebug assembleDebugAndroidTest assembleRelease --stacktrace
+        run: ./gradlew assemblePlayDebug assemblePlayDebugAndroidTest assemblePlayRelease --stacktrace
 
       # After the build, not beside it: the two fight over the CPU, so the job gets no shorter, and the emulator boots with System UI frozen more often (#458).
       - name: Start the emulator
@@ -83,7 +84,7 @@ jobs:
           echo "Booted $SECONDS s into this step"
 
       - name: Run the on-device tests
-        run: ./gradlew connectedDebugAndroidTest --stacktrace
+        run: ./gradlew connectedPlayDebugAndroidTest --stacktrace
 
       - name: Check the release APK
         run: bash tools/e2e/release-check.sh
