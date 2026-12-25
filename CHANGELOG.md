@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.6.0](https://github.com/almothafar/BattWatch/compare/v3.5.0...v3.6.0) (2026-12-25)
+
+
+### Features
+
+* ask for a Google Play review, and offer rating it in the feedback menu ([#463](https://github.com/almothafar/BattWatch/issues/463)) ([32b5ebe](https://github.com/almothafar/BattWatch/commit/32b5ebee310282bcb3e958bb055ca6935593192b))
+
 ## [3.5.0](https://github.com/almothafar/BattWatch/compare/v3.4.0...v3.5.0) (2026-12-22)
 
 
