@@ -4,11 +4,14 @@ The ongoing notification's **expanded** view now renders from the same families 
 
 The old `Live` (current plus watts) and `Average` (average current plus %/h) lines are split by family: the watts and the %/h go to the Speed line, and the two currents share the Current line. The screen-on and screen-off drain lines (#193) follow the Current line wherever it goes, the overall figure and then its split by screen state, which is the details table's order too.
 
+A personality message closes the view, whether or not the figures are in (#469). Before that it only showed on the collapsed line, when no details were chosen or none had a figure yet (ADR 0004), so anyone who kept the default details almost never saw one. It comes last, so where a small screen or large text cuts the view short, the message goes before any figure does. No empty line sets it apart: Android 16 drops empty lines from a notification's text.
+
 ## Considered Options
 
 - **Filter the expanded view by the choice**: rejected for the reason above, as in 0002.
 - **A separate switch to hide the expanded view's rate lines**, which the old show-rate switch used to do: rejected. The expanded view stays closed until the user drags the notification down, unless it comes first in the shade, where Android opens it by itself (#458), and a switch would be a form of hiding. Revisit if a user asks.
 - **Screen lines under Time** (the time remaining is projected from them) **or under Speed** (they are drain figures): rejected. Each line starts with an average current, so it reads best beside the Current line's own average.
+- **A switch to turn the closing message off** (#469): not added. It is one line, after all the figures. Revisit if a user asks.
 
 ## Consequences
 

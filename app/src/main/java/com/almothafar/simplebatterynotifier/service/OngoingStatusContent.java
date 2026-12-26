@@ -119,9 +119,10 @@ public final class OngoingStatusContent {
 	 * @param context   The application context
 	 * @param batteryDO Current battery snapshot, or null if unavailable
 	 * @param rate      The precomputed charge/drain rate, or null if unavailable
+	 * @param now       the wall-clock time in milliseconds, which picks the personality message
 	 * @return Formatted collapsed text (empty when there's no snapshot at all)
 	 */
-	static String statusDetail(Context context, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
+	static String statusDetail(Context context, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate, long now) {
 		if (isNull(batteryDO)) {
 			return "";
 		}
@@ -131,7 +132,7 @@ public final class OngoingStatusContent {
 				AppPrefs.notificationDetails(context),
 				family -> detailSegment(context, family, batteryDO, rateOrEmpty),
 				family -> isUnavailable(family, batteryDO, rateOrEmpty),
-				System.currentTimeMillis());
+				now);
 	}
 
 	/**
@@ -170,9 +171,9 @@ public final class OngoingStatusContent {
 	}
 
 	/**
-	 * The personality message on the line at {@code now}: warm, personal, or a battery tip (#360). Each message holds a slot of
-	 * {@link #PERSONALITY_ROTATION_MS}, and the next takes over at the first rebuild after the slot ends. The time alone picks it, so nothing is stored, and
-	 * the notification and the picker's preview show the same message.
+	 * The personality message at {@code now}: warm, personal, or a battery tip (#360). Each message holds a slot of {@link #PERSONALITY_ROTATION_MS}, and the
+	 * next takes over at the first rebuild after the slot ends. The time alone picks it, so nothing is stored, and the collapsed line, the expanded view and
+	 * the picker's preview show the same message.
 	 *
 	 * @param context the context to word the message in
 	 * @param now     the wall-clock time in milliseconds
@@ -264,13 +265,18 @@ public final class OngoingStatusContent {
 	 * Every line stays put, as the details table's rows do (#216): a figure still on its way reads "Calculating…", and one that is not coming reads "—". On
 	 * battery the screen-on and screen-off drain (#193) follow the Current line wherever it goes, the overall figure and then its split by screen state, in
 	 * the details table's order.
+	 * <p>
+	 * A {@link #personalityMessage} closes it, whether or not the figures are in (#469): the collapsed line almost never shows one to a user who keeps some
+	 * details chosen. It comes last, so where a small screen or large text cuts the view short, it goes before any figure does. No empty line sets it apart,
+	 * because Android 16 drops empty lines from a notification's text.
 	 *
 	 * @param context   The application context
 	 * @param batteryDO Current battery snapshot, or null if unavailable
 	 * @param rate      The precomputed charge/drain rate, or null if unavailable
+	 * @param now       the wall-clock time in milliseconds, which picks the personality message
 	 * @return newline-joined expanded text, empty only when there is no snapshot at all
 	 */
-	static String statusDetailExpanded(Context context, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
+	static String statusDetailExpanded(Context context, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate, long now) {
 		if (isNull(batteryDO)) {
 			return "";
 		}
@@ -279,6 +285,7 @@ public final class OngoingStatusContent {
 		for (final DetailFamily family : expandedOrder(AppPrefs.notificationDetails(context))) {
 			lines.addAll(familyLines(context, family, batteryDO, rateOrEmpty));
 		}
+		lines.add(personalityMessage(context, now));
 		return String.join("\n", lines);
 	}
 

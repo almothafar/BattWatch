@@ -43,6 +43,8 @@ import static org.junit.Assert.assertTrue;
 public class OngoingStatusContentTest {
 
 	private static final String SEP = " · ";
+	/** The wall clock the texts are built at. It only picks the personality message, so any time will do. */
+	private static final long NOW = 0;
 	private Context context;
 
 	@Before
@@ -124,7 +126,7 @@ public class OngoingStatusContentTest {
 		// 85% at 9 %/h → 566.67 → 567 min → "~9h 27m".
 		final String remaining = context.getString(R.string.notification_status_time_remaining, "~9h 27m");
 		final String expected = "9%/h" + SEP + curCollapsed(false, -250) + SEP + remaining;
-		assertEquals(expected, OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338)));
+		assertEquals(expected, OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338), NOW));
 	}
 
 	@Test
@@ -132,7 +134,7 @@ public class OngoingStatusContentTest {
 		// 20 points to full at 20 %/h → exactly 60 min → "~1h 0m".
 		final String toFull = context.getString(R.string.notification_status_time_to_full, "~1h 0m");
 		final String expected = "~10 W" + SEP + curCollapsed(true, 2000) + SEP + toFull;
-		assertEquals(expected, OngoingStatusContent.statusDetail(context, charging80(), rateFull(true, 20, 2000, 1900)));
+		assertEquals(expected, OngoingStatusContent.statusDetail(context, charging80(), rateFull(true, 20, 2000, 1900), NOW));
 	}
 
 	@Test
@@ -140,7 +142,7 @@ public class OngoingStatusContentTest {
 		// A %/h but no current → rate · remaining, no mA segment.
 		final String remaining = context.getString(R.string.notification_status_time_remaining, "~9h 27m");
 		assertEquals("9%/h" + SEP + remaining,
-				OngoingStatusContent.statusDetail(context, discharging85(), rate(false, 9)));
+				OngoingStatusContent.statusDetail(context, discharging85(), rate(false, 9), NOW));
 	}
 
 	@Test
@@ -158,7 +160,7 @@ public class OngoingStatusContentTest {
 						0,
 						ScreenDrainTracker.ScreenSplit.NONE);
 		assertEquals(curCollapsed(false, -199),
-				OngoingStatusContent.statusDetail(context, discharging85(), loneCurrent));
+				OngoingStatusContent.statusDetail(context, discharging85(), loneCurrent, NOW));
 	}
 
 	// --- Notification details: the user-chosen families (#357) ----------------------------------
@@ -170,7 +172,7 @@ public class OngoingStatusContentTest {
 	/** The collapsed line with only {@code family} chosen. */
 	private String alone(DetailFamily family, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
 		select(family);
-		return OngoingStatusContent.statusDetail(context, batteryDO, rate);
+		return OngoingStatusContent.statusDetail(context, batteryDO, rate, NOW);
 	}
 
 	@Test
@@ -222,7 +224,7 @@ public class OngoingStatusContentTest {
 	public void aFamilyWithNoDataYet_dropsOutSilently() {
 		// No current, so Current drops out and its neighbours close up around it.
 		select(DetailFamily.SPEED, DetailFamily.CURRENT, DetailFamily.POWER_SOURCE);
-		assertEquals("9%/h" + SEP + "On battery", OngoingStatusContent.statusDetail(context, discharging85(), rate(false, 9)));
+		assertEquals("9%/h" + SEP + "On battery", OngoingStatusContent.statusDetail(context, discharging85(), rate(false, 9), NOW));
 	}
 
 	@Test
@@ -232,10 +234,10 @@ public class OngoingStatusContentTest {
 		assertEquals("ar-rJO should select Eastern Arabic digits", "٤٠", String.format(Locale.getDefault(), "%d", 40));
 
 		select(DetailFamily.SPEED, DetailFamily.CURRENT, DetailFamily.TIME);
-		final String dischargingLine = OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338));
-		final String chargingLine = OngoingStatusContent.statusDetail(context, charging80(), rateFull(true, 20, 2000, 1900));
+		final String dischargingLine = OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338), NOW);
+		final String chargingLine = OngoingStatusContent.statusDetail(context, charging80(), rateFull(true, 20, 2000, 1900), NOW);
 		select(DetailFamily.TEMPERATURE, DetailFamily.POWER_SOURCE);
-		final String staticLine = OngoingStatusContent.statusDetail(context, charging80(), rateFull(true, 20, 2000, 1900));
+		final String staticLine = OngoingStatusContent.statusDetail(context, charging80(), rateFull(true, 20, 2000, 1900), NOW);
 
 		// values-ar was really loaded, so these are assertions about the Arabic copy and not an English fallback.
 		assertTrue(dischargingLine, dischargingLine.contains("استهلاك"));
@@ -256,7 +258,7 @@ public class OngoingStatusContentTest {
 		// "Calculating…" looked stuck there (#443). The temperature is a family the user can choose now, so showing it unbidden would override a choice that
 		// left it out (#359).
 		select(DetailFamily.CURRENT, DetailFamily.TIME);
-		final String line = OngoingStatusContent.statusDetail(context, discharging85(), BatteryRateTracker.BatteryRate.empty());
+		final String line = OngoingStatusContent.statusDetail(context, discharging85(), BatteryRateTracker.BatteryRate.empty(), NOW);
 		assertTrue(line, personalityMessages(context).contains(line));
 		assertNotEquals(temp(), line);
 	}
@@ -266,7 +268,7 @@ public class OngoingStatusContentTest {
 		// A phone that reports no current: the rate is in, so Current alone has nothing coming. The words tell the user to choose another detail, which a
 		// personality message would hide.
 		select(DetailFamily.CURRENT);
-		assertEquals("Not available", OngoingStatusContent.statusDetail(context, discharging85(), rate(false, 9)));
+		assertEquals("Not available", OngoingStatusContent.statusDetail(context, discharging85(), rate(false, 9), NOW));
 	}
 
 	@Test
@@ -287,11 +289,11 @@ public class OngoingStatusContentTest {
 		                                      .setStatus(BatteryManager.BATTERY_STATUS_FULL)
 		                                      .setPlugged(BatteryManager.BATTERY_PLUGGED_USB);
 		select(DetailFamily.SPEED, DetailFamily.CURRENT, DetailFamily.TIME);
-		assertEquals("Not available", OngoingStatusContent.statusDetail(context, full, noRate));
+		assertEquals("Not available", OngoingStatusContent.statusDetail(context, full, noRate, NOW));
 		// Still charging at 100%, as some phones report before they say full: no time left to estimate either.
-		assertEquals("Not available", OngoingStatusContent.statusDetail(context, full.setStatus(BatteryManager.BATTERY_STATUS_CHARGING), noRate));
+		assertEquals("Not available", OngoingStatusContent.statusDetail(context, full.setStatus(BatteryManager.BATTERY_STATUS_CHARGING), noRate, NOW));
 		// One point short of full, the same readings are a rate still settling.
-		final String settling = OngoingStatusContent.statusDetail(context, full.setLevel(99), noRate);
+		final String settling = OngoingStatusContent.statusDetail(context, full.setLevel(99), noRate, NOW);
 		assertTrue(settling, personalityMessages(context).contains(settling));
 	}
 
@@ -300,7 +302,7 @@ public class OngoingStatusContentTest {
 		// Discharging at 0%, where some phones hold for a while before they shut down: the rate is in, but there is no time left to estimate. The details
 		// table shows its dash there too (#216).
 		select(DetailFamily.TIME);
-		assertEquals("Not available", OngoingStatusContent.statusDetail(context, discharging85().setLevel(0), rate(false, 9)));
+		assertEquals("Not available", OngoingStatusContent.statusDetail(context, discharging85().setLevel(0), rate(false, 9), NOW));
 	}
 
 	@Test
@@ -327,16 +329,16 @@ public class OngoingStatusContentTest {
 	public void aChosenTemperature_stillShowsOnAWarmUpTick() {
 		// Chosen, not a fallback: it has a reading from the first tick, so the line never waits on a personality message while it is in the choice.
 		select(DetailFamily.TEMPERATURE);
-		assertEquals(temp(), OngoingStatusContent.statusDetail(context, discharging85(), BatteryRateTracker.BatteryRate.empty()));
+		assertEquals(temp(), OngoingStatusContent.statusDetail(context, discharging85(), BatteryRateTracker.BatteryRate.empty(), NOW));
 		select(DetailFamily.SPEED, DetailFamily.TEMPERATURE);
-		assertEquals(temp(), OngoingStatusContent.statusDetail(context, discharging85(), BatteryRateTracker.BatteryRate.empty()));
+		assertEquals(temp(), OngoingStatusContent.statusDetail(context, discharging85(), BatteryRateTracker.BatteryRate.empty(), NOW));
 	}
 
 	@Test
 	public void anEmptyChoice_carriesAPersonalityMessage() {
 		select();
-		// Which one depends on the wall clock, which Robolectric leaves real; the tests below pin the rotation through detailLine's own clock.
-		final String line = OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338));
+		// Which one it is follows the clock; the test below pins the rotation.
+		final String line = OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338), NOW);
 		assertTrue(line, personalityMessages(context).contains(line));
 	}
 
@@ -408,7 +410,7 @@ public class OngoingStatusContentTest {
 	public void collapsed_followsTheStoredOrder_notTheRegistryOrder() {
 		select(DetailFamily.TIME, DetailFamily.SPEED);
 		final String remaining = context.getString(R.string.notification_status_time_remaining, "~9h 27m");
-		assertEquals(remaining + SEP + "9%/h", OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338)));
+		assertEquals(remaining + SEP + "9%/h", OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338), NOW));
 	}
 
 	// --- Expanded view: every family on its own line, the chosen ones first (#361) ---------------
@@ -416,6 +418,18 @@ public class OngoingStatusContentTest {
 	/** The Current line's value: the signed current, then its windowed average. */
 	private String currentWithAverage(int mA, int avgMa) {
 		return cur(mA) + SEP + context.getString(R.string.battery_current_avg_line, cur(avgMa));
+	}
+
+	/** The expanded view's figures: its text without the personality message it ends with (#469). */
+	private String figures(BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
+		return withoutMessage(OngoingStatusContent.statusDetailExpanded(context, batteryDO, rate, NOW));
+	}
+
+	/** Checks that an expanded text ends with a personality message, whichever it is, and drops it. */
+	private String withoutMessage(String expanded) {
+		final int figuresEnd = expanded.lastIndexOf('\n');
+		assertTrue(expanded, figuresEnd > 0 && personalityMessages(context).contains(expanded.substring(figuresEnd + 1)));
+		return expanded.substring(0, figuresEnd);
 	}
 
 	private String calculating() {
@@ -437,7 +451,29 @@ public class OngoingStatusContentTest {
 				line(R.string.screen_off_drain, calculating()),
 				line(R.string.temperature, temp()),
 				line(R.string.power_source, "On battery"));
-		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, discharging85(), rateFull(false, 9, -250, -338)));
+		assertEquals(expected, figures(discharging85(), rateFull(false, 9, -250, -338)));
+	}
+
+	@Test
+	public void expanded_endsWithThePersonalityMessage_whenEveryFigureIsIn_andTakesTheNextOneInTurn() {
+		final List<String> messages = personalityMessages(context);
+		final BatteryRateTracker.BatteryRate rate = rateWithScreen(drainInTenths(104), drainInTenths(5));
+		final String first = OngoingStatusContent.statusDetailExpanded(context, discharging85(), rate, 0);
+		// Premise: nothing is still on its way, which is when the collapsed line would carry the message anyway (#443).
+		assertFalse(first, first.contains(calculating()));
+		assertTrue(first, first.endsWith("\n" + line(R.string.power_source, "On battery") + "\n" + messages.get(0)));
+		final String next = OngoingStatusContent.statusDetailExpanded(context, discharging85(), rate, OngoingStatusContent.PERSONALITY_ROTATION_MS);
+		assertTrue(next, next.endsWith("\n" + messages.get(1)));
+	}
+
+	@Test
+	public void builtNotification_showsTheSameMessage_inBothViews() {
+		select();
+		final Notification built = NotificationService.buildOngoingNotification(context, discharging85(), rateFull(false, 9, -250, -338));
+		final String collapsed = String.valueOf(built.extras.getCharSequence(Notification.EXTRA_TEXT));
+		final String expanded = String.valueOf(built.extras.getCharSequence(Notification.EXTRA_BIG_TEXT));
+		assertTrue(collapsed, personalityMessages(context).contains(collapsed));
+		assertTrue(expanded, expanded.endsWith("\n" + collapsed));
 	}
 
 	@Test
@@ -449,16 +485,16 @@ public class OngoingStatusContentTest {
 				line(R.string.time_to_full, "~1h 0m"),
 				line(R.string.temperature, temp()),
 				line(R.string.power_source, "Charger"));
-		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, charging80(), rateFull(true, 20, 2000, 1900)));
+		assertEquals(expected, figures(charging80(), rateFull(true, 20, 2000, 1900)));
 	}
 
 	@Test
 	public void expanded_speedLine_fallsBackToTheChargeRate_whenTheWattsAreUnknown() {
 		// No voltage reading, so no wattage: the line shows the charge rate instead, and its label says so.
-		final String expanded = OngoingStatusContent.statusDetailExpanded(context, charging80().setVoltage(0), rateFull(true, 20, 2000, 1900));
+		final String expanded = figures(charging80().setVoltage(0), rateFull(true, 20, 2000, 1900));
 		assertTrue(expanded, expanded.startsWith(line(R.string.charge_rate, "20%/h") + "\n"));
 		// With no rate either there is no figure to name, so the line keeps the name it leads with while charging.
-		final String warmingUp = OngoingStatusContent.statusDetailExpanded(context, charging80().setVoltage(0), BatteryRateTracker.BatteryRate.empty(true));
+		final String warmingUp = figures(charging80().setVoltage(0), BatteryRateTracker.BatteryRate.empty(true));
 		assertTrue(warmingUp, warmingUp.startsWith(line(R.string.notification_label_charge_power, calculating()) + "\n"));
 	}
 
@@ -473,7 +509,7 @@ public class OngoingStatusContentTest {
 				false,
 				0,
 				ScreenDrainTracker.ScreenSplit.NONE);
-		final String expanded = OngoingStatusContent.statusDetailExpanded(context, discharging85(), noAverage);
+		final String expanded = figures(discharging85(), noAverage);
 		assertTrue(expanded, expanded.contains(line(R.string.battery_current, cur(-250)) + "\n"));
 	}
 
@@ -500,20 +536,20 @@ public class OngoingStatusContentTest {
 				line(R.string.time_to_full, dash()),
 				line(R.string.temperature, temp()),
 				line(R.string.power_source, "Charger"));
-		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, full, charging));
+		assertEquals(expected, figures(full, charging));
 	}
 
 	@Test
 	public void expanded_withNoRateAtAll_stillListsEveryFamily_inTheBatterysOwnDirection() {
 		// A caller with a reading but no rate yet gets the warm-up lines, not a bare temperature.
-		final String expanded = OngoingStatusContent.statusDetailExpanded(context, discharging85(), null);
+		final String expanded = figures(discharging85(), null);
 		assertEquals(expanded, 7, expanded.split("\n").length);
 		assertTrue(expanded, expanded.startsWith(line(R.string.drain_rate, calculating()) + "\n"));
 		// The direction comes from the reading, so a charging phone keeps the charging labels and the watts the reading already holds.
-		final String charging = OngoingStatusContent.statusDetailExpanded(context, charging80(), null);
+		final String charging = figures(charging80(), null);
 		assertTrue(charging, charging.startsWith(line(R.string.notification_label_charge_power, "~10 W") + "\n"));
 		assertTrue(charging, charging.contains("\n" + line(R.string.time_to_full, calculating()) + "\n"));
-		assertEquals("~10 W", OngoingStatusContent.statusDetail(context, charging80(), null));
+		assertEquals("~10 W", OngoingStatusContent.statusDetail(context, charging80(), null, NOW));
 	}
 
 	@Test
@@ -528,15 +564,15 @@ public class OngoingStatusContentTest {
 				line(R.string.time_remaining, dash()),
 				line(R.string.temperature, temp()),
 				line(R.string.power_source, "Charger"));
-		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, capped, BatteryRateTracker.BatteryRate.empty()));
-		assertEquals("Not available", OngoingStatusContent.statusDetail(context, capped, BatteryRateTracker.BatteryRate.empty()));
+		assertEquals(expected, figures(capped, BatteryRateTracker.BatteryRate.empty()));
+		assertEquals("Not available", OngoingStatusContent.statusDetail(context, capped, BatteryRateTracker.BatteryRate.empty(), NOW));
 	}
 
 	@Test
 	public void notChargingWithNoCable_isNoChargeCap() {
 		// Some phones report NOT_CHARGING on battery, where the level does drop, so a rate missing there is still on its way.
 		final BatteryDO unplugged = discharging85().setStatus(BatteryManager.BATTERY_STATUS_NOT_CHARGING);
-		final String expanded = OngoingStatusContent.statusDetailExpanded(context, unplugged, BatteryRateTracker.BatteryRate.empty());
+		final String expanded = figures(unplugged, BatteryRateTracker.BatteryRate.empty());
 		assertTrue(expanded, expanded.startsWith(line(R.string.drain_rate, calculating()) + "\n" + line(R.string.battery_current, calculating()) + "\n"));
 	}
 
@@ -553,7 +589,7 @@ public class OngoingStatusContentTest {
 				line(R.string.time_to_full, dash()),
 				line(R.string.temperature, temp()),
 				line(R.string.power_source, "On battery"));
-		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, justUnplugged, BatteryRateTracker.BatteryRate.empty(true)));
+		assertEquals(expected, figures(justUnplugged, BatteryRateTracker.BatteryRate.empty(true)));
 	}
 
 	/** The full discharging rate, carrying a screen-on / screen-off split (#193) whose overall drain is still warming up. */
@@ -597,20 +633,19 @@ public class OngoingStatusContentTest {
 				line(R.string.time_remaining, "~9h 27m"),
 				line(R.string.temperature, temp()),
 				line(R.string.power_source, "On battery"));
-		assertEquals(expected, OngoingStatusContent.statusDetailExpanded(context, discharging85(), rateWithScreen(on, off)));
+		assertEquals(expected, figures(discharging85(), rateWithScreen(on, off)));
 	}
 
 	@Test
 	public void expanded_saysAScreenStateIsStillCalculating_andShowsWhicheverFigureIsReady() {
 		// Screen-on has its current but no level drop yet; screen-off has nothing yet. The two degrade on their own.
 		final ScreenDrainTracker.ScreenDrain on = new ScreenDrainTracker.ScreenDrain(true, -392, false, 0);
-		final String expanded = OngoingStatusContent.statusDetailExpanded(context, discharging85(), rateWithScreen(on, ScreenDrainTracker.ScreenDrain.NONE));
+		final String expanded = figures(discharging85(), rateWithScreen(on, ScreenDrainTracker.ScreenDrain.NONE));
 		assertTrue(expanded, expanded.contains(line(R.string.screen_on_drain, "\u2212392\u00A0mA") + "\n"));
 		assertTrue(expanded, expanded.contains(line(R.string.screen_off_drain, calculating()) + "\n"));
 
 		// The time hangs on the %/h alone, so a state with no current yet still has one.
-		final String rateOnlyExpanded = OngoingStatusContent.statusDetailExpanded(context, discharging85(),
-				rateWithScreen(ScreenDrainTracker.ScreenDrain.NONE, drainInTenths(5)));
+		final String rateOnlyExpanded = figures(discharging85(), rateWithScreen(ScreenDrainTracker.ScreenDrain.NONE, drainInTenths(5)));
 		assertTrue(rateOnlyExpanded, rateOnlyExpanded.contains(line(R.string.screen_off_drain, "0.5%/\u2060h" + SEP + "~170h\u00A00m") + "\n"));
 	}
 
@@ -622,7 +657,7 @@ public class OngoingStatusContentTest {
 		final BatteryRateTracker.BatteryRate rate = rateWithScreen(ScreenDrainTracker.ScreenDrain.NONE, ScreenDrainTracker.ScreenDrain.NONE, drainInTenths(15));
 
 		assertEquals(context.getString(R.string.notification_status_time_remaining, "~56h 40m"), alone(DetailFamily.TIME, discharging85(), rate));
-		final String expanded = OngoingStatusContent.statusDetailExpanded(context, discharging85(), rate);
+		final String expanded = figures(discharging85(), rate);
 		assertTrue(expanded, expanded.contains(line(R.string.time_remaining, "~56h 40m")));
 	}
 
@@ -663,9 +698,8 @@ public class OngoingStatusContentTest {
 	@Test
 	public void builtNotification_isExpandable_whenBreakdownAvailable() {
 		final Notification built = NotificationService.buildOngoingNotification(context, discharging85(), rateFull(false, 9, -250, -338));
-		final CharSequence bigText = built.extras.getCharSequence(Notification.EXTRA_BIG_TEXT);
-		assertEquals(OngoingStatusContent.statusDetailExpanded(context, discharging85(), rateFull(false, 9, -250, -338)),
-				String.valueOf(bigText));
+		final String bigText = String.valueOf(built.extras.getCharSequence(Notification.EXTRA_BIG_TEXT));
+		assertEquals(figures(discharging85(), rateFull(false, 9, -250, -338)), withoutMessage(bigText));
 	}
 
 	/** Stores a value for the show-rate switch #357 removed, as an existing install would have it. */
@@ -677,8 +711,8 @@ public class OngoingStatusContentTest {
 	public void legacyRateSwitchOff_carriesOverAsTemperatureOnly() {
 		legacyShowRate(false);
 		// What the switch showed while off: the bare temperature, even with a full rate available.
-		assertEquals(temp(), OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338)));
-		assertEquals(temp(), OngoingStatusContent.statusDetail(context, charging80(), rateFull(true, 20, 2000, 1900)));
+		assertEquals(temp(), OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338), NOW));
+		assertEquals(temp(), OngoingStatusContent.statusDetail(context, charging80(), rateFull(true, 20, 2000, 1900), NOW));
 	}
 
 	@Test
@@ -688,7 +722,7 @@ public class OngoingStatusContentTest {
 		legacyShowRate(false);
 		final Notification built = NotificationService.buildOngoingNotification(context, discharging85(), rateFull(false, 9, -250, -338));
 		assertEquals(temp(), String.valueOf(built.extras.getCharSequence(Notification.EXTRA_TEXT)));
-		final String expanded = String.valueOf(built.extras.getCharSequence(Notification.EXTRA_BIG_TEXT));
+		final String expanded = withoutMessage(String.valueOf(built.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)));
 		assertEquals(expanded, 7, expanded.split("\n").length);
 		assertTrue(expanded, expanded.startsWith(line(R.string.temperature, temp()) + "\n" + line(R.string.drain_rate, "9%/h") + "\n"));
 	}
@@ -698,17 +732,17 @@ public class OngoingStatusContentTest {
 		legacyShowRate(true);
 		final String remaining = context.getString(R.string.notification_status_time_remaining, "~9h 27m");
 		assertEquals("9%/h" + SEP + curCollapsed(false, -250) + SEP + remaining,
-				OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338)));
+				OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338), NOW));
 		final String toFull = context.getString(R.string.notification_status_time_to_full, "~1h 0m");
 		assertEquals("~10 W" + SEP + curCollapsed(true, 2000) + SEP + toFull,
-				OngoingStatusContent.statusDetail(context, charging80(), rateFull(true, 20, 2000, 1900)));
+				OngoingStatusContent.statusDetail(context, charging80(), rateFull(true, 20, 2000, 1900), NOW));
 	}
 
 	@Test
 	public void savedChoice_supersedesTheLegacySwitch() {
 		legacyShowRate(false);
 		select(DetailFamily.SPEED);
-		assertEquals("9%/h", OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338)));
+		assertEquals("9%/h", OngoingStatusContent.statusDetail(context, discharging85(), rateFull(false, 9, -250, -338), NOW));
 	}
 
 	@Test
@@ -726,7 +760,7 @@ public class OngoingStatusContentTest {
 				line(R.string.screen_on_drain, calculating()),
 				line(R.string.screen_off_drain, calculating()),
 				line(R.string.time_remaining, calculating()));
-		assertEquals(expected, String.valueOf(built.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)));
+		assertEquals(expected, withoutMessage(String.valueOf(built.extras.getCharSequence(Notification.EXTRA_BIG_TEXT))));
 	}
 
 	@Test
@@ -740,8 +774,8 @@ public class OngoingStatusContentTest {
 	@Test
 	public void nullSnapshot_yieldsUnknownTitleAndEmptyDetail() {
 		assertEquals("0% · Unknown", OngoingStatusContent.statusTitle(context, null));
-		assertEquals("", OngoingStatusContent.statusDetail(context, null, null));
-		assertEquals("", OngoingStatusContent.statusDetailExpanded(context, null, null));
+		assertEquals("", OngoingStatusContent.statusDetail(context, null, null, NOW));
+		assertEquals("", OngoingStatusContent.statusDetailExpanded(context, null, null, NOW));
 	}
 
 	// --- Level-mirroring small icon (#235) -------------------------------------------------------
