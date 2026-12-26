@@ -38,9 +38,10 @@ public final class OngoingStatusContent {
 	public static final String DETAIL_SEPARATOR = " · ";
 
 	/**
-	 * How long a personality message holds the line (#360). The slots follow the wall clock, and no timer runs: a message changes at the first rebuild after
-	 * a slot ends, which on a quiet phone can come minutes late, and the first message after the choice is emptied may hold for less than a slot. Changing it
-	 * with every rebuild was rejected, since the battery broadcast that rebuilds the notification can come seconds apart and change it while it is read.
+	 * How long a personality message stays up (#360), on the collapsed line and at the end of the expanded view alike (#469). The slots follow the wall clock,
+	 * and no timer runs: a message changes at the first rebuild after a slot ends, which on a quiet phone can come minutes late, and the first message after
+	 * the choice is emptied may stay for less than a slot. Changing it with every rebuild was rejected, since the battery broadcast that rebuilds the
+	 * notification can come seconds apart and change it while it is read.
 	 */
 	static final long PERSONALITY_ROTATION_MS = TimeUnit.MINUTES.toMillis(5);
 
