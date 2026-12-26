@@ -387,11 +387,25 @@ public final class NotificationService {
 	 * @return The built ongoing notification
 	 */
 	public static Notification buildOngoingNotification(Context callerContext, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate) {
+		return buildOngoingNotification(callerContext, batteryDO, rate, System.currentTimeMillis());
+	}
+
+	/**
+	 * Build the ongoing notification as of {@code now}. Both views take that one time, so they can't fall on either side of a personality message's turn and
+	 * show different ones.
+	 *
+	 * @param callerContext The caller's context, in whatever language it speaks
+	 * @param batteryDO     Current battery snapshot, or null if unavailable
+	 * @param rate          The precomputed charge/drain rate
+	 * @param now           The wall-clock time in milliseconds, which picks the personality message
+	 * @return The built ongoing notification
+	 */
+	static Notification buildOngoingNotification(Context callerContext, BatteryDO batteryDO, BatteryRateTracker.BatteryRate rate, long now) {
 		final Context context = AppLanguage.applyTo(callerContext);
 		NotificationChannels.ensureChannels(context);
 
-		final String collapsed = OngoingStatusContent.statusDetail(context, batteryDO, rate);
-		final String expanded = OngoingStatusContent.statusDetailExpanded(context, batteryDO, rate);
+		final String collapsed = OngoingStatusContent.statusDetail(context, batteryDO, rate, now);
+		final String expanded = OngoingStatusContent.statusDetailExpanded(context, batteryDO, rate, now);
 		final NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationChannels.CHANNEL_ID_STATUS)
 				.setSmallIcon(OngoingStatusContent.ongoingIconRes(batteryDO))
 				.setContentTitle(OngoingStatusContent.statusTitle(context, batteryDO))

@@ -167,7 +167,7 @@ public class ArabicAlertRenderingTest {
 				true,
 				-338,
 				ScreenDrainTracker.ScreenSplit.NONE);
-		final String currentLine = Arrays.stream(OngoingStatusContent.statusDetailExpanded(context, batteryDO, rate).split("\n"))
+		final String currentLine = Arrays.stream(OngoingStatusContent.statusDetailExpanded(context, batteryDO, rate, 0).split("\n"))
 		                                 .filter(line -> line.startsWith(context.getString(R.string.battery_current)))
 		                                 .findFirst()
 		                                 .orElseThrow();

@@ -51,7 +51,7 @@ What the status notification's collapsed line shows: up to three families the us
 _Avoid_: notification metrics, detail fields.
 
 **Personality message**:
-What the status notification's collapsed line shows when the user picks no notification details, or while none of the chosen ones has a figure yet: one of a fixed set of short lines, each warm, personal, or a battery tip, the next taking over at the first update after each five-minute mark.
+One of a fixed set of short lines, each warm, personal, or a battery tip, that closes the status notification's expanded view. The collapsed line shows it too, when the user picks no notification details or while none of the chosen ones has a figure yet. The next one takes over at the first update after each five-minute mark.
 _Avoid_: tagline, tip of the day, empty-state message.
 
 **Speed**:
