@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.6.0](https://github.com/almothafar/BattWatch/compare/v3.5.0...v3.6.0) (2026-12-28)
+
+
+### Features
+
+* ask for a Google Play review, and offer rating it in the feedback menu ([#463](https://github.com/almothafar/BattWatch/issues/463)) ([32b5ebe](https://github.com/almothafar/BattWatch/commit/32b5ebee310282bcb3e958bb055ca6935593192b))
+* end the expanded status notification with a joke or a battery tip ([#470](https://github.com/almothafar/BattWatch/issues/470)) ([730097b](https://github.com/almothafar/BattWatch/commit/730097b46ed8f5213170b7e3771a4667ea29861f))
+
 ## [3.5.0](https://github.com/almothafar/BattWatch/compare/v3.4.0...v3.5.0) (2026-12-22)
 
 
